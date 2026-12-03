@@ -83,9 +83,9 @@ pub enum MeshSimStep {
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 * Comments
@@ -94,7 +94,7 @@ bazel test --cache_test_results=no \
 
 Implemented ticket 07 as the Option C plan-first simulation tracer bullet.
 
-- Code: ~ferric_continuum/tnsr/src/dtensor/plan.rs~
+- Code: ~ferric/tnsr/src/dtensor/plan.rs~
 - Report: [[file:../reports/07-plan-first-simulation.org][07 plan-first simulation report]]
 - Task report:
   ~.superpowers/sdd/2026-08-18-remaining-architecture-options-plan.org/task-07-report.md~
@@ -120,7 +120,7 @@ Implementation notes:
 TDD red evidence:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: FAIL at 2026-08-21 23:25 UTC. The new tests failed to build with:
@@ -134,7 +134,7 @@ This was the expected missing plan-first API failure before implementation.
 Focused green evidence:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: PASS at 2026-08-21 23:28 UTC.
@@ -143,16 +143,16 @@ Final required verification:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 Result: PASS at 2026-08-21 23:30 UTC.
 
-- ~//ferric_continuum/tnsr:mesh_sim_tests~: PASSED
-- ~//ferric_continuum/tnsr:distributed_tests~: PASSED
-- ~//ferric_continuum/tnsr:lib_tests~: PASSED
+- ~//ferric/tnsr:mesh_sim_tests~: PASSED
+- ~//ferric/tnsr:distributed_tests~: PASSED
+- ~//ferric/tnsr:lib_tests~: PASSED
 
 ** Review fix round 1
 
@@ -177,7 +177,7 @@ Compatibility note:
 Round-1 red evidence:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: FAIL at 2026-08-21 23:35 UTC. The adjusted tests failed to build
@@ -187,7 +187,7 @@ because ~FailureRecord~ had no ~layout~ field and
 Round-1 focused green evidence:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: PASS at 2026-08-21 23:39 UTC.
@@ -196,13 +196,13 @@ Round-1 final verification:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 Result: PASS at 2026-08-21 23:43 UTC.
 
-- ~//ferric_continuum/tnsr:mesh_sim_tests~: PASSED
-- ~//ferric_continuum/tnsr:distributed_tests~: PASSED
-- ~//ferric_continuum/tnsr:lib_tests~: PASSED
+- ~//ferric/tnsr:mesh_sim_tests~: PASSED
+- ~//ferric/tnsr:distributed_tests~: PASSED
+- ~//ferric/tnsr:lib_tests~: PASSED

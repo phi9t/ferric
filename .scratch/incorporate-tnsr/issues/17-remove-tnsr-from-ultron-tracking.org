@@ -6,7 +6,7 @@
 
 * Context
 
-After Ferric Continuum is verified as the sole maintained `tnsr` implementation and ticket 16 classifies all standalone-only work, remove the standalone `tnsr` checkout from Ultron's active managed-repository set. This is a cross-repository metadata change, not deletion of the local checkout.
+After Ferric is verified as the sole maintained `tnsr` implementation and ticket 16 classifies all standalone-only work, remove the standalone `tnsr` checkout from Ultron's active managed-repository set. This is a cross-repository metadata change, not deletion of the local checkout.
 
 Ultron's sync tool verifies managed files for the repositories listed in its manifest. It does not prove that a removed repository is absent from the manifest, so this ticket needs an explicit manifest assertion.
 
@@ -23,7 +23,7 @@ Ultron's sync tool verifies managed files for the repositories listed in its man
 * Out of scope
 
 - Archiving or deleting `${HOME}/workspace/tnsr`.
-- Editing Ferric Continuum's `ferric_continuum/tnsr` implementation.
+- Editing Ferric's `ferric/tnsr` implementation.
 - Repairing unrelated Ultron managed-file drift in other repositories.
 - Pushing branches or changing remotes.
 
@@ -71,7 +71,7 @@ assert 'vaso' in names, names
 print(names)
 PY
 
-['ultron', 'torchtitan', 'monarch', 'megatronlm', 'nccl', 'ferric_continuum', 'vaso']
+['ultron', 'torchtitan', 'monarch', 'megatronlm', 'nccl', 'ferric', 'vaso']
 #+end_src
 
 Regression tests:

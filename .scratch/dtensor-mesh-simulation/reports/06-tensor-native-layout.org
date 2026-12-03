@@ -72,7 +72,7 @@ The native helper validates:
 
 ** Tensor seam
 
-- ~ferric_continuum/tnsr/src/tensor.rs~
+- ~ferric/tnsr/src/tensor.rs~
   - Added ~TensorLayoutMeta~.
   - Added ~TensorInner::layout_meta: Option<TensorLayoutMeta>~.
   - Initialized metadata to ~None~ in ~Tensor::from_value~.
@@ -80,7 +80,7 @@ The native helper validates:
 
 ** DTensor option seam
 
-- ~ferric_continuum/tnsr/src/dtensor/native.rs~
+- ~ferric/tnsr/src/dtensor/native.rs~
   - Added ~NativeLayoutError~.
   - Added ~NativeLayoutTracerBulletReport~.
   - Added ~redistribute_native_training_step_boundary~.
@@ -88,10 +88,10 @@ The native helper validates:
 
 ** Module/build seam
 
-- ~ferric_continuum/tnsr/src/dtensor/mod.rs~
+- ~ferric/tnsr/src/dtensor/mod.rs~
   - Re-exported native helper, native error/report types, and
     ~TensorLayoutMeta~.
-- ~ferric_continuum/tnsr/BUILD.bazel~
+- ~ferric/tnsr/BUILD.bazel~
   - Added ~src/dtensor/native.rs~ to ~_TNSR_SRCS~.
 
 ** Autograd and op seams
@@ -114,8 +114,8 @@ The tests cover two local-behavior cases:
 
 The final required verification also ran the existing local/autograd suites:
 
-- ~//ferric_continuum/tnsr:lib_tests~
-- ~//ferric_continuum/tnsr:tnsr_tests~
+- ~//ferric/tnsr:lib_tests~
+- ~//ferric/tnsr:tnsr_tests~
 
 * Reference correctness evidence
 
@@ -201,11 +201,11 @@ the autograd and op blast radius at zero for this tracer bullet.
 
 * Files touched
 
-- ~ferric_continuum/tnsr/src/tensor.rs~
-- ~ferric_continuum/tnsr/src/dtensor/native.rs~
-- ~ferric_continuum/tnsr/src/dtensor/mod.rs~
-- ~ferric_continuum/tnsr/BUILD.bazel~
-- ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- ~ferric/tnsr/src/tensor.rs~
+- ~ferric/tnsr/src/dtensor/native.rs~
+- ~ferric/tnsr/src/dtensor/mod.rs~
+- ~ferric/tnsr/BUILD.bazel~
+- ~ferric/tnsr/tests/mesh_sim_test.rs~
 - ~.scratch/dtensor-mesh-simulation/reports/06-tensor-native-layout.org~
 - ~.scratch/dtensor-mesh-simulation/issues/06-tensor-native-layout-tracer-bullet.org~
 - ~.superpowers/sdd/2026-08-18-remaining-architecture-options-plan.org/task-06-report.md~
@@ -215,7 +215,7 @@ the autograd and op blast radius at zero for this tracer bullet.
 Initial focused red bar:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: FAIL at 2026-08-21 23:04 UTC. The new tests failed to build because
@@ -226,7 +226,7 @@ not exist.
 Second focused red bar:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: FAIL at 2026-08-21 23:06 UTC. The added native harness tests failed to
@@ -236,7 +236,7 @@ exist.
 Focused green runs:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: PASS at 2026-08-21 23:07 UTC.
@@ -245,16 +245,16 @@ Final required command:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:lib_tests \
-  //ferric_continuum/tnsr:tnsr_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:lib_tests \
+  //ferric/tnsr:tnsr_tests
 #+end_src
 
 Result: PASS at 2026-08-21 23:09 UTC. All three targets passed:
 
-- ~//ferric_continuum/tnsr:mesh_sim_tests~
-- ~//ferric_continuum/tnsr:lib_tests~
-- ~//ferric_continuum/tnsr:tnsr_tests~
+- ~//ferric/tnsr:mesh_sim_tests~
+- ~//ferric/tnsr:lib_tests~
+- ~//ferric/tnsr:tnsr_tests~
 
 * Review fix round 1
 
@@ -275,7 +275,7 @@ Fix:
 Red evidence:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: FAIL at 2026-08-21 23:16 UTC. Expected missing-fix failure: the new
@@ -285,7 +285,7 @@ exist.
 Focused green:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: PASS at 2026-08-21 23:16 UTC.
@@ -294,16 +294,16 @@ Final verification after the fix:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:lib_tests \
-  //ferric_continuum/tnsr:tnsr_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:lib_tests \
+  //ferric/tnsr:tnsr_tests
 #+end_src
 
 Result: PASS at 2026-08-21 23:18 UTC. All three targets passed:
 
-- ~//ferric_continuum/tnsr:mesh_sim_tests~
-- ~//ferric_continuum/tnsr:lib_tests~
-- ~//ferric_continuum/tnsr:tnsr_tests~
+- ~//ferric/tnsr:mesh_sim_tests~
+- ~//ferric/tnsr:lib_tests~
+- ~//ferric/tnsr:tnsr_tests~
 
 * Recommendation
 

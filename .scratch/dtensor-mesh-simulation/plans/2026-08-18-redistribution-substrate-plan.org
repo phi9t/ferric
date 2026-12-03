@@ -54,13 +54,13 @@ model instead of flattening multidimensional tensors.
 
 * Planned file structure
 
-- Modify ~ferric_continuum/tnsr/src/dtensor/collective.rs~
+- Modify ~ferric/tnsr/src/dtensor/collective.rs~
   - Change ~reduce_scatter_sum~ to take ~shard_dim: usize~.
   - Add typed dimension/divisibility validation.
   - Reuse or add a private dimension-aware slice helper for summed tensors.
   - Keep trace recording as ~MeshTraceEvent::Collective~ with
     ~CollectiveKind::ReduceScatter~.
-- Modify ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify ~ferric/tnsr/tests/mesh_sim_test.rs~
   - Update the existing one-dimensional reduce-scatter call site.
   - Add multidimensional, multi-group content tests.
   - Add typed-error tests for out-of-range ~shard_dim~ and uneven divisibility.
@@ -72,7 +72,7 @@ model instead of flattening multidimensional tensors.
 
 ** Files
 
-- Modify: ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify: ~ferric/tnsr/tests/mesh_sim_test.rs~
 
 ** Interfaces
 
@@ -238,7 +238,7 @@ fn collective_reduce_scatter_rejects_uneven_requested_dim() {
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests
+  //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Expected: FAIL to compile because ~reduce_scatter_sum~ still has the old
@@ -248,7 +248,7 @@ four-argument signature.
 
 ** Files
 
-- Modify: ~ferric_continuum/tnsr/src/dtensor/collective.rs~
+- Modify: ~ferric/tnsr/src/dtensor/collective.rs~
 
 ** Interfaces
 
@@ -344,7 +344,7 @@ Ok(out)
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests
+  //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Expected: PASS.
@@ -352,8 +352,8 @@ Expected: PASS.
 - [ ] Commit the implementation:
 
 #+begin_src sh
-git add ferric_continuum/tnsr/src/dtensor/collective.rs \
-  ferric_continuum/tnsr/tests/mesh_sim_test.rs
+git add ferric/tnsr/src/dtensor/collective.rs \
+  ferric/tnsr/tests/mesh_sim_test.rs
 git commit -m "fix: make reduce-scatter shard dimension aware
 
 Co-authored-by: TRAE CLI <noreply@bytedance.com>"
@@ -383,10 +383,10 @@ Produces:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:context_parallel_gqa_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:context_parallel_gqa_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 Expected: PASS for all 4 targets.
@@ -421,7 +421,7 @@ Code commit:
   implementation commit.
 
 Verification:
-- ~bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests //ferric_continuum/tnsr:distributed_tests //ferric_continuum/tnsr:context_parallel_gqa_tests //ferric_continuum/tnsr:lib_tests~
+- ~bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests //ferric/tnsr:distributed_tests //ferric/tnsr:context_parallel_gqa_tests //ferric/tnsr:lib_tests~
 - Result: 4/4 targets passed.
 #+end_src
 

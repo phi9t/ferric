@@ -46,7 +46,7 @@ spec: the parity contract fixed, the executed/represented boundary drawn, the
 Resolved by the Wave 3 DSpark tracker and the canonical DeepSeek V4.1 docs.
 The decision map was collapsed into =.scratch/deepseek-v41-dspark/spec.org=,
 then landed canonically as issues 21-25 under
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/=.
+=ferric/tnsr/docs/deepseek_v41/issues/=.
 
 The accepted boundary is deterministic =forward_spec= parity, not a
 speculative-decoding generation loop. Real released-weight DSpark parity remains

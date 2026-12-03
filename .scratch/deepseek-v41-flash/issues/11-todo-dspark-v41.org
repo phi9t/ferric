@@ -54,11 +54,11 @@ Superseded by the DSpark Wave 3 effort and canonical DeepSeek V4.1 issues
 21-25:
 
 - =.scratch/deepseek-v41-dspark/spec.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/21-dspark-config-and-source-verifier.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/22-dspark-attention-and-head-op-fixtures.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/23-dspark-head-model-and-forward-spec.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/24-dspark-checkpoint-loader.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/21-dspark-config-and-source-verifier.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/22-dspark-attention-and-head-op-fixtures.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/23-dspark-head-model-and-forward-spec.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/24-dspark-checkpoint-loader.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=
 
 The accepted shipped boundary is deterministic =forward_spec= parity. The
 speculative-decoding acceptance loop is not implemented because the released

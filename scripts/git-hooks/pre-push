@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ferric Continuum pre-push hook: block PII / machine-identifiable data.
+# Ferric pre-push hook: block PII / machine-identifiable data.
 # Runs the full tracked-file desensitization gate before refs leave the machine.
 # Install via scripts/install-git-hooks.sh. To bypass in an emergency, push with
 # --no-verify (discouraged).

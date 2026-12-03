@@ -97,7 +97,7 @@ Wave 3 is complete only when:
 
 This scratch Wave 3 spec is closed as historical scaffolding. The canonical
 DeepSeek V4.1 tracker records the landed DSpark work as issues 21-25 under
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/=:
+=ferric/tnsr/docs/deepseek_v41/issues/=:
 
 - issue 21: DSpark config activation and source verifier;
 - issue 22: DSpark attention and head op fixtures;

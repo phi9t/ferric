@@ -12,7 +12,7 @@ names without faithful runtime behavior.
 
 * Requirements
 
-- Extend =ferric_continuum/tnsr/testdata/deepseek_v41/source_manifest.json= so
+- Extend =ferric/tnsr/testdata/deepseek_v41/source_manifest.json= so
   it pins primary-source claims for:
   - CED 20+20 organization and decoder global KV from encoder hidden states.
   - CSA2 =Full=, =Reindex=, =Reuse= sharing semantics.
@@ -36,8 +36,8 @@ names without faithful runtime behavior.
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_source_tests=
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_sources.sh=
+- =bazel test //ferric/tnsr:deepseek_v41_source_tests=
+- =ferric/tnsr/tools/verify_deepseek_v41_sources.sh=
 
 * Comments
 
@@ -52,5 +52,5 @@ indexer naming plus V4.1 indexer behavior, SWA, and DSpark MTP claims.
 
 Verification:
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_source_tests= passed.
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_sources.sh= passed and checked 30 claims.
+- =bazel test //ferric/tnsr:deepseek_v41_source_tests= passed.
+- =ferric/tnsr/tools/verify_deepseek_v41_sources.sh= passed and checked 30 claims.

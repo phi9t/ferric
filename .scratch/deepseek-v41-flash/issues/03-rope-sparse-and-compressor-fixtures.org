@@ -17,21 +17,21 @@ Read first:
 - =../upstream/inference/model.py= functions =precompute_freqs_cis=,
   =apply_rotary_emb=, =get_window_topk_idxs=, =Compressor.forward=, and
   =select_candidate_blocks=.
-- =ferric_continuum/tnsr/src/ops/rope.rs=
-- =ferric_continuum/tnsr/tests/qwen3_test.rs=
+- =ferric/tnsr/src/ops/rope.rs=
+- =ferric/tnsr/tests/qwen3_test.rs=
 
 * Requirements
 
-- Create =ferric_continuum/tnsr/src/deepseek_v41/rope.rs=.
-- Create =ferric_continuum/tnsr/src/deepseek_v41/sparse.rs=.
-- Create =ferric_continuum/tnsr/tools/deepseek_v41_fixture_gen.py=.
-- Create fixture JSON files under =ferric_continuum/tnsr/testdata/deepseek_v41/=:
+- Create =ferric/tnsr/src/deepseek_v41/rope.rs=.
+- Create =ferric/tnsr/src/deepseek_v41/sparse.rs=.
+- Create =ferric/tnsr/tools/deepseek_v41_fixture_gen.py=.
+- Create fixture JSON files under =ferric/tnsr/testdata/deepseek_v41/=:
   - =rope_yarn_fixture.json=
   - =window_topk_fixture.json=
   - =candidate_blocks_fixture.json=
   - =compressor_fixture.json=
-- Create =ferric_continuum/tnsr/tests/deepseek_v41_math_test.rs=.
-- Add Bazel target =//ferric_continuum/tnsr:deepseek_v41_math_tests=.
+- Create =ferric/tnsr/tests/deepseek_v41_math_test.rs=.
+- Add Bazel target =//ferric/tnsr:deepseek_v41_math_tests=.
 
 Required Rust APIs:
 
@@ -80,9 +80,9 @@ Unit verifier requirements:
 * Verification
 
 - Regenerate fixtures:
-  =python3 ferric_continuum/tnsr/tools/deepseek_v41_fixture_gen.py --repo-root . --family rope,sparse,compressor=
+  =python3 ferric/tnsr/tools/deepseek_v41_fixture_gen.py --repo-root . --family rope,sparse,compressor=
 - Run:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_math_tests=
+  =bazel test //ferric/tnsr:deepseek_v41_math_tests=
 - Expected: all op verifier tests pass against generated fixtures.
 
 * Comments
@@ -93,7 +93,7 @@ Unit verifier requirements:
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/03-rope-sparse-and-compressor-fixtures.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/03-rope-sparse-and-compressor-fixtures.org=.
 That issue records RoPE, sparse-window, candidate-block, and compressor
 fixtures as done, with =deepseek_v41_math_tests= passing. This scratch ticket is
 historical scaffolding and should not be reopened as executable work.

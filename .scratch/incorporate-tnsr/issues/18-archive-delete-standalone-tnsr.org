@@ -6,7 +6,7 @@
 
 * Context
 
-After Ferric Continuum becomes the sole maintained `tnsr` implementation, the standalone checkout audit is resolved, and Ultron no longer tracks `tnsr`, retire `${HOME}/workspace/tnsr` from the active workspace. The chosen policy is archive-first, then delete.
+After Ferric becomes the sole maintained `tnsr` implementation, the standalone checkout audit is resolved, and Ultron no longer tracks `tnsr`, retire `${HOME}/workspace/tnsr` from the active workspace. The chosen policy is archive-first, then delete.
 
 The archive must preserve both Git refs and working-tree contents. Use a Git bundle for refs/history and a separate content tarball for the exact checkout contents, including untracked files only if the pre-archive audit explicitly allows them.
 
@@ -28,7 +28,7 @@ The archive must preserve both Git refs and working-tree contents. Use a Git bun
 
 - Deleting the standalone checkout before archive evidence is recorded.
 - Deleting the standalone checkout without explicit final deletion authority.
-- Removing Ferric Continuum's `ferric_continuum/tnsr` module.
+- Removing Ferric's `ferric/tnsr` module.
 - Changing `tnsr` remotes or pushing `tnsr` commits.
 - Repairing unrelated Ultron sync drift.
 

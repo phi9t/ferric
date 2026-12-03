@@ -35,7 +35,7 @@ semantic model, not from each option testing a different scenario.
 - Verify existing relevant tests still pass:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:lib_tests
+bazel test //ferric/tnsr:lib_tests
 #+end_src
 
 * Comments
@@ -44,8 +44,8 @@ bazel test //ferric_continuum/tnsr:lib_tests
 
 Implemented in:
 
-- ~ferric_continuum/tnsr/src/dtensor/harness.rs~
-- ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- ~ferric/tnsr/src/dtensor/harness.rs~
+- ~ferric/tnsr/tests/mesh_sim_test.rs~
 
 The baseline harness now exposes ~HarnessSmokeReport~ and
 ~TrainingStepScenario::run_common_substrate_smoke~. The smoke path runs the
@@ -56,7 +56,7 @@ substrate.
 Focused test target:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:mesh_sim_tests
+bazel test //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Verification evidence:

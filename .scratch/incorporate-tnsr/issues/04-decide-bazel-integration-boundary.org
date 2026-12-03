@@ -21,7 +21,7 @@ The answer should state whether Cargo manifests remain tooling-only mirrors or w
 
 * Context
 
-Ferric Continuum is Bazel-first. Existing Rust support includes root and per-crate `Cargo.toml` files for tooling, but normal build and test workflows should remain Bazel targets.
+Ferric is Bazel-first. Existing Rust support includes root and per-crate `Cargo.toml` files for tooling, but normal build and test workflows should remain Bazel targets.
 
 Avoid landing a Cargo-only feature path that future agents cannot validate through Bazel.
 
@@ -29,13 +29,13 @@ Avoid landing a Cargo-only feature path that future agents cannot validate throu
 
 * Answer
 
-Accepted Rust artifacts from `~/workspace/tnsr` must land as first-class Bazel targets in `ferric_continuum/tnsr`. Cargo metadata may be updated as an editor/tooling mirror, but Bazel remains the build, test, and validation boundary.
+Accepted Rust artifacts from `~/workspace/tnsr` must land as first-class Bazel targets in `ferric/tnsr`. Cargo metadata may be updated as an editor/tooling mirror, but Bazel remains the build, test, and validation boundary.
 
 ** Current boundary**
 
-- `ferric_continuum/tnsr/BUILD.bazel` already owns `rust_library`, `rust_binary`, `rust_test`, and `rust_doc` targets.
+- `ferric/tnsr/BUILD.bazel` already owns `rust_library`, `rust_binary`, `rust_test`, and `rust_doc` targets.
 - `MODULE.bazel` already uses `rules_rust` crate_universe and has direct specs for `serde`, `serde_json`, and `clap`.
-- `ferric_continuum/tnsr/Cargo.toml` is a tooling mirror for Rust analyzer/Cargo ergonomics; it is not the primary source of truth for CI.
+- `ferric/tnsr/Cargo.toml` is a tooling mirror for Rust analyzer/Cargo ergonomics; it is not the primary source of truth for CI.
 - CUDA remains opt-in through `--config=cuda`, with CUDA-tagged tests excluded from CPU-only wildcards.
 
 ** Rust library modules**
@@ -81,7 +81,7 @@ Tests that require CLI binaries should depend on the relevant binary only if rul
 
 External examples such as `examples/tiny_block.rs` should not land as Cargo-only examples. Either:
 
-- convert them to `rust_binary` targets under `ferric_continuum/tnsr`, or
+- convert them to `rust_binary` targets under `ferric/tnsr`, or
 - convert their assertions into `rust_test` targets, or
 - adapt the prose into docs if the executable artifact is not worth maintaining.
 
@@ -89,11 +89,11 @@ Generated debug artifacts such as `.dot`, `.json`, `target/`, or example output 
 
 ** Docs**
 
-Docs can land under the monorepo docs structure or `ferric_continuum/tnsr/` as markdown/source docs. They must describe Bazel commands first. Cargo commands may appear only as local tooling alternatives when they are actually supported.
+Docs can land under the monorepo docs structure or `ferric/tnsr/` as markdown/source docs. They must describe Bazel commands first. Cargo commands may appear only as local tooling alternatives when they are actually supported.
 
 ** Web viewer**
 
-The web trace viewer is outside this Rust/Bazel boundary decision. Ferric Continuum currently has no Node/Vite/Playwright Bazel stack. Do not introduce npm/Vite/Playwright tooling as part of Rust artifact incorporation. The separate `Decide web trace viewer scope` ticket must decide whether to:
+The web trace viewer is outside this Rust/Bazel boundary decision. Ferric currently has no Node/Vite/Playwright Bazel stack. Do not introduce npm/Vite/Playwright tooling as part of Rust artifact incorporation. The separate `Decide web trace viewer scope` ticket must decide whether to:
 
 - keep it out of scope,
 - import it as non-Bazel auxiliary tooling,
@@ -105,7 +105,7 @@ The web trace viewer is outside this Rust/Bazel boundary decision. Ferric Contin
 Implementation tickets that add direct Rust dependencies must update both:
 
 - `MODULE.bazel` crate specs and regenerated `MODULE.bazel.lock`;
-- `ferric_continuum/tnsr/Cargo.toml` only when needed for the Cargo mirror.
+- `ferric/tnsr/Cargo.toml` only when needed for the Cargo mirror.
 
 Regenerate lockfiles with the repo's intended Bazel version, not whichever `bazel` shim happens to be first on `PATH`.
 

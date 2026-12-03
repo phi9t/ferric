@@ -36,7 +36,7 @@ upstream =DSparkAttention.forward= (model.py 1032-1074),
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_math_tests= green.
+- =bazel test //ferric/tnsr:deepseek_v41_math_tests= green.
 - Each op fixture matches reference within Wave-1 tolerances.
 
 * Comments
@@ -44,7 +44,7 @@ upstream =DSparkAttention.forward= (model.py 1032-1074),
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/22-dspark-attention-and-head-op-fixtures.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/22-dspark-attention-and-head-op-fixtures.org=.
 That issue records DSpark attention, Markov head, and confidence head fixture
 coverage as done, with =deepseek_v41_math_tests= passing. This scratch ticket is
 historical scaffolding and should not be reopened as executable work.

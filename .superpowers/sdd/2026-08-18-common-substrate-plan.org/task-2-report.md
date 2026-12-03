@@ -1,10 +1,10 @@
 Status: complete
 
 Files changed:
-- ferric_continuum/tnsr/BUILD.bazel
-- ferric_continuum/tnsr/src/dtensor/mod.rs
-- ferric_continuum/tnsr/src/dtensor/mesh.rs
-- ferric_continuum/tnsr/tests/mesh_sim_test.rs
+- ferric/tnsr/BUILD.bazel
+- ferric/tnsr/src/dtensor/mod.rs
+- ferric/tnsr/src/dtensor/mesh.rs
+- ferric/tnsr/tests/mesh_sim_test.rs
 
 Summary:
 - Added the 5D mesh semantics API for TorchTitan-style dimensions.
@@ -13,8 +13,8 @@ Summary:
 - Added mesh simulation tests for dense product helpers, world-size validation, row-major rank coordinates, and out-of-range rank errors.
 
 Tests run with results:
-- RED: bazel test //ferric_continuum/tnsr:mesh_sim_tests failed to build before implementation with unresolved imports for MeshAxis, MeshError, ParallelDims5D, and RankCoord5D.
-- GREEN: bazel test //ferric_continuum/tnsr:mesh_sim_tests passed with 1 test target passing after implementation.
+- RED: bazel test //ferric/tnsr:mesh_sim_tests failed to build before implementation with unresolved imports for MeshAxis, MeshError, ParallelDims5D, and RankCoord5D.
+- GREEN: bazel test //ferric/tnsr:mesh_sim_tests passed with 1 test target passing after implementation.
 
 Commit hash:
 - 31f1207 Add dtensor 5D mesh semantics

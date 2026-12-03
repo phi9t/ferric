@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ferric Continuum - Code Linting Script
+# Ferric - Code Linting Script
 # Runs static analysis on C++ and Rust code with optional auto-fix
 
 set -eu -o pipefail
@@ -173,7 +173,7 @@ lint_rust() {
 }
 
 # Main execution
-echo -e "${GREEN}=== Ferric Continuum Code Linter ===${NC}"
+echo -e "${GREEN}=== Ferric Code Linter ===${NC}"
 echo -e "Project root: ${PROJECT_ROOT}"
 echo -e "Mode: $([ "${FIX_MODE}" == "true" ] && echo "Fix" || echo "Check")"
 echo ""

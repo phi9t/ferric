@@ -4,8 +4,8 @@
 set -eu -o pipefail
 
 # Configuration
-readonly IMAGE_NAME="ferric-continuum-ci"
-readonly CONTAINER_NAME="ferric-continuum-ci-test"
+readonly IMAGE_NAME="ferric-ci"
+readonly CONTAINER_NAME="ferric-ci-test"
 
 # Create local cache directories if they don't exist
 mkdir -p .docker-cache/bazel

@@ -29,6 +29,9 @@
 #                                   the Ferric MeshTrace -> StepTxn refinement
 #                                   bridge (issue 08).
 #
+#   Level 5  Qwen3 learning protocol, negative controls and a real CLI trace
+#            -> //formal/learning:learning_loop_tlc_test
+#
 # The TLC level SKIPs honestly (never PASS, never FAIL) when the jar cannot be
 # fetched (e.g. no network in a sandbox) rather than masking a real failure.
 #
@@ -117,12 +120,22 @@ else
   record "L4-trace-refine-tlc" FAIL
 fi
 
+echo "==> Level 5: Qwen3 learning protocol and native checkpoint refinement"
+if [ "$JAR_OK" -eq 0 ]; then
+  echo "    SKIP: $JAR_REASON."
+  record "L5-learning-loop-tlc" SKIP
+elif "$BAZEL" test --config=formal //formal/learning:learning_loop_tlc_test; then
+  record "L5-learning-loop-tlc" PASS
+else
+  record "L5-learning-loop-tlc" FAIL
+fi
+
 # ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 echo
 echo "============================================================"
-echo "Distributed-training formal (TLA+/TLC) verifier summary"
+echo "Ferric formal (TLA+/TLC) verifier summary"
 hr
 fail=0
 skip=0

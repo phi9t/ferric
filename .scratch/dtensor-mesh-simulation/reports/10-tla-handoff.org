@@ -11,9 +11,9 @@ verification for the graduated simulator path:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 Result recorded by ticket 09: PASS at 2026-08-22 00:05 UTC.

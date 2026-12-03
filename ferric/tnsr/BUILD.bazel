@@ -1,0 +1,565 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_doc", "rust_doc_test", "rust_library", "rust_test")
+
+# Matches `--config=cuda` / `@rules_cuda//cuda:enable=True`.
+config_setting(
+    name = "enable_cuda",
+    flag_values = {"@rules_cuda//cuda:enable": "True"},
+)
+
+_CUDA_CRATE_FEATURES = select({
+    ":enable_cuda": ["cuda", "resident-cuda"],
+    "//conditions:default": [],
+})
+
+_TNSR_SRCS = [
+    "src/lib.rs",
+    "src/attention_layout.rs",
+    "src/autograd.rs",
+    "src/checkpoint.rs",
+    "src/cuda_ffi.rs",
+    "src/resident/mod.rs",
+    "src/resident/device.rs",
+    "src/resident/block.rs",
+    "src/resident/tests.rs",
+    "src/debug.rs",
+    "src/dtensor/mod.rs",
+    "src/dtensor/collective.rs",
+    "src/dtensor/harness.rs",
+    "src/dtensor/injection.rs",
+    "src/dtensor/layout.rs",
+    "src/dtensor/mesh.rs",
+    "src/dtensor/native.rs",
+    "src/dtensor/plan.rs",
+    "src/dtensor/shard_map.rs",
+    "src/dtensor/trace.rs",
+    "src/dtensor/wrapper.rs",
+    "src/grad_mode.rs",
+    "src/gemm.rs",
+    "src/inference.rs",
+    "src/saved.rs",
+    "src/tensor.rs",
+    "src/tensor/host_f32.rs",
+    "src/typed.rs",
+    "src/transformer.rs",
+    "src/qwen3.rs",
+    "src/qwen3/context_parallel.rs",
+    "src/qwen3/typed_attention.rs",
+    "src/qwen3_decode.rs",
+    "src/qwen3_load.rs",
+    "src/rl.rs",
+    "src/rl/sampler.rs",
+    "src/resident_rl.rs",
+    "src/optim.rs",
+    "src/training_checkpoint.rs",
+    "src/deepseek_v41/config.rs",
+    "src/deepseek_v41/attention.rs",
+    "src/deepseek_v41/checkpoint_io.rs",
+    "src/deepseek_v41/cost.rs",
+    "src/deepseek_v41/dspark.rs",
+    "src/deepseek_v41/engram.rs",
+    "src/deepseek_v41/hc_tensor.rs",
+    "src/deepseek_v41/hyper.rs",
+    "src/deepseek_v41/load.rs",
+    "src/deepseek_v41/load_test.rs",
+    "src/deepseek_v41/model.rs",
+    "src/deepseek_v41/moe.rs",
+    "src/deepseek_v41/mod.rs",
+    "src/deepseek_v41/residual.rs",
+    "src/deepseek_v41/rope.rs",
+    "src/deepseek_v41/sparse.rs",
+    "src/deepseek_v41/vision.rs",
+    "src/deepseek_v41/vision_grid.rs",
+    "src/bpe.rs",
+    "src/ops/mod.rs",
+    "src/ops/activations.rs",
+    "src/ops/attention.rs",
+    "src/ops/basic.rs",
+    "src/ops/context_parallel_gqa.rs",
+    "src/ops/embedding.rs",
+    "src/ops/gqa.rs",
+    "src/ops/linear.rs",
+    "src/ops/loss.rs",
+    "src/ops/norm.rs",
+    "src/ops/rope.rs",
+    "src/ops/shape.rs",
+    "src/playground.rs",
+    "src/scaling/mod.rs",
+    "src/scaling/memory.rs",
+    "src/scaling/model_stats.rs",
+    "src/scaling/op_cost.rs",
+    "src/scaling/report.rs",
+    "src/scaling/roofline.rs",
+    "src/scaling/sharding.rs",
+    "src/scaling/inference.rs",
+    "src/scaling/distributed/mod.rs",
+    "src/scaling/distributed/collectives.rs",
+    "src/scaling/distributed/mesh.rs",
+    "src/scaling/distributed/data_parallel.rs",
+    "src/scaling/distributed/fsdp.rs",
+    "src/scaling/distributed/tensor_parallel.rs",
+    "src/scaling/distributed/pipeline.rs",
+    "src/scaling/distributed/report.rs",
+]
+
+# Core tensor/autograd/checkpointing library (f32). Default CPU build needs no
+# CUDA. With `--config=cuda`, crate feature `cuda` links cuda_kernels and uses
+# GPU forward for matmul + softmax (host↔device convenience ABI).
+rust_library(
+    name = "tnsr",
+    srcs = _TNSR_SRCS,
+    crate_features = _CUDA_CRATE_FEATURES,
+    crate_name = "tnsr",
+    edition = "2021",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@crates//:half",
+        "@crates//:memmap2",
+        "@crates//:safetensors",
+        "@crates//:serde",
+        "@crates//:serde_json",
+    ] + select({
+        ":enable_cuda": [
+            "//ferric/cuda_kernels:gemm",
+            "//ferric/cuda_kernels/resident:qwen3",
+            "//ferric/cuda_kernels:headers",
+            "//ferric/cuda_kernels:softmax",
+        ],
+        "//conditions:default": [],
+    }),
+)
+
+rust_binary(
+    name = "ferric",
+    srcs = ["src/bin/ferric.rs", "src/bin/ferric/policy.rs"],
+    crate_root = "src/bin/ferric.rs",
+    crate_features = select({
+        ":enable_cuda": ["resident-cuda"],
+        "//conditions:default": [],
+    }),
+    edition = "2021",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":tnsr",
+        "@crates//:serde_json",
+    ],
+)
+
+rust_test(
+    name = "rl_tests",
+    srcs = ["tests/rl_test.rs"],
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+rust_test(
+    name = "qwen3_decode_tests",
+    srcs = ["tests/qwen3_decode_test.rs"],
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+py_test(
+    name = "ferric_cli_test",
+    srcs = ["tests/ferric_cli_test.py"],
+    args = ["$(rootpath :ferric)"],
+    data = [":ferric"],
+    main = "tests/ferric_cli_test.py",
+)
+
+py_test(
+    name = "ferric_cli_cuda_test",
+    srcs = ["tests/ferric_cli_test.py"],
+    args = [
+        "$(rootpath :ferric)",
+        "--device",
+        "cuda",
+    ],
+    data = [":ferric"],
+    main = "tests/ferric_cli_test.py",
+    tags = ["cuda", "requires-gpu"],
+)
+
+# End-to-end demo: no-checkpoint / whole-block / selective, emits /tmp/block.dot
+rust_binary(
+    name = "tnsr_demo",
+    srcs = ["src/main.rs"],
+    crate_name = "tnsr_demo",
+    edition = "2021",
+    deps = [
+        ":tnsr",
+        "@crates//:tracing",
+        "@crates//:tracing-subscriber",
+    ],
+)
+
+# Dump a real tnsr.mesh_sim_trace.v0 trace for the TLA+ trace-refinement bridge
+# (formal/distributed_training/trace_bridge.py). Emits the Rust-owned JSON so
+# the bridge consumes exactly what the DTensor mesh simulation recorded.
+rust_binary(
+    name = "dtensor_trace_dump",
+    srcs = ["src/bin/dtensor_trace_dump.rs"],
+    crate_name = "dtensor_trace_dump",
+    edition = "2021",
+    visibility = ["//visibility:public"],
+    deps = [":tnsr"],
+)
+
+# Qwen3 op-closure tracer: Rust analog of docs/trace_qwen3.py — forward and
+# forward+backward OpKind closures with per-component attribution.
+rust_binary(
+    name = "qwen3_op_trace",
+    srcs = ["src/bin/qwen3_op_trace.rs"],
+    crate_name = "qwen3_op_trace",
+    edition = "2021",
+    deps = [
+        ":tnsr",
+        "@crates//:tracing",
+        "@crates//:tracing-subscriber",
+    ],
+)
+
+# Qwen3 forward + loss + backward demo: op table + grad stats + logits shape.
+rust_binary(
+    name = "qwen3_demo",
+    srcs = ["src/bin/qwen3_demo.rs"],
+    crate_name = "qwen3_demo",
+    edition = "2021",
+    deps = [
+        ":tnsr",
+        "@crates//:tracing",
+        "@crates//:tracing-subscriber",
+    ],
+)
+
+# Qwen3 greedy autoregressive generation demo (untrained weights).
+rust_binary(
+    name = "qwen3_generate",
+    srcs = ["src/bin/qwen3_generate.rs"],
+    crate_name = "qwen3_generate",
+    edition = "2021",
+    deps = [
+        ":tnsr",
+        "@crates//:tracing",
+        "@crates//:tracing-subscriber",
+    ],
+)
+
+# Qwen3 end-to-end inference on real HF weights (model dir passed via CLI arg).
+rust_binary(
+    name = "qwen3_infer",
+    srcs = ["src/bin/qwen3_infer.rs"],
+    crate_name = "qwen3_infer",
+    edition = "2021",
+    deps = [
+        ":tnsr",
+        "@crates//:tracing",
+        "@crates//:tracing-subscriber",
+    ],
+)
+
+# DeepSeek V4.1-Flash text-only inference (converted-style dir via CLI arg).
+rust_binary(
+    name = "deepseek_v41_infer",
+    srcs = ["src/bin/deepseek_v41_infer.rs"],
+    crate_name = "deepseek_v41_infer",
+    edition = "2021",
+    deps = [
+        ":tnsr",
+        "@crates//:serde",
+        "@crates//:serde_json",
+        "@crates//:tracing",
+        "@crates//:tracing-subscriber",
+    ],
+)
+
+# Emit Rust DSpark tiny-fixture output in the comparator JSON schema. The
+# DSpark verifier uses this as the tnsr side of the Level-6 parity check.
+rust_binary(
+    name = "deepseek_v41_dspark_fixture_dump",
+    srcs = ["src/bin/deepseek_v41_dspark_fixture_dump.rs"],
+    crate_name = "deepseek_v41_dspark_fixture_dump",
+    edition = "2021",
+    data = ["testdata/deepseek_v41/dspark_tiny_model_fixture.json"],
+    deps = [
+        ":tnsr",
+        "@crates//:serde_json",
+    ],
+)
+
+# Integration tests: gradient checks, checkpoint correctness, shape panics
+rust_test(
+    name = "tnsr_tests",
+    srcs = ["tests/autograd_test.rs"],
+    crate_name = "autograd_test",
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+# Semantic-axis tensor contracts: rank declaration, named dimensions, and
+# preservation of the underlying tensor/autograd identity.
+rust_test(
+    name = "typed_tensor_tests",
+    srcs = ["tests/typed_tensor_test.rs"],
+    crate_name = "typed_tensor_test",
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+# Independent scalar, causal, batch-isolation, and graph-topology proofs for
+# the explicit fused ordinary GQA derivation.
+rust_test(
+    name = "gqa_verifier_tests",
+    srcs = ["tests/gqa_verifier_test.rs"],
+    crate_name = "gqa_verifier_test",
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+# Compiler-enforced transformer axis/rank/operator contracts. The paired legal
+# examples ensure a missing import cannot make a compile-fail example pass.
+rust_doc_test(
+    name = "typed_tensor_compile_tests",
+    crate = ":tnsr",
+)
+
+# Stable JSON schema tests for DebugRecorder trace exports.
+rust_test(
+    name = "debug_trace_tests",
+    srcs = ["tests/debug_trace_test.rs"],
+    crate_name = "debug_trace_test",
+    edition = "2021",
+    deps = [
+        ":tnsr",
+        "@crates//:serde_json",
+    ],
+)
+
+# Generic CPU inference primitive tests.
+rust_test(
+    name = "inference_tests",
+    srcs = ["tests/inference_test.rs"],
+    crate_name = "inference_test",
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+# DTensor mesh simulation harness smoke tests.
+rust_test(
+    name = "mesh_sim_tests",
+    srcs = ["tests/mesh_sim_test.rs"],
+    crate_name = "mesh_sim_test",
+    edition = "2021",
+    deps = [
+        ":tnsr",
+        "@crates//:serde_json",
+    ],
+)
+
+# Golden-value tests for the scaling / FLOPs accounting module
+rust_test(
+    name = "scaling_tests",
+    srcs = ["tests/scaling_test.rs"],
+    crate_name = "scaling_test",
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+# Golden-value tests for training memory accounting.
+rust_test(
+    name = "scaling_memory_tests",
+    srcs = ["tests/scaling_memory_test.rs"],
+    crate_name = "scaling_memory_test",
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+# Focused CLI parser tests for caller-selected playground artifact paths.
+rust_test(
+    name = "playground_cli_tests",
+    srcs = ["tests/playground_cli_test.rs"],
+    crate_name = "playground_cli_test",
+    data = [":tnsr_demo"],
+    edition = "2021",
+    deps = [
+        ":tnsr",
+        "@crates//:serde_json",
+    ],
+)
+
+# Golden values + invariants for the distributed-training estimates and sims
+rust_test(
+    name = "distributed_tests",
+    srcs = ["tests/distributed_test.rs"],
+    crate_name = "distributed_test",
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+# Qwen3 architecture: grad checks for reshape/rope/gqa + block smoke tests
+rust_test(
+    name = "qwen3_tests",
+    srcs = ["tests/qwen3_test.rs"],
+    crate_name = "qwen3_test",
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+# DeepSeek V4.1 release metadata verifiers: config and index only, no weights.
+rust_test(
+    name = "deepseek_v41_config_tests",
+    srcs = ["tests/deepseek_v41_config_test.rs"],
+    crate_name = "deepseek_v41_config_test",
+    data = [
+        "third_party/deepseek_v41/upstream/config.json",
+        "third_party/deepseek_v41/upstream/inference/config.json",
+        "third_party/deepseek_v41/upstream/model.safetensors.index.json",
+    ],
+    edition = "2021",
+    deps = [
+        ":tnsr",
+        "@crates//:serde_json",
+    ],
+)
+
+# DeepSeek V4.1 primary-source claim coverage. This is intentionally small and
+# CPU-only: it fails if the manifest stops pinning the release-defining CED,
+# CSA2, DeepSeek V4 CSA contrast, indexer, SWA, Engram, or DSpark/MTP source
+# facts.
+py_test(
+    name = "deepseek_v41_source_tests",
+    srcs = [
+        "tools/deepseek_v41_verify_sources.py",
+        "tools/deepseek_v41_verify_sources_test.py",
+    ],
+    data = [
+        "testdata/deepseek_v41/source_manifest.json",
+        "third_party/deepseek_v41/upstream/DeepSeek_V41_Tech_Report.txt",
+        "third_party/deepseek_v41/upstream/README.md",
+        "third_party/deepseek_v41/upstream/inference/engram.py",
+        "third_party/deepseek_v41/upstream/inference/generate.py",
+        "third_party/deepseek_v41/upstream/inference/image_processor.py",
+        "third_party/deepseek_v41/upstream/inference/model.py",
+        "third_party/deepseek_v41/upstream/inference/vision.py",
+    ],
+    main = "tools/deepseek_v41_verify_sources_test.py",
+    deps = ["@rules_python//python/runfiles"],
+)
+
+# DeepSeek V4.1 op-level math fixtures for RoPE, sparse indices, and compression.
+rust_test(
+    name = "deepseek_v41_math_tests",
+    srcs = ["tests/deepseek_v41_math_test.rs"],
+    crate_name = "deepseek_v41_math_test",
+    data = [
+        "testdata/deepseek_v41/candidate_blocks_fixture.json",
+        "testdata/deepseek_v41/compressor_fixture.json",
+        "testdata/deepseek_v41/dspark_confidence_fixture.json",
+        "testdata/deepseek_v41/dspark_draft_input_fixture.json",
+        "testdata/deepseek_v41/dspark_draft_loop_fixture.json",
+        "testdata/deepseek_v41/dspark_main_proj_norm_fixture.json",
+        "testdata/deepseek_v41/dspark_markov_fixture.json",
+        "testdata/deepseek_v41/dspark_topk_fixture.json",
+        "testdata/deepseek_v41/engram_hash_fixture.json",
+        "testdata/deepseek_v41/engram_layout_fixture.json",
+        "testdata/deepseek_v41/engram_update_fixture.json",
+        "testdata/deepseek_v41/expert_swiglu_fixture.json",
+        "testdata/deepseek_v41/hyper_connection_fixture.json",
+        "testdata/deepseek_v41/image_grid_fixture.json",
+        "testdata/deepseek_v41/moe_gate_fixture.json",
+        "testdata/deepseek_v41/rope_yarn_fixture.json",
+        "testdata/deepseek_v41/window_topk_fixture.json",
+    ],
+    edition = "2021",
+    deps = [
+        ":tnsr",
+        "@crates//:serde_json",
+    ],
+)
+
+# DeepSeek V4.1 layer/block/model verifier ladder. Ticket 05A starts with
+# layer-level fixtures; later tickets add block and tiny-model fixtures here.
+rust_test(
+    name = "deepseek_v41_model_tests",
+    srcs = ["tests/deepseek_v41_model_test.rs"],
+    crate_name = "deepseek_v41_model_test",
+    data = [
+        "testdata/deepseek_v41/attention_layer_fixture.json",
+        "testdata/deepseek_v41/block_engram_layer_fixture.json",
+        "testdata/deepseek_v41/block_index_source_fixture.json",
+        "testdata/deepseek_v41/block_kv_source_fixture.json",
+        "testdata/deepseek_v41/block_reuse_fixture.json",
+        "testdata/deepseek_v41/block_sliding_window_fixture.json",
+        "testdata/deepseek_v41/dspark_tiny_model_fixture.json",
+        "testdata/deepseek_v41/engram_layer_fixture.json",
+        "testdata/deepseek_v41/moe_layer_fixture.json",
+        "testdata/deepseek_v41/prompt_chat_fixture.json",
+        "testdata/deepseek_v41/prompt_dsml_fixture.json",
+        "testdata/deepseek_v41/prompt_plain_fixture.json",
+        "testdata/deepseek_v41/prompt_thinking_fixture.json",
+        "testdata/deepseek_v41/prompt_vl_fixture.json",
+        "testdata/deepseek_v41/tiny_model_fixture.json",
+        "testdata/deepseek_v41/vision_block_fixture.json",
+        "testdata/deepseek_v41/aligner_fixture.json",
+        "testdata/deepseek_v41/encode_image_fixture.json",
+        "testdata/deepseek_v41/vl_gate_fixture.json",
+        "testdata/deepseek_v41/merge_image_embeddings_fixture.json",
+    ],
+    edition = "2021",
+    deps = [
+        ":tnsr",
+        "@crates//:serde_json",
+    ],
+)
+
+# Logical context-parallel GQA: shard-wise forward/backward + Qwen3 integration.
+rust_test(
+    name = "context_parallel_gqa_tests",
+    srcs = ["tests/context_parallel_gqa_test.rs"],
+    crate_name = "context_parallel_gqa_test",
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+# Library unit tests (#[cfg(test)] in-crate): transpose / RoPE-interleave bridge
+# in qwen3_load and the byte-level BPE tables in bpe.
+rust_test(
+    name = "lib_tests",
+    crate = ":tnsr",
+    crate_features = _CUDA_CRATE_FEATURES,
+    edition = "2021",
+)
+
+# GPU forward agreement with CPU (only meaningful under --config=cuda).
+rust_test(
+    name = "cuda_forward_tests",
+    srcs = ["tests/cuda_forward_test.rs"],
+    crate_name = "cuda_forward_test",
+    edition = "2021",
+    tags = [
+        "cuda",
+        "requires-gpu",
+    ],
+    deps = [":tnsr"],
+)
+
+# DeepSeek V4.1 whole-model forward agreement CPU vs CUDA (Wave 4). Proves the
+# DeepSeek forward composes on the GPU gemm/softmax kernels; native FP8/FP4
+# matmul and TP serving parity are deferred (see Wave 4 tickets).
+rust_test(
+    name = "deepseek_v41_cuda_forward_tests",
+    srcs = ["tests/deepseek_v41_cuda_forward_test.rs"],
+    crate_name = "deepseek_v41_cuda_forward_test",
+    edition = "2021",
+    tags = [
+        "cuda",
+        "requires-gpu",
+    ],
+    deps = [":tnsr"],
+)
+
+# API documentation
+rust_doc(
+    name = "tnsr_doc",
+    crate = ":tnsr",
+)

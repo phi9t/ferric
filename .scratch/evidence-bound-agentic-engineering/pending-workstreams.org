@@ -185,7 +185,7 @@ Required fields:
   - decision tickets D1-D4 are resolved;
   - implementation tickets W3-01 through W3-05 have been reconciled to ~done~;
   - canonical issues 21-25 under
-    ~ferric_continuum/tnsr/docs/deepseek_v41/issues/~ record the shipped
+    ~ferric/tnsr/docs/deepseek_v41/issues/~ record the shipped
     implementation and verifier evidence;
   - spec states that DSpark is represented through deterministic
     ~forward_spec~ parity, not a full speculative acceptance loop.
@@ -227,7 +227,7 @@ Required fields:
   - branch history shows DeepSeek V4.1 text, multimodal, DSpark, cost, CUDA
     parity, conformance, and hardening commits have landed locally.
 - Candidate/evidence state:
-  - canonical issue docs under ~ferric_continuum/tnsr/docs/deepseek_v41/~ record
+  - canonical issue docs under ~ferric/tnsr/docs/deepseek_v41/~ record
     the landed implementation and verifier evidence;
   - remaining release-grade evidence is owned by
     ~.scratch/deepseek-v41-remaining-evidence/~.

@@ -38,7 +38,7 @@ existing =src/deepseek_v41/model.rs= (Block/ResidualStream seams).
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests= green.
+- =bazel test //ferric/tnsr:deepseek_v41_model_tests= green.
 - A tiny in-test DSpark head produces finite logits + confidence with the
   expected shapes ([block_size, vocab] logits, [block_size] confidence).
 
@@ -47,7 +47,7 @@ existing =src/deepseek_v41/model.rs= (Block/ResidualStream seams).
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/23-dspark-head-model-and-forward-spec.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/23-dspark-head-model-and-forward-spec.org=.
 That issue records the DSpark stage model and deterministic =forward_spec=
 assembly as done, with =deepseek_v41_model_tests= passing. This scratch ticket
 is historical scaffolding and should not be reopened as executable work.

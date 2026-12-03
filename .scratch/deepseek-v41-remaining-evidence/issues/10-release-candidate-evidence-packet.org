@@ -16,7 +16,7 @@ Read first:
 - all tickets in =../issues/=
 - =docs/agents/evidence-bound-method.md=
 - =docs/agents/task-runs.md=
-- =ferric_continuum/tnsr/docs/deepseek_v41/spec.org=
+- =ferric/tnsr/docs/deepseek_v41/spec.org=
 
 * Outcome Packet
 

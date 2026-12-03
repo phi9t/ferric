@@ -4,7 +4,7 @@
 set -eu -o pipefail
 
 echo "=================================================="
-echo "Ferric Continuum - GitHub Setup Verification"
+echo "Ferric - GitHub Setup Verification"
 echo "=================================================="
 echo ""
 

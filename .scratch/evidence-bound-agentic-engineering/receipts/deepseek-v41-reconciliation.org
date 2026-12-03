@@ -8,7 +8,7 @@
 The DeepSeek V4.1 source-backed implementation streams are closed for tracker
 purposes. The stale scratch queues under =.scratch/deepseek-v41-flash/= and
 =.scratch/deepseek-v41-dspark/= now point to the canonical tracker under
-=ferric_continuum/tnsr/docs/deepseek_v41/= instead of advertising already-landed
+=ferric/tnsr/docs/deepseek_v41/= instead of advertising already-landed
 work as executable.
 
 This receipt does not promote release-grade DeepSeek V4.1 claims. Real
@@ -32,7 +32,7 @@ parity, and publication remain human-gated under
 
 | Stale scratch artifact | Reconciled state | Canonical evidence |
 |------------------------+------------------+--------------------|
-| =.scratch/deepseek-v41-flash/intent.org= | =done= | =ferric_continuum/tnsr/docs/deepseek_v41/spec.org= |
+| =.scratch/deepseek-v41-flash/intent.org= | =done= | =ferric/tnsr/docs/deepseek_v41/spec.org= |
 | =.scratch/deepseek-v41-flash/spec.org= | =done= | canonical issues 01-29 |
 | Flash issues 01-09 | =done= | canonical issues 01-09 |
 | Flash issue 10 | already =resolved= | canonical issues 13-20 |
@@ -40,7 +40,7 @@ parity, and publication remain human-gated under
 | =.scratch/deepseek-v41-dspark/intent.org= | =resolved= | DSpark decisions D1-D4 and canonical issues 21-25 |
 | =.scratch/deepseek-v41-dspark/spec.org= | =done= | canonical issues 21-25 |
 | DSpark W3-01 through W3-05 | =done= | canonical issues 21-25 |
-| =ferric_continuum/tnsr/docs/deepseek_v41/spec.org= | =ready-for-human= | remaining-evidence effort |
+| =ferric/tnsr/docs/deepseek_v41/spec.org= | =ready-for-human= | remaining-evidence effort |
 
 * Accepted Claims
 
@@ -56,15 +56,15 @@ parity, and publication remain human-gated under
 
 * Evidence Pointers
 
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/09-text-compatibility-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/09-text-compatibility-closure.org=
   records Wave 1 closure and tiny text parity evidence.
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/20-multimodal-parity-harness-and-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/20-multimodal-parity-harness-and-closure.org=
   records Wave 2 closure and tiny multimodal parity evidence.
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=
   records Wave 3 DSpark =forward_spec= parity evidence.
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/28-perf-device-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/28-perf-device-closure.org=
   records Wave 4 cost and CUDA-gated tiny forward evidence.
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/29-architecture-hardening-production-readiness.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/29-architecture-hardening-production-readiness.org=
   records hardening follow-up disposition.
 - =.scratch/deepseek-v41-remaining-evidence/receipts/10-release-candidate-evidence-packet.org=
   records the consolidated evidence packet and explicit skipped release-grade
@@ -92,21 +92,21 @@ complete and requires the supervision packet at
 - =rg= stale-state scan across the reconciled DeepSeek tracker paths found no
   remaining DeepSeek matches for stale executable states such as
   =ready-for-agent=, =needs-design-approval=, or old W3 contract-stub prompts.
-- =git diff --check -- .scratch/deepseek-v41-flash .scratch/deepseek-v41-dspark .scratch/evidence-bound-agentic-engineering .scratch/deepseek-v41-remaining-evidence/supervision ferric_continuum/tnsr/docs/deepseek_v41/spec.org=
+- =git diff --check -- .scratch/deepseek-v41-flash .scratch/deepseek-v41-dspark .scratch/evidence-bound-agentic-engineering .scratch/deepseek-v41-remaining-evidence/supervision ferric/tnsr/docs/deepseek_v41/spec.org=
   passed.
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_sources.sh= passed:
+- =ferric/tnsr/tools/verify_deepseek_v41_sources.sh= passed:
   30 source claims checked.
-- =$HOME/.local/bin/bazel-9.2.0 test //ferric_continuum/tnsr:deepseek_v41_source_tests //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests //ferric_continuum/tnsr:lib_tests=
+- =$HOME/.local/bin/bazel-9.2.0 test //ferric/tnsr:deepseek_v41_source_tests //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests //ferric/tnsr:lib_tests=
   passed: 5 targets, 0 failed.
-- =BAZEL=$HOME/.local/bin/bazel-9.2.0 ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+- =BAZEL=$HOME/.local/bin/bazel-9.2.0 ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
   returned =RESULT: PASS-WITH-SKIPS=: source/config/op/model/tiny parity PASS,
   real-checkpoint parity SKIP.
-- =BAZEL=$HOME/.local/bin/bazel-9.2.0 ferric_continuum/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh=
+- =BAZEL=$HOME/.local/bin/bazel-9.2.0 ferric/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh=
   returned =RESULT: PASS-WITH-SKIPS=: source/config/op/model/VL prompt/tiny
   multimodal parity PASS, B200 torch-runtime and real-checkpoint parity SKIP.
-- =BAZEL=$HOME/.local/bin/bazel-9.2.0 ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
+- =BAZEL=$HOME/.local/bin/bazel-9.2.0 ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
   returned =RESULT: PASS-WITH-SKIPS=: source/config/op/model/tiny DSpark
   =forward_spec= parity PASS, real-checkpoint parity SKIP.
-- =BAZEL=$HOME/.local/bin/bazel-9.2.0 ferric_continuum/tnsr/tools/verify_deepseek_v41_perf_compat.sh=
+- =BAZEL=$HOME/.local/bin/bazel-9.2.0 ferric/tnsr/tools/verify_deepseek_v41_perf_compat.sh=
   returned =RESULT: PASS-WITH-SKIPS=: cost accounting and CUDA tiny forward
   parity PASS, real-checkpoint parity SKIP.

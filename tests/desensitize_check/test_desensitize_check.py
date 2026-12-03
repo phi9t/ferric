@@ -38,7 +38,7 @@ class DetectorTests(unittest.TestCase):
         self.assertIn("username", self.cats("author: local.user did this"))
 
     def test_public_handle_phi9t_allowlisted(self):
-        self.assertEqual([], self.find("github.com/phi9t/ferric_continuum"))
+        self.assertEqual([], self.find("github.com/phi9t/ferric"))
 
     # -- MAC addresses -------------------------------------------------------
     def test_mac_address_fires(self):
@@ -146,7 +146,7 @@ class SelfExemptionTests(unittest.TestCase):
     def test_ordinary_files_are_not_skipped(self):
         from pathlib import Path
 
-        self.assertFalse(dc._skip(Path("ferric_continuum/tnsr/README.md")))
+        self.assertFalse(dc._skip(Path("ferric/tnsr/README.md")))
 
 
 class VendorScopeTests(unittest.TestCase):

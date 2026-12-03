@@ -13,11 +13,11 @@ It explicitly left lower-ranked architecture follow-ups open.
 Read first:
 
 - =../spec.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/29-architecture-hardening-production-readiness.org=
-- =ferric_continuum/tnsr/src/deepseek_v41/load.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/model.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/config.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/attention.rs=
+- =ferric/tnsr/docs/deepseek_v41/issues/29-architecture-hardening-production-readiness.org=
+- =ferric/tnsr/src/deepseek_v41/load.rs=
+- =ferric/tnsr/src/deepseek_v41/model.rs=
+- =ferric/tnsr/src/deepseek_v41/config.rs=
+- =ferric/tnsr/src/deepseek_v41/attention.rs=
 
 * Outcome Packet
 
@@ -41,8 +41,8 @@ Non-goals:
 
 Allowed change surfaces:
 
-- =ferric_continuum/tnsr/src/deepseek_v41/=
-- =ferric_continuum/tnsr/tests/deepseek_v41*= and focused testdata if needed.
+- =ferric/tnsr/src/deepseek_v41/=
+- =ferric/tnsr/tests/deepseek_v41*= and focused testdata if needed.
 - DeepSeek V4.1 tracker docs for resolution notes.
 
 * Requirements
@@ -59,7 +59,7 @@ Allowed change surfaces:
 - Preserve the public loader and model behavior.
 - Add characterization tests before each refactor.
 - Keep new interfaces narrow and named by domain concepts already present in
-  =ferric_continuum/tnsr/CONTEXT.md= and the DeepSeek spec.
+  =ferric/tnsr/CONTEXT.md= and the DeepSeek spec.
 
 * Acceptance Map
 
@@ -89,8 +89,8 @@ Invalidation rule:
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests=
-- =bazel test //ferric_continuum/tnsr/...=
+- =bazel test //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests=
+- =bazel test //ferric/tnsr/...=
 - =rustfmt --edition 2021 --check= on changed Rust files.
 
 * Comments

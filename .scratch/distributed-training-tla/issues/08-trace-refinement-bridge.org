@@ -18,7 +18,7 @@ Chosen by the 2026-09-15 wayfinder session:
   target; this ticket is the first trace bridge that consumes it.
 - Trace source = Ferric synthetic first: the bridge reads the existing
   ~MeshTrace~ / ~MeshTraceEvent~ schema emitted by the graduated DTensor mesh
-  simulation (~ferric_continuum/tnsr/src/dtensor/trace.rs~), not a
+  simulation (~ferric/tnsr/src/dtensor/trace.rs~), not a
   TorchTitan/Monarch schema.
 - The refinement framing is inherited from arXiv:2602.22631 (TorchLean): a
   runtime artifact is only trustworthy if it *refines* a checked abstract
@@ -66,9 +66,9 @@ Landed on branch ~formal-trace-bridge~ (cut from ~ultron/mainline~).
 ** How a recorded trace is checked to refine StepTxn.tla
 
 1. Rust emits the real trace. ~MeshTrace::trace_json()~ (added to
-   ~ferric_continuum/tnsr/src/dtensor/trace.rs~) serializes the graduated
+   ~ferric/tnsr/src/dtensor/trace.rs~) serializes the graduated
    DTensor mesh simulation to the ~tnsr.mesh_sim_trace.v0~ schema; the
-   ~//ferric_continuum/tnsr:dtensor_trace_dump~ binary writes it to disk
+   ~//ferric/tnsr:dtensor_trace_dump~ binary writes it to disk
    (~--inject-failure~ adds a MissingParticipant injection on
    Backward/rank0/DpReplicate/AllReduce).
 2. ~formal/distributed_training/trace_bridge.py~ classifies the trace
@@ -115,6 +115,6 @@ sets ~Inv==S!Inv~, ~TraceConsumed==CanAdvance \/ ENABLED DecideStep \/
 - ~formal/tools/verify_formal_mesh_plan.sh~ now runs Level 4
   (trace-refinement) alongside L1-L3: all PASS.
 - New Rust test ~mesh_trace_json_emits_stable_schema_and_ordered_event_kinds~
-  in ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~ -> green.
+  in ~ferric/tnsr/tests/mesh_sim_test.rs~ -> green.
 
 #+STATUS: resolved

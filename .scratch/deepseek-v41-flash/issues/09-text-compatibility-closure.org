@@ -39,7 +39,7 @@ Read first:
   - every Wave 1 requirement in =../spec.org= is either implemented, tested, or
     explicitly documented as blocked on missing local assets
   - multimodal and DSpark remain TODOs, not silent behavior changes
-- Update =ferric_continuum/tnsr/CONTEXT.md= only if new durable vocabulary is
+- Update =ferric/tnsr/CONTEXT.md= only if new durable vocabulary is
   needed for DeepSeek V4.1 text implementation.
 - Append a resolution note to this ticket with exact command evidence.
 
@@ -53,15 +53,15 @@ Read first:
 
 Run:
 
-=bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests=
+=bazel test //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests=
 
 Run:
 
-=ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+=ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
 
 If local real assets exist, run:
 
-=DEEPSEEK_V41_MODEL_DIR=/path/to/local/assets ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+=DEEPSEEK_V41_MODEL_DIR=/path/to/local/assets ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
 
 Expected:
 
@@ -79,7 +79,7 @@ Expected:
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/09-text-compatibility-closure.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/09-text-compatibility-closure.org=.
 That issue records the Wave 1 closure review and verifier ladder. Tiny/source
 levels passed; real checkpoint parity remained an honest SKIP without admitted
 local weights. This scratch ticket is historical scaffolding and should not be

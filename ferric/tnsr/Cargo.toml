@@ -1,0 +1,56 @@
+[package]
+name = "tnsr"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "tnsr_demo"
+path = "src/main.rs"
+
+[[bin]]
+name = "qwen3_op_trace"
+path = "src/bin/qwen3_op_trace.rs"
+
+[[bin]]
+name = "qwen3_demo"
+path = "src/bin/qwen3_demo.rs"
+
+[[bin]]
+name = "qwen3_generate"
+path = "src/bin/qwen3_generate.rs"
+
+[[bin]]
+name = "qwen3_infer"
+path = "src/bin/qwen3_infer.rs"
+
+# Cargo mirrors the GPU tags on these Bazel-only CUDA tests.
+[[test]]
+name = "cuda_forward_test"
+required-features = ["cuda"]
+
+[[test]]
+name = "deepseek_v41_cuda_forward_test"
+required-features = ["cuda"]
+
+[lib]
+name = "tnsr"
+path = "src/lib.rs"
+
+[dependencies]
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+serde_json = "1.0"
+safetensors = "0.4.5"
+serde = { version = "1", features = ["derive"] }
+half = "2.4"
+memmap2 = "0.9"
+
+[features]
+# Opt-in GPU forward path for matmul + softmax via the cuda_kernels C ABI.
+# Under Bazel this is selected by `--config=cuda` (see BUILD.bazel); the FFI
+# symbols are provided by //ferric/cuda_kernels. Backward stays on the
+# CPU path. Not buildable with plain `cargo` (no CUDA link), so it is off by
+# default and CPU builds/tests never touch CUDA.
+cuda = []
+# Full device-resident dense Qwen3, including SGD and cached decoding.
+resident-cuda = []

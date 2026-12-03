@@ -31,8 +31,8 @@ does not carry =start_pos= faithfully, and its verifier does not exercise Rust
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests=
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh= must compare Rust output against upstream =forward_spec= semantics or clearly invoke an equivalent Rust test binary.
+- =bazel test //ferric/tnsr:deepseek_v41_model_tests=
+- =ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh= must compare Rust output against upstream =forward_spec= semantics or clearly invoke an equivalent Rust test binary.
 
 * Answer
 
@@ -53,5 +53,5 @@ Completed 2026-09-20.
 
 Verification:
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests= passed.
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh= passed with an honest =L6-real-parity= skip because no =DEEPSEEK_V41_MODEL_DIR= / =MODEL_DIR= was configured.
+- =bazel test //ferric/tnsr:deepseek_v41_model_tests= passed.
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh= passed with an honest =L6-real-parity= skip because no =DEEPSEEK_V41_MODEL_DIR= / =MODEL_DIR= was configured.

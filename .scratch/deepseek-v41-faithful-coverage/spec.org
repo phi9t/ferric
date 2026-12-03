@@ -20,12 +20,12 @@ This kata turns those gaps into a blocker-linked queue. The acceptance bar is no
 
 * Primary Sources
 
-- =ferric_continuum/tnsr/third_party/deepseek_v41/upstream/README.md=
-- =ferric_continuum/tnsr/third_party/deepseek_v41/upstream/DeepSeek_V41_Tech_Report.txt=
-- =ferric_continuum/tnsr/third_party/deepseek_v41/upstream/model.safetensors.index.json=
-- =ferric_continuum/tnsr/third_party/deepseek_v41/upstream/inference/model.py=
-- =ferric_continuum/tnsr/third_party/deepseek_v41/upstream/inference/engram.py=
-- =ferric_continuum/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/README.md=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/DeepSeek_V41_Tech_Report.txt=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/model.safetensors.index.json=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/inference/model.py=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/inference/engram.py=
+- =ferric/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
 
 * Faithfulness Contract
 
@@ -101,7 +101,7 @@ names. Converted TP-only paths are not enough for this queue.
 
 * Acceptance
 
-- =ferric_continuum/tnsr/tools/deepseek_v41_verify_sources.py= verifies claims
+- =ferric/tnsr/tools/deepseek_v41_verify_sources.py= verifies claims
   for every requested concept.
 - Focused Bazel tests pass for source claims, config/load behavior, helper math,
   and model runtime composition.
@@ -167,14 +167,14 @@ The faithful CPU surface is:
 
 Verified commands:
 
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_sources.sh=
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests=
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
+- =ferric/tnsr/tools/verify_deepseek_v41_sources.sh=
+- =bazel test //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests=
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
 
 Still scoped out:
 
 - Real-checkpoint parity until =DEEPSEEK_V41_MODEL_DIR= or =MODEL_DIR= is set.
 - GPU/CUDA forward-agreement and performance compatibility; run
-  =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_perf_compat.sh=
+  =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_perf_compat.sh=
   for that separate device tier.

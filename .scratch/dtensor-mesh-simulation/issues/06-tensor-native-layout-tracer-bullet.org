@@ -82,9 +82,9 @@ impl Tensor {
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:lib_tests \
-  //ferric_continuum/tnsr:tnsr_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:lib_tests \
+  //ferric/tnsr:tnsr_tests
 #+end_src
 
 * Comments
@@ -128,7 +128,7 @@ pub fn redistribute_native_training_step_boundary(
 Red evidence:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: FAIL at 2026-08-21 23:04 UTC. Expected missing-feature failure:
@@ -139,7 +139,7 @@ unresolved imports for ~redistribute_native_training_step_boundary~,
 Second red evidence:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: FAIL at 2026-08-21 23:06 UTC. Expected missing-harness failure:
@@ -148,7 +148,7 @@ Result: FAIL at 2026-08-21 23:06 UTC. Expected missing-harness failure:
 Green evidence:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: PASS at 2026-08-21 23:07 UTC.
@@ -157,16 +157,16 @@ Final required verification:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:lib_tests \
-  //ferric_continuum/tnsr:tnsr_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:lib_tests \
+  //ferric/tnsr:tnsr_tests
 #+end_src
 
 Result: PASS at 2026-08-21 23:09 UTC. All three targets passed:
 
-- ~//ferric_continuum/tnsr:mesh_sim_tests~
-- ~//ferric_continuum/tnsr:lib_tests~
-- ~//ferric_continuum/tnsr:tnsr_tests~
+- ~//ferric/tnsr:mesh_sim_tests~
+- ~//ferric/tnsr:lib_tests~
+- ~//ferric/tnsr:tnsr_tests~
 
 Core seams touched:
 
@@ -208,7 +208,7 @@ Fix:
 Red evidence:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: FAIL at 2026-08-21 23:16 UTC. Expected missing-fix failure: the new
@@ -218,7 +218,7 @@ exist.
 Focused green:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: PASS at 2026-08-21 23:16 UTC.
@@ -227,13 +227,13 @@ Final verification:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:lib_tests \
-  //ferric_continuum/tnsr:tnsr_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:lib_tests \
+  //ferric/tnsr:tnsr_tests
 #+end_src
 
 Result: PASS at 2026-08-21 23:18 UTC. All three targets passed:
 
-- ~//ferric_continuum/tnsr:mesh_sim_tests~
-- ~//ferric_continuum/tnsr:lib_tests~
-- ~//ferric_continuum/tnsr:tnsr_tests~
+- ~//ferric/tnsr:mesh_sim_tests~
+- ~//ferric/tnsr:lib_tests~
+- ~//ferric/tnsr:tnsr_tests~

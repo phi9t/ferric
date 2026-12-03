@@ -1,4 +1,4 @@
-# Ferric Continuum C++ Code Formatting Configuration
+# Ferric C++ Code Formatting Configuration
 # Based on Google C++ Style Guide with project-specific adjustments
 
 BasedOnStyle: Google

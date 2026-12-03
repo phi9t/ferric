@@ -1,6 +1,6 @@
 # .github Directory Structure
 
-This directory contains all GitHub-specific configuration files for the Ferric Continuum repository.
+This directory contains all GitHub-specific configuration files for the Ferric repository.
 
 ## 📁 Directory Structure
 
@@ -228,7 +228,7 @@ Recommended settings for `main` branch:
 ## 📊 Monitoring
 
 ### Actions Tab
-View workflow runs: `https://github.com/USERNAME/ferric_continuum/actions`
+View workflow runs: `https://github.com/USERNAME/ferric/actions`
 
 **Metrics:**
 - Success rate
@@ -237,7 +237,7 @@ View workflow runs: `https://github.com/USERNAME/ferric_continuum/actions`
 - Cache hit rate
 
 ### Insights Tab
-View repository insights: `https://github.com/USERNAME/ferric_continuum/pulse`
+View repository insights: `https://github.com/USERNAME/ferric/pulse`
 
 **Metrics:**
 - Contributors

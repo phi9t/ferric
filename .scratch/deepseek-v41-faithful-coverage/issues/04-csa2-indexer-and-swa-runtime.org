@@ -32,7 +32,7 @@ compressed sparse attention.
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests=
+- =bazel test //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests=
 
 * Completion Notes
 
@@ -49,4 +49,4 @@ compressed sparse attention.
 - Focused runtime tests now fail if =window_size= is ignored or if
   Full/Reindex/Reuse collapse into the same placeholder behavior.
 - Verification passed:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests=
+  =bazel test //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests=

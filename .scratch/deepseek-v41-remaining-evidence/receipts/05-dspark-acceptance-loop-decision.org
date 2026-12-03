@@ -14,9 +14,9 @@ own hypothesis, protocol, metrics, and authorization.
 
 * Evidence
 
-- =ferric_continuum/tnsr/third_party/deepseek_v41/upstream/inference/generate.py=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/inference/generate.py=
   defines the ordinary generation loop and does not call =forward_spec=.
-- =ferric_continuum/tnsr/third_party/deepseek_v41/upstream/inference/model.py=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/inference/model.py=
   documents the DSpark draft head as forward-pass-only in the mirrored
   reference: "nothing calls forward_spec, so these are read but the
   speculative-decoding loop itself is out of scope for this repo."
@@ -29,7 +29,7 @@ own hypothesis, protocol, metrics, and authorization.
 * Verification
 
 - Command:
-  =rg -n \"forward_spec|sample|generate|DSpark|mtp\" ferric_continuum/tnsr/third_party/deepseek_v41/upstream/inference/model.py ferric_continuum/tnsr/third_party/deepseek_v41/upstream/inference/generate.py=
+  =rg -n \"forward_spec|sample|generate|DSpark|mtp\" ferric/tnsr/third_party/deepseek_v41/upstream/inference/model.py ferric/tnsr/third_party/deepseek_v41/upstream/inference/generate.py=
 - Result: source inspection found =forward_spec= only in =model.py= and no
   =forward_spec= call in =generate.py=.
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ferric Continuum - scan commit messages and identities for PII/MII.
+# Ferric - scan commit messages and identities for PII/MII.
 #
 # Usage:
 #   scripts/check-commit-scrub.sh --message-file .git/COMMIT_EDITMSG

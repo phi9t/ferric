@@ -37,7 +37,7 @@ names), and the existing =src/deepseek_v41/load.rs=.
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests= green.
+- =bazel test //ferric/tnsr:deepseek_v41_model_tests= green.
 - Loader test: tiny in-test =mtp.*= safetensors loads; missing/wrong-shape
   tensor errors and names it; a text-only config yields =None=.
 
@@ -46,7 +46,7 @@ names), and the existing =src/deepseek_v41/load.rs=.
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/24-dspark-checkpoint-loader.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/24-dspark-checkpoint-loader.org=.
 That issue records the =mtp.*= namespace loader as done, with =lib_tests= and
 =deepseek_v41_model_tests= passing. Real released-weight DSpark parity remains
 human-gated under the remaining-evidence effort, not this loader ticket.

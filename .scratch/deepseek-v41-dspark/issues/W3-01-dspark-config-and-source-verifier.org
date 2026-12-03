@@ -13,7 +13,7 @@ claims covering the DSpark forward pieces.
 Read first: =../spec.org=, =../issues/D3-mtp-loader-shape.org=,
 =../../deepseek-v41-flash/upstream/inference/model.py= (ModelArgs lines 129-136,
 =get_moe_config=, DSpark classes 1032-1156), and the existing
-=ferric_continuum/tnsr/src/deepseek_v41/config.rs=.
+=ferric/tnsr/src/deepseek_v41/config.rs=.
 
 * Requirements
 
@@ -34,7 +34,7 @@ Read first: =../spec.org=, =../issues/D3-mtp-loader-shape.org=,
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests= green.
+- =bazel test //ferric/tnsr:deepseek_v41_config_tests= green.
 - =python3 tools/deepseek_v41_verify_sources.py --self-test-negative= exits 0.
 - Config tests assert DSpark fields parse and =dspark_enabled= is correct.
 
@@ -43,7 +43,7 @@ Read first: =../spec.org=, =../issues/D3-mtp-loader-shape.org=,
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/21-dspark-config-and-source-verifier.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/21-dspark-config-and-source-verifier.org=.
 That issue records DSpark config activation and source verifier coverage as
 done, including =verify_deepseek_v41_sources.sh= and
 =deepseek_v41_config_tests= evidence. This scratch ticket is historical

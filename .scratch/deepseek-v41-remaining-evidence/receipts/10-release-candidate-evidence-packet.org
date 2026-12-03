@@ -62,22 +62,22 @@ private rustdoc link that was warning in =typed_tensor_compile_tests=.
 
 - Post-landing live workload run on =work-base= at
   =2efa5aaf2dda478e5f16c8885866cd87f259c344=:
-  - =OUT_DIR=$TMPDIR/deepseek-v41-text BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh= -> exit 0 with
+  - =OUT_DIR=$TMPDIR/deepseek-v41-text BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh= -> exit 0 with
     =PASS-WITH-SKIPS=. The Rust =deepseek_v41_infer= binary loaded a generated
     tiny checkpoint, dumped logits, and matched the Python reference with
     =max_abs_diff= =3.95895e-07=, =cosine_sim= =1.00000000=, and top-1 =3/3=.
-  - =OUT_DIR=$TMPDIR/deepseek-v41-mm BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh= -> exit 0 with
+  - =OUT_DIR=$TMPDIR/deepseek-v41-mm BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh= -> exit 0 with
     =PASS-WITH-SKIPS=. The Rust binary loaded a generated tiny multimodal
     checkpoint and image-patch file, dumped logits, and matched the Python
     reference with =max_abs_diff= =2.10007e-07=, =cosine_sim= =1.00000000=, and
     top-1 =4/4=.
-  - =OUT_DIR=$TMPDIR/deepseek-v41-dspark BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh= -> exit 0 with
+  - =OUT_DIR=$TMPDIR/deepseek-v41-dspark BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh= -> exit 0 with
     =PASS-WITH-SKIPS=. The Rust DSpark fixture dumper matched reference
     =output_ids= exactly, matched logits with =max_abs_diff= =1.80135e-07=, and
     matched confidence within tolerance with max delta =1.62208e-07=.
-  - =OUT_DIR=$TMPDIR/deepseek-v41-perf BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_perf_compat.sh= -> exit 0 with
+  - =OUT_DIR=$TMPDIR/deepseek-v41-perf BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_perf_compat.sh= -> exit 0 with
     =PASS-WITH-SKIPS=. The CUDA forward parity target
-    =//ferric_continuum/tnsr:deepseek_v41_cuda_forward_tests= executed and
+    =//ferric/tnsr:deepseek_v41_cuda_forward_tests= executed and
     passed.
   - Direct CLI workload:
     =deepseek_v41_infer --model-dir $TMPDIR/deepseek-v41-direct/tiny_ckpt --token-ids 1,3 --text-only --max-new-tokens 3 --dump-logits $TMPDIR/deepseek-v41-direct/rust_prefill.json= -> exit 0.
@@ -85,31 +85,31 @@ private rustdoc link that was warning in =typed_tensor_compile_tests=.
     logits headed by token =3=, final generated ids =[1, 3, 3, 3, 3]=, and the
     dumped prefill logits matched the reference with =max_abs_diff=
     =3.95895e-07=.
-- =rustfmt --edition 2021 --check ferric_continuum/tnsr/src/deepseek_v41/attention.rs ferric_continuum/tnsr/src/deepseek_v41/load.rs ferric_continuum/tnsr/tests/deepseek_v41_model_test.rs ferric_continuum/tnsr/src/deepseek_v41/checkpoint_io.rs ferric_continuum/tnsr/src/deepseek_v41/dspark.rs ferric_continuum/tnsr/src/deepseek_v41/engram.rs ferric_continuum/tnsr/src/deepseek_v41/mod.rs ferric_continuum/tnsr/src/deepseek_v41/model.rs= -> exit 0.
-- =git diff --check -- ferric_continuum/tnsr/src/deepseek_v41 ferric_continuum/tnsr/tests/deepseek_v41_model_test.rs= -> exit 0.
-- =bazel test --nocache_test_results //ferric_continuum/tnsr:deepseek_v41_model_tests= -> exit 0,
+- =rustfmt --edition 2021 --check ferric/tnsr/src/deepseek_v41/attention.rs ferric/tnsr/src/deepseek_v41/load.rs ferric/tnsr/tests/deepseek_v41_model_test.rs ferric/tnsr/src/deepseek_v41/checkpoint_io.rs ferric/tnsr/src/deepseek_v41/dspark.rs ferric/tnsr/src/deepseek_v41/engram.rs ferric/tnsr/src/deepseek_v41/mod.rs ferric/tnsr/src/deepseek_v41/model.rs= -> exit 0.
+- =git diff --check -- ferric/tnsr/src/deepseek_v41 ferric/tnsr/tests/deepseek_v41_model_test.rs= -> exit 0.
+- =bazel test --nocache_test_results //ferric/tnsr:deepseek_v41_model_tests= -> exit 0,
   32 tests passed.
-- =bazel test --nocache_test_results //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_source_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests //ferric_continuum/tnsr:typed_tensor_compile_tests= -> exit 0,
+- =bazel test --nocache_test_results //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_source_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests //ferric/tnsr:typed_tensor_compile_tests= -> exit 0,
   5 targets passed.
 - =bazel test --nocache_test_results //...= -> exit 0,
   32 test targets and 95 test cases passed.
-- =bazel test --nocache_test_results --config=cuda //ferric_continuum/cuda_kernels/... //ferric_continuum/cuda_gym/... //ferric_continuum/tnsr:deepseek_v41_cuda_forward_tests= -> exit 0,
+- =bazel test --nocache_test_results --config=cuda //ferric/cuda_kernels/... //ferric/cuda_gym/... //ferric/tnsr:deepseek_v41_cuda_forward_tests= -> exit 0,
   16 test targets and 38 test cases passed. The build emitted the existing
   =cuda_ffi.rs= dead-code warning for unused status variants.
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_sources.sh= -> exit 0.
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests //ferric_continuum/tnsr:deepseek_v41_source_tests= -> exit 0.
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh= -> exit 0 with
+- =ferric/tnsr/tools/verify_deepseek_v41_sources.sh= -> exit 0.
+- =bazel test //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests //ferric/tnsr:deepseek_v41_source_tests= -> exit 0.
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh= -> exit 0 with
   =PASS-WITH-SKIPS=.
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh= -> exit 0 with
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh= -> exit 0 with
   =PASS-WITH-SKIPS=.
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh= -> exit 0 with
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh= -> exit 0 with
   =PASS-WITH-SKIPS=.
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_perf_compat.sh= -> exit 0 with
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_perf_compat.sh= -> exit 0 with
   =PASS-WITH-SKIPS=.
-- =bazel test //ferric_continuum/tnsr/...= -> exit 0,
+- =bazel test //ferric/tnsr/...= -> exit 0,
   18 passing, 0 skipped, 0 failing.
-- =git diff --check -- .scratch/deepseek-v41-remaining-evidence ferric_continuum/tnsr/tools/deepseek_v41_reference.py ferric_continuum/tnsr/tests/deepseek_v41_model_test.rs= -> exit 0.
-- =rustfmt --edition 2021 --check ferric_continuum/tnsr/tests/deepseek_v41_model_test.rs= -> exit 0.
+- =git diff --check -- .scratch/deepseek-v41-remaining-evidence ferric/tnsr/tools/deepseek_v41_reference.py ferric/tnsr/tests/deepseek_v41_model_test.rs= -> exit 0.
+- =rustfmt --edition 2021 --check ferric/tnsr/tests/deepseek_v41_model_test.rs= -> exit 0.
 
 The compatibility wrapper command was first started once without =BAZEL= in the
 environment; that path selected Bazel 8.4.2 and was interrupted. The evidence

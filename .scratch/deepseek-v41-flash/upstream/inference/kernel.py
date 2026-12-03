@@ -1,1 +1,1 @@
-../../../../ferric_continuum/tnsr/third_party/deepseek_v41/upstream/inference/kernel.py
+../../../../ferric/tnsr/third_party/deepseek_v41/upstream/inference/kernel.py

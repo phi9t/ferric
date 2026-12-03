@@ -6,15 +6,15 @@
 
 * Context
 
-The standalone `${HOME}/workspace/tnsr` checkout is no longer intended to remain an active sibling repository after incorporation finishes. Before it can be archived and deleted, prove that Ferric Continuum either contains every selected artifact or has an explicit reason to omit it.
+The standalone `${HOME}/workspace/tnsr` checkout is no longer intended to remain an active sibling repository after incorporation finishes. Before it can be archived and deleted, prove that Ferric either contains every selected artifact or has an explicit reason to omit it.
 
-The standalone checkout was observed clean and ahead of `origin/master` by three commits during planning. Treat any standalone commits or files not represented in Ferric Continuum as retirement blockers until they are classified.
+The standalone checkout was observed clean and ahead of `origin/master` by three commits during planning. Treat any standalone commits or files not represented in Ferric as retirement blockers until they are classified.
 
 * Requirements
 
-- Confirm `ferric_continuum/tnsr` passed final incorporation verification in ticket 15.
+- Confirm `ferric/tnsr` passed final incorporation verification in ticket 15.
 - Capture standalone `tnsr` repository state: branch, clean/dirty status, remotes, recent commits, and commits ahead of upstream.
-- Audit the standalone repository against `ferric_continuum/tnsr` by artifact class:
+- Audit the standalone repository against `ferric/tnsr` by artifact class:
   - Rust library source.
   - Scaling and reporting modules.
   - CLI/demo/playground source.
@@ -23,7 +23,7 @@ The standalone checkout was observed clean and ahead of `origin/master` by three
   - Web/viewer assets that were previously out of scope.
   - Build and tooling metadata.
 - For every standalone-only artifact or commit, record one disposition:
-  - incorporated into Ferric Continuum, with destination path or commit;
+  - incorporated into Ferric, with destination path or commit;
   - intentionally skipped, with reason;
   - preserved only in the archive, with reason.
 - Treat unclassified standalone-only work as blocking.
@@ -151,20 +151,20 @@ web/tests/visual.spec.ts
 
 Artifact-class dispositions:
 
-- Rust library source: incorporated selectively into `ferric_continuum/tnsr`.
+- Rust library source: incorporated selectively into `ferric/tnsr`.
   Monorepo source remains authoritative for core tensor/autograd/checkpoint/op
   APIs, Qwen3, CUDA, dtensor, and distributed teaching modules. External
   generic inference concepts landed in `src/inference.rs` and
   `tests/inference_test.rs` under ticket 10.
 - Scaling and reporting modules: external `src/scaling/memory.rs` concepts
-  landed as `ferric_continuum/tnsr/src/scaling/memory.rs` plus
+  landed as `ferric/tnsr/src/scaling/memory.rs` plus
   `tests/scaling_memory_test.rs` under ticket 11. External
   `src/scaling/parallelism.rs` concepts were folded into existing
   `src/scaling/distributed/*` reports and tests under ticket 12 instead of
   adding a competing `parallelism.rs`.
 - CLI/demo/playground source: external `src/playground.rs` and
   `src/bin/tnsr-demo.rs` concepts were adapted into the existing Bazel
-  `//ferric_continuum/tnsr:tnsr_demo` path, `src/playground.rs`,
+  `//ferric/tnsr:tnsr_demo` path, `src/playground.rs`,
   `src/main.rs`, and `tests/playground_cli_test.rs` under tickets 13 and 14.
 - Tests and examples: external CLI/debug/inference/scaling examples were
   represented as Bazel `rust_test` targets and the maintained `tnsr_demo`
@@ -172,7 +172,7 @@ Artifact-class dispositions:
   example binary because `tnsr_demo` now exercises the maintained monorepo API
   and writes DOT/trace artifacts through Bazel.
 - Documentation: external README/debugging material was adapted into
-  `ferric_continuum/tnsr/README.md`, `ferric_continuum/tnsr/docs/debugging.md`,
+  `ferric/tnsr/README.md`, `ferric/tnsr/docs/debugging.md`,
   and updated local rustdocs under ticket 14. Stale CPU-only and Cargo-first
   wording was not copied.
 - Web/viewer assets: `web/`, Vite, Three.js, Playwright, sample trace, and the

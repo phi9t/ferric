@@ -13,10 +13,10 @@ trusted, the local release assets need their own admission receipt.
 Read first:
 
 - =../spec.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
-- =ferric_continuum/tnsr/src/deepseek_v41/config.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/checkpoint_io.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/load.rs=
+- =ferric/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
+- =ferric/tnsr/src/deepseek_v41/config.rs=
+- =ferric/tnsr/src/deepseek_v41/checkpoint_io.rs=
+- =ferric/tnsr/src/deepseek_v41/load.rs=
 
 * Outcome Packet
 
@@ -92,8 +92,8 @@ Invalidation rule:
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests=
-- =DEEPSEEK_V41_MODEL_DIR=/path/to/model ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh= should reach the real-loader smoke level without asset-admission failures. Numeric real parity may still SKIP until ticket 03.
+- =bazel test //ferric/tnsr:deepseek_v41_config_tests=
+- =DEEPSEEK_V41_MODEL_DIR=/path/to/model ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh= should reach the real-loader smoke level without asset-admission failures. Numeric real parity may still SKIP until ticket 03.
 
 * Comments
 

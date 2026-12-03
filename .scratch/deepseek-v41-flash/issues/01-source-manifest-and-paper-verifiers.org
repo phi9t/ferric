@@ -17,13 +17,13 @@ Read first:
 - =../research/upstream-architecture.md=
 - =../upstream/README.md=
 - =../upstream/DeepSeek_V41_Tech_Report.txt=
-- =ferric_continuum/tnsr/tools/verify_hf_compat.sh= for the local style of
+- =ferric/tnsr/tools/verify_hf_compat.sh= for the local style of
   shell verifier entrypoints.
 
 * Requirements
 
-- Create =ferric_continuum/tnsr/testdata/deepseek_v41/source_manifest.json=.
-- Create =ferric_continuum/tnsr/tools/deepseek_v41_verify_sources.py=.
+- Create =ferric/tnsr/testdata/deepseek_v41/source_manifest.json=.
+- Create =ferric/tnsr/tools/deepseek_v41_verify_sources.py=.
 - Add a thin shell or documented command path that can run the source verifier
   without model weights.
 - The manifest must record:
@@ -59,7 +59,7 @@ Read first:
 * Verification
 
 - Run:
-  =python3 ferric_continuum/tnsr/tools/deepseek_v41_verify_sources.py --repo-root . --manifest ferric_continuum/tnsr/testdata/deepseek_v41/source_manifest.json=
+  =python3 ferric/tnsr/tools/deepseek_v41_verify_sources.py --repo-root . --manifest ferric/tnsr/testdata/deepseek_v41/source_manifest.json=
 - Expected: PASS summary listing every checked claim id.
 - Add a negative unit path inside the Python tool or a small self-test mode that
   proves a missing temporary claim returns nonzero and names the claim id.
@@ -73,7 +73,7 @@ Read first:
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/01-source-manifest-and-paper-verifiers.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/01-source-manifest-and-paper-verifiers.org=.
 That issue records the source-manifest verifier as done, with
 =verify_deepseek_v41_sources.sh= passing. This scratch ticket is historical
 scaffolding and should not be reopened as executable work.

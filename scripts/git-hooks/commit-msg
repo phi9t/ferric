@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ferric Continuum commit-msg hook: block PII / machine-identifiable data in
+# Ferric commit-msg hook: block PII / machine-identifiable data in
 # commit messages before they enter local history.
 # Install via scripts/install-git-hooks.sh.
 

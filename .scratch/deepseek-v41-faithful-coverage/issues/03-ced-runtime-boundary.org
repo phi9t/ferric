@@ -27,7 +27,7 @@ decoder layers whose global KV is projected from final encoder hidden states.
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests=
+- =bazel test //ferric/tnsr:deepseek_v41_model_tests=
 
 * Progress
 
@@ -46,4 +46,4 @@ decoder layers whose global KV is projected from final encoder hidden states.
 - Added regression coverage for both the CED boundary publication and decoder
   attention consumption path.
 - Verification passed:
-  - =bazel test //ferric_continuum/tnsr:lib_tests //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_model_tests //ferric_continuum/tnsr:deepseek_v41_source_tests=
+  - =bazel test //ferric/tnsr:lib_tests //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_model_tests //ferric/tnsr:deepseek_v41_source_tests=

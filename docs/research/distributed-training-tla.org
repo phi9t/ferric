@@ -4,7 +4,7 @@
 
 * Purpose
 
-Ferric Continuum should be a research vehicle for reasoning about distributed
+Ferric should be a research vehicle for reasoning about distributed
 training designs before they become runtime code. The first durable target is a
 formal-methods track for N-D distributed training: topology, layout movement,
 collective ordering, buffer ownership, version management, failure recovery,

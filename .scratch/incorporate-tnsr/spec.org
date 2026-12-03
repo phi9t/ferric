@@ -4,9 +4,9 @@
 
 * Goal
 
-Incorporate useful material from `${HOME}/workspace/tnsr` into the existing Bazel-integrated `ferric_continuum/tnsr` module by selective feature porting, then retire the standalone checkout after the monorepo implementation is verified.
+Incorporate useful material from `${HOME}/workspace/tnsr` into the existing Bazel-integrated `ferric/tnsr` module by selective feature porting, then retire the standalone checkout after the monorepo implementation is verified.
 
-The monorepo remains the source of truth. This effort should improve `ferric_continuum/tnsr` without replacing it, importing external repository history, or introducing frontend tooling. The standalone `tnsr` repository is a temporary source reference only until final verification and retirement are complete.
+The monorepo remains the source of truth. This effort should improve `ferric/tnsr` without replacing it, importing external repository history, or introducing frontend tooling. The standalone `tnsr` repository is a temporary source reference only until final verification and retirement are complete.
 
 External source snapshot used for this plan:
 
@@ -17,9 +17,9 @@ External source snapshot used for this plan:
 * Source-of-truth rules
 
 - Keep the current monorepo implementations as authoritative for `autograd.rs`, `tensor.rs`, `grad_mode.rs`, `saved.rs`, `checkpoint.rs`, `debug.rs`, `transformer.rs`, `lib.rs`, `ops/*`, existing `scaling/*`, Qwen3, CUDA, distributed training, Bazel, and documentation conventions.
-- Port external behavior as adapted Ferric Continuum APIs, tests, docs, or examples. Do not copy overlapping old APIs wholesale.
+- Port external behavior as adapted Ferric APIs, tests, docs, or examples. Do not copy overlapping old APIs wholesale.
 - Preserve Bazel as the primary build and validation path. Cargo metadata may be updated only as an editor/tooling mirror.
-- When a direct Rust dependency is added, update `MODULE.bazel`, regenerate `MODULE.bazel.lock` intentionally, and update `ferric_continuum/tnsr/Cargo.toml` only if the Cargo mirror needs it.
+- When a direct Rust dependency is added, update `MODULE.bazel`, regenerate `MODULE.bazel.lock` intentionally, and update `ferric/tnsr/Cargo.toml` only if the Cargo mirror needs it.
 - Before retiring the standalone checkout, audit every standalone commit and file class that is not already represented in the monorepo. Record whether each unique artifact was incorporated, intentionally skipped, or preserved only in the archive.
 
 * Implementation slices
@@ -33,9 +33,9 @@ Purpose:
 
 Likely destinations:
 
-- Extend `ferric_continuum/tnsr/src/debug.rs`.
-- Add or extend tests under `ferric_continuum/tnsr/tests/`.
-- Add a Bazel target such as `//ferric_continuum/tnsr:debug_trace_tests`.
+- Extend `ferric/tnsr/src/debug.rs`.
+- Add or extend tests under `ferric/tnsr/tests/`.
+- Add a Bazel target such as `//ferric/tnsr:debug_trace_tests`.
 
 Acceptance:
 
@@ -51,10 +51,10 @@ Purpose:
 
 Likely destinations:
 
-- Add `ferric_continuum/tnsr/src/inference.rs`.
-- Add the file to `_TNSR_SRCS` in `ferric_continuum/tnsr/BUILD.bazel`.
-- Expose it from `ferric_continuum/tnsr/src/lib.rs`.
-- Add a Bazel target such as `//ferric_continuum/tnsr:inference_tests`.
+- Add `ferric/tnsr/src/inference.rs`.
+- Add the file to `_TNSR_SRCS` in `ferric/tnsr/BUILD.bazel`.
+- Expose it from `ferric/tnsr/src/lib.rs`.
+- Add a Bazel target such as `//ferric/tnsr:inference_tests`.
 
 Candidate API concepts:
 
@@ -79,10 +79,10 @@ Purpose:
 
 Likely destinations:
 
-- Add `ferric_continuum/tnsr/src/scaling/memory.rs`.
-- Export it from `ferric_continuum/tnsr/src/scaling/mod.rs`.
+- Add `ferric/tnsr/src/scaling/memory.rs`.
+- Export it from `ferric/tnsr/src/scaling/mod.rs`.
 - Add the file to `_TNSR_SRCS`.
-- Add a Bazel target such as `//ferric_continuum/tnsr:scaling_memory_tests`.
+- Add a Bazel target such as `//ferric/tnsr:scaling_memory_tests`.
 
 Candidate API concepts:
 
@@ -104,8 +104,8 @@ Purpose:
 
 Likely destinations:
 
-- Prefer adding small APIs to existing `ferric_continuum/tnsr/src/scaling/distributed/*` modules.
-- Add a new `ferric_continuum/tnsr/src/scaling/parallelism.rs` only if the concept is genuinely cross-cutting and cleaner outside `distributed`.
+- Prefer adding small APIs to existing `ferric/tnsr/src/scaling/distributed/*` modules.
+- Add a new `ferric/tnsr/src/scaling/parallelism.rs` only if the concept is genuinely cross-cutting and cleaner outside `distributed`.
 
 Acceptance:
 
@@ -120,28 +120,28 @@ Purpose:
 
 Likely destinations:
 
-- Either extend existing `//ferric_continuum/tnsr:tnsr_demo`, or add a clearer new binary such as `//ferric_continuum/tnsr:tnsr_playground`.
-- Add new binary source under `ferric_continuum/tnsr/src/bin/` if a separate target is chosen.
+- Either extend existing `//ferric/tnsr:tnsr_demo`, or add a clearer new binary such as `//ferric/tnsr:tnsr_playground`.
+- Add new binary source under `ferric/tnsr/src/bin/` if a separate target is chosen.
 - Use `@crates//:clap` only if command selection or flags justify it; `clap` is already a direct crate spec in `MODULE.bazel`.
 
 Acceptance:
 
 - The binary runs through Bazel and demonstrates current monorepo APIs.
-- If CLI behavior has meaningful logic, add a focused test such as `//ferric_continuum/tnsr:playground_cli_tests`; otherwise record explicit `bazel run` smoke commands.
+- If CLI behavior has meaningful logic, add a focused test such as `//ferric/tnsr:playground_cli_tests`; otherwise record explicit `bazel run` smoke commands.
 - Generated demo artifacts are written to temp/output paths and are not checked in unless a later ticket chooses small golden fixtures.
 
 ** 6. Adapt docs, examples, and tests
 
 Purpose:
 
-- Convert selected external README, debugging notes, examples, and tests into Ferric Continuum artifacts that teach the current Bazel-first module.
+- Convert selected external README, debugging notes, examples, and tests into Ferric artifacts that teach the current Bazel-first module.
 
 Likely destinations:
 
-- `ferric_continuum/tnsr/` docs when the material is module-local.
+- `ferric/tnsr/` docs when the material is module-local.
 - `docs/` only for broader repo-level material.
-- `ferric_continuum/tnsr/tests/` for behavior that should be executable.
-- `ferric_continuum/tnsr/src/bin/` for examples worth maintaining as binaries.
+- `ferric/tnsr/tests/` for behavior that should be executable.
+- `ferric/tnsr/src/bin/` for examples worth maintaining as binaries.
 
 Acceptance:
 
@@ -163,24 +163,24 @@ Acceptance:
 
 * Accepted artifacts and destinations
 
-- External `src/inference.rs` concepts become `ferric_continuum/tnsr/src/inference.rs` plus `:inference_tests`.
+- External `src/inference.rs` concepts become `ferric/tnsr/src/inference.rs` plus `:inference_tests`.
 - External `src/playground.rs` and `src/bin/tnsr-demo.rs` concepts become either the existing `:tnsr_demo` behavior or a new Bazel binary such as `:tnsr_playground`.
-- External `scaling/memory.rs` concepts become `ferric_continuum/tnsr/src/scaling/memory.rs` plus `:scaling_memory_tests`.
+- External `scaling/memory.rs` concepts become `ferric/tnsr/src/scaling/memory.rs` plus `:scaling_memory_tests`.
 - External `scaling/parallelism.rs` concepts are folded into existing scaling/distributed modules unless a new small module is justified.
-- External trace JSON and pretty/debug concepts extend `ferric_continuum/tnsr/src/debug.rs` plus focused tests.
+- External trace JSON and pretty/debug concepts extend `ferric/tnsr/src/debug.rs` plus focused tests.
 - External tests become Bazel `rust_test` targets or additions to existing tests.
 - External docs/examples become Bazel-first monorepo docs, tests, or binaries.
 - The standalone `${HOME}/workspace/tnsr` checkout becomes an archived historical source after all accepted material is incorporated or explicitly rejected.
 
 * Out of scope
 
-- Replacing `ferric_continuum/tnsr` with `${HOME}/workspace/tnsr`.
+- Replacing `ferric/tnsr` with `${HOME}/workspace/tnsr`.
 - Importing external git history through subtree, filter-repo, or submodule by default.
 - Importing `web/`, `web/dist`, `web/test-results`, `web/node_modules`, Vite, Three.js, npm, Playwright, or other frontend tooling in this batch.
 - Adding web, browser, WebGL, screenshot, or frontend build checks.
 - Changing remotes or pushing branches.
 - Deleting the standalone external repository before the archive path, archive digest, final verification evidence, and Ultron tracking removal are recorded.
-- Reworking unrelated Ferric Continuum modules outside the accepted `tnsr` integration boundaries.
+- Reworking unrelated Ferric modules outside the accepted `tnsr` integration boundaries.
 
 * Verification
 
@@ -189,49 +189,49 @@ Run the narrowest feature tests for each implementation ticket, and run the broa
 Baseline for any Rust source, test, Bazel, or dependency change:
 
 #+begin_src sh
-bazel build //ferric_continuum/tnsr:tnsr
-bazel test //ferric_continuum/tnsr:lib_tests
+bazel build //ferric/tnsr:tnsr
+bazel test //ferric/tnsr:lib_tests
 #+end_src
 
 Default whole-module CPU check:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:tnsr_tests \
-  //ferric_continuum/tnsr:scaling_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:qwen3_tests \
-  //ferric_continuum/tnsr:lib_tests
-bazel build //ferric_continuum/tnsr:tnsr_doc
+bazel test //ferric/tnsr:tnsr_tests \
+  //ferric/tnsr:scaling_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:qwen3_tests \
+  //ferric/tnsr:lib_tests
+bazel build //ferric/tnsr:tnsr_doc
 #+end_src
 
 Add new focused targets as slices introduce them:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:debug_trace_tests
-bazel test //ferric_continuum/tnsr:inference_tests
-bazel test //ferric_continuum/tnsr:scaling_memory_tests
-bazel test //ferric_continuum/tnsr:playground_cli_tests
+bazel test //ferric/tnsr:debug_trace_tests
+bazel test //ferric/tnsr:inference_tests
+bazel test //ferric/tnsr:scaling_memory_tests
+bazel test //ferric/tnsr:playground_cli_tests
 #+end_src
 
 CLI smoke checks when binaries change:
 
 #+begin_src sh
-bazel run //ferric_continuum/tnsr:tnsr_demo
+bazel run //ferric/tnsr:tnsr_demo
 # or, if added:
-bazel run //ferric_continuum/tnsr:tnsr_playground -- --help
+bazel run //ferric/tnsr:tnsr_playground -- --help
 #+end_src
 
 Qwen3 real-weight compatibility is required only when Qwen3 math, loader, tokenizer, RoPE/GQA behavior, or logits output changes:
 
 #+begin_src sh
 MODEL_DIR=${HOME}/models/qwen3-0.6b \
-  ferric_continuum/tnsr/tools/verify_hf_compat.sh
+  ferric/tnsr/tools/verify_hf_compat.sh
 #+end_src
 
 CUDA checks are required only when CUDA kernels, `cuda_ffi`, CUDA build wiring, or CPU/GPU forward agreement changes:
 
 #+begin_src sh
-bazel test --config=cuda //ferric_continuum/tnsr:cuda_forward_tests
+bazel test --config=cuda //ferric/tnsr:cuda_forward_tests
 #+end_src
 
 Cargo checks are supplementary and do not replace Bazel validation:
@@ -272,7 +272,7 @@ python3 tools/sync_agentic_workflow.py --check
 
 * Landing expectations
 
-- Land each implementation slice as normal Ferric Continuum commits on the working branch.
+- Land each implementation slice as normal Ferric commits on the working branch.
 - Keep commits scoped to the slice being implemented.
 - Preserve unrelated dirty-tree changes if present.
 - Include the required commit trailer exactly once:

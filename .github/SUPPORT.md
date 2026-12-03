@@ -1,6 +1,6 @@
 # Support
 
-Thank you for using Ferric Continuum! This document provides information on how to get help.
+Thank you for using Ferric! This document provides information on how to get help.
 
 ## 📚 Documentation
 
@@ -17,7 +17,7 @@ If you've found a bug, please:
 
 1. **Search existing issues** to see if it's already reported
 2. **Check if it's fixed** in the latest version
-3. **Create a bug report** using our [bug report template](https://github.com/USERNAME/ferric_continuum/issues/new?template=bug_report.md)
+3. **Create a bug report** using our [bug report template](https://github.com/USERNAME/ferric/issues/new?template=bug_report.md)
 
 Include:
 - Steps to reproduce
@@ -30,7 +30,7 @@ Include:
 We welcome feature requests! Please:
 
 1. **Search existing issues** to avoid duplicates
-2. **Create a feature request** using our [feature request template](https://github.com/USERNAME/ferric_continuum/issues/new?template=feature_request.md)
+2. **Create a feature request** using our [feature request template](https://github.com/USERNAME/ferric/issues/new?template=feature_request.md)
 
 Include:
 - Clear description of the feature
@@ -39,7 +39,7 @@ Include:
 
 ## ❓ Have a Question?
 
-For questions about using Ferric Continuum:
+For questions about using Ferric:
 
 ### 1. Check the Documentation First
 
@@ -52,18 +52,18 @@ Most questions are answered in our docs:
 ### 2. Search Existing Issues and Discussions
 
 Someone may have already asked your question:
-- [GitHub Issues](https://github.com/USERNAME/ferric_continuum/issues)
-- [GitHub Discussions](https://github.com/USERNAME/ferric_continuum/discussions)
+- [GitHub Issues](https://github.com/USERNAME/ferric/issues)
+- [GitHub Discussions](https://github.com/USERNAME/ferric/discussions)
 
 ### 3. Ask in GitHub Discussions
 
 For questions, ideas, and general discussion:
-- [GitHub Discussions](https://github.com/USERNAME/ferric_continuum/discussions)
+- [GitHub Discussions](https://github.com/USERNAME/ferric/discussions)
 
 Use the appropriate category:
 - **Q&A** - General questions
 - **Ideas** - Feature ideas and brainstorming
-- **Show and Tell** - Share your projects using Ferric Continuum
+- **Show and Tell** - Share your projects using Ferric
 - **General** - Everything else
 
 ### 4. Create an Issue
@@ -83,8 +83,8 @@ See [SECURITY.md](../SECURITY.md) for details.
 
 Join our community:
 
-- **GitHub Discussions**: [Discussions](https://github.com/USERNAME/ferric_continuum/discussions)
-- **Issues**: [Issues](https://github.com/USERNAME/ferric_continuum/issues)
+- **GitHub Discussions**: [Discussions](https://github.com/USERNAME/ferric/discussions)
+- **Issues**: [Issues](https://github.com/USERNAME/ferric/issues)
 
 (Add links to Discord, Slack, or other community platforms if available)
 
@@ -110,7 +110,7 @@ bazel --version  # Should be 8.4.2+
 bazel test //... --test_output=all
 
 # Run specific test
-bazel test //ferric_continuum/tnsr:lib_tests --test_output=all
+bazel test //ferric/tnsr:lib_tests --test_output=all
 ```
 
 ### Dependency Issues
@@ -142,7 +142,7 @@ bazel mod tidy
 
 ## 🤝 Contributing
 
-Want to help improve Ferric Continuum? See [CONTRIBUTING.md](../CONTRIBUTING.md)!
+Want to help improve Ferric? See [CONTRIBUTING.md](../CONTRIBUTING.md)!
 
 ## 📧 Contact
 
@@ -151,5 +151,5 @@ Want to help improve Ferric Continuum? See [CONTRIBUTING.md](../CONTRIBUTING.md)
 
 ---
 
-Thank you for being part of the Ferric Continuum community! 🦀⚙️
+Thank you for being part of the Ferric community! 🦀⚙️
 

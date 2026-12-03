@@ -33,7 +33,7 @@ This decision must prevent accidental regression of validated monorepo behavior.
 
 * Answer
 
-For overlapping Rust modules, `ferric_continuum/tnsr` is the source of truth. `~/workspace/tnsr` is source material for selective behavior ports, tests, and docs; it should not replace shared files wholesale.
+For overlapping Rust modules, `ferric/tnsr` is the source of truth. `~/workspace/tnsr` is source material for selective behavior ports, tests, and docs; it should not replace shared files wholesale.
 
 ** Core runtime files
 

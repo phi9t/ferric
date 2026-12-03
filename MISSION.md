@@ -13,11 +13,20 @@ verification tools. The C++ Muon prototype remains an independent reference.
 - Keep token IDs at the learning boundary. The model loader adapts HF projection and rotary layouts once. Model files hold weights and resumable state. Datasets and reward functions belong to the experiment.
 - Retain the CPU FP32 path as the numerical reference when accelerating model execution. Keep the existing full models, operation tracing, distributed simulations and analytical scaling models as first-class research tools. Prefer readable executable derivations over compact code: retain explicit per-activation forward/backward implementations and distinct attention implementations, even where some mathematics is repeated. Remove accidental duplication and infrastructure overhead, not observable behavior, independent verification, or explanatory structure.
 
+## Model source contract
+
+The full model definition is an executable derivation of its mathematics.
+Use concrete architecture-specific structs and explicit operation calls,
+not a universal Transformer with mode flags, base-model hooks, or template
+dispatch. Shape and device policy must remain visible at their proper
+boundaries. Separate mathematical variants when doing so improves readability.
+The same native parameter store serves training and inference.
+
 ## Performance discipline
 
 Use the same model revision, precision, token IDs, hardware and benchmark seam when comparing versions. Report cold and warm prefill separately; measure decode, forward, backward, optimizer and loading individually. Count all source, including new native backend code. Do not report moving a module behind a feature flag as a line-count reduction. Source size is a diagnostic, not an optimization constraint that overrides clarity.
 
-The optional cuBLAS GEMM backend caches immutable FP32 weights, including the tied output embedding. Activations and gradients remain host-resident. This is a transitional acceleration path, not the device-resident learning release gate.
+The optional cuBLAS GEMM backend caches immutable FP32 weights, including the tied output embedding. Activations and gradients remain host-resident. The resident FP32 backend owns the complete Qwen3 learning step and exposes kernel counts, transfer bytes, and phase timings through the CLI.
 
 ## Release gates
 

@@ -17,15 +17,15 @@ Read first:
 - =../research/upstream-architecture.md=
 - =../upstream/inference/model.py=
 - =../upstream/inference/generate.py=
-- =ferric_continuum/tnsr/tools/hf_reference.py=
-- =ferric_continuum/tnsr/tools/compare_logits.py=
-- =ferric_continuum/tnsr/tools/verify_hf_compat.sh=
+- =ferric/tnsr/tools/hf_reference.py=
+- =ferric/tnsr/tools/compare_logits.py=
+- =ferric/tnsr/tools/verify_hf_compat.sh=
 
 * Requirements
 
-- Create =ferric_continuum/tnsr/tools/deepseek_v41_reference.py=.
-- Create =ferric_continuum/tnsr/tools/deepseek_v41_compare_logits.py=.
-- Create =ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=.
+- Create =ferric/tnsr/tools/deepseek_v41_reference.py=.
+- Create =ferric/tnsr/tools/deepseek_v41_compare_logits.py=.
+- Create =ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=.
 - Reference script requirements:
   - Load upstream mirrored inference code by path or load an installed upstream
     package when explicitly requested.
@@ -71,7 +71,7 @@ Read first:
 * Verification
 
 - Run no-weight ladder:
-  =ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+  =ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
 - Expected:
   - source verifier PASS
   - config/index verifier PASS
@@ -79,7 +79,7 @@ Read first:
   - tiny text logits parity PASS
   - real checkpoint parity SKIP if no model dir is supplied
 - Run real checkpoint ladder when assets exist:
-  =DEEPSEEK_V41_MODEL_DIR=/path/to/DeepSeek-V4.1-Flash-TP1-or-TPN ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+  =DEEPSEEK_V41_MODEL_DIR=/path/to/DeepSeek-V4.1-Flash-TP1-or-TPN ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
 
 * Comments
 
@@ -90,7 +90,7 @@ Read first:
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/08-text-logits-parity-harness.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/08-text-logits-parity-harness.org=.
 That issue records the text logits parity harness as done. The Wave 1 closure
 records tiny logits parity as PASS and real released-weight parity as an honest
 SKIP when no local checkpoint is admitted. This scratch ticket is historical

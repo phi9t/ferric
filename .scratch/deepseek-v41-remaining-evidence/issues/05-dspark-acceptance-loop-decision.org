@@ -14,9 +14,9 @@ Read first:
 
 - =../spec.org=
 - =.scratch/deepseek-v41-dspark/issues/D1-parity-contract.org=
-- =ferric_continuum/tnsr/third_party/deepseek_v41/upstream/inference/model.py=
-- =ferric_continuum/tnsr/third_party/deepseek_v41/upstream/inference/generate.py=
-- =ferric_continuum/tnsr/src/deepseek_v41/model.rs=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/inference/model.py=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/inference/generate.py=
+- =ferric/tnsr/src/deepseek_v41/model.rs=
 
 * Outcome Packet
 
@@ -79,7 +79,7 @@ Invalidation rule:
 
 * Verification
 
-- =rg -n \"forward_spec|sample|generate|DSpark|mtp\" ferric_continuum/tnsr/third_party/deepseek_v41/upstream/inference/model.py ferric_continuum/tnsr/third_party/deepseek_v41/upstream/inference/generate.py=
+- =rg -n \"forward_spec|sample|generate|DSpark|mtp\" ferric/tnsr/third_party/deepseek_v41/upstream/inference/model.py ferric/tnsr/third_party/deepseek_v41/upstream/inference/generate.py=
 - =git diff --check -- .scratch/deepseek-v41-remaining-evidence=
 
 * Comments

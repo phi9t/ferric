@@ -68,10 +68,10 @@
 
 # Model research components
 'Tensors and Models':
-  - 'ferric_continuum/tnsr/**'
+  - 'ferric/tnsr/**'
 'CUDA':
-  - 'ferric_continuum/cuda_kernels/**'
+  - 'ferric/cuda_kernels/**'
 'Optimizers':
-  - 'ferric_continuum/optimizers/**'
+  - 'ferric/optimizers/**'
 'Formal':
   - 'formal/**'

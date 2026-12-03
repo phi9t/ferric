@@ -29,7 +29,7 @@ Collapsed the resolved wayfinding decisions into [[file:../spec.org][../spec.org
 
 The spec defines:
 
-- selective feature-port scope into existing `ferric_continuum/tnsr`
+- selective feature-port scope into existing `ferric/tnsr`
 - implementation slices for debug trace JSON, CPU inference primitives, scaling memory reports, selected parallelism reports, Bazel-backed playground/debug CLI, and docs/examples/tests
 - dependency order across those slices
 - accepted external artifacts and destination paths

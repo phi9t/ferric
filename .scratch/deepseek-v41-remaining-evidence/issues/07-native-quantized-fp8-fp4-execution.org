@@ -13,11 +13,11 @@ the release's native quantized execution or FP4 main-KV cache behavior.
 Read first:
 
 - =../spec.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
-- =ferric_continuum/tnsr/src/deepseek_v41/checkpoint_io.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/load.rs=
-- =ferric_continuum/tnsr/src/cuda_ffi.rs=
-- =ferric_continuum/cuda_kernels/=
+- =ferric/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
+- =ferric/tnsr/src/deepseek_v41/checkpoint_io.rs=
+- =ferric/tnsr/src/deepseek_v41/load.rs=
+- =ferric/tnsr/src/cuda_ffi.rs=
+- =ferric/cuda_kernels/=
 
 * Outcome Packet
 
@@ -90,8 +90,8 @@ Invalidation rule:
 
 * Verification
 
-- =bazel test --config=cuda //ferric_continuum/tnsr/... --test_tag_filters=cuda,requires-gpu=
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_perf_compat.sh=
+- =bazel test --config=cuda //ferric/tnsr/... --test_tag_filters=cuda,requires-gpu=
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_perf_compat.sh=
 - =rustfmt --edition 2021 --check= on changed Rust/CUDA-facing Rust files.
 
 * Comments

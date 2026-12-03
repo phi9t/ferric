@@ -128,7 +128,7 @@ Everything else in the closure (`view`, `transpose`, `expand`, `unsqueeze`,
 `cat`, `slice`, `t`, `clone`, `_unsafe_view`, `lift_fresh`, `_to_copy`, `alias`)
 is layout/metadata, not arithmetic.
 
-This is exactly the set `ferric_continuum`'s `tnsr` and `cuda_kernels` target:
+This is exactly the set `ferric`'s `tnsr` and `cuda_kernels` target:
 `gemm` (matmul), `softmax`, RMSNorm/RoPE/GQA (elementwise + reductions), and the
 single-head attention primitive.
 

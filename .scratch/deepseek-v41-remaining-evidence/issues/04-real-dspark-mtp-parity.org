@@ -14,10 +14,10 @@ Read first:
 
 - =../spec.org=
 - =.scratch/deepseek-v41-dspark/spec.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
-- =ferric_continuum/tnsr/src/deepseek_v41/dspark.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/model.rs=
+- =ferric/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=
+- =ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
+- =ferric/tnsr/src/deepseek_v41/dspark.rs=
+- =ferric/tnsr/src/deepseek_v41/model.rs=
 
 * Outcome Packet
 
@@ -88,8 +88,8 @@ Invalidation rule:
 
 * Verification
 
-- =BAZEL=bazel DEEPSEEK_V41_MODEL_DIR=/path/to/model ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests=
+- =BAZEL=bazel DEEPSEEK_V41_MODEL_DIR=/path/to/model ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
+- =bazel test //ferric/tnsr:deepseek_v41_model_tests=
 
 * Comments
 

@@ -11,7 +11,7 @@
 * Local Evidence
 
 - Command:
-  =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
+  =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
 - Log: =logs/10-dspark-compat.log=
 - Exit: 0
 - Tiny =forward_spec= parity: PASS.

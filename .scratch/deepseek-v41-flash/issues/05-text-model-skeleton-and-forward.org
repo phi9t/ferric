@@ -17,13 +17,13 @@ Read first:
 - =../upstream/inference/model.py= classes =Attention=, =Compressor=,
   =Indexer=, =MoE=, =Block=, =Transformer=.
 - Existing local style:
-  - =ferric_continuum/tnsr/src/qwen3.rs=
-  - =ferric_continuum/tnsr/tests/qwen3_test.rs=
+  - =ferric/tnsr/src/qwen3.rs=
+  - =ferric/tnsr/tests/qwen3_test.rs=
 
 * Requirements
 
-- Create =ferric_continuum/tnsr/src/deepseek_v41/attention.rs=.
-- Create =ferric_continuum/tnsr/src/deepseek_v41/model.rs=.
+- Create =ferric/tnsr/src/deepseek_v41/attention.rs=.
+- Create =ferric/tnsr/src/deepseek_v41/model.rs=.
 - Define parameter-owning structs:
   - =DeepSeekV41Attention=
   - =DeepSeekV41Compressor=
@@ -60,8 +60,8 @@ Read first:
 - Text-only model may initially run full prefill for small fixtures. Decode cache
   behavior must be represented in APIs and covered by lower-level tests, but
   performance-optimized incremental decode can be a later improvement.
-- Add =ferric_continuum/tnsr/tests/deepseek_v41_model_test.rs=.
-- Add Bazel target =//ferric_continuum/tnsr:deepseek_v41_model_tests=.
+- Add =ferric/tnsr/tests/deepseek_v41_model_test.rs=.
+- Add Bazel target =//ferric/tnsr:deepseek_v41_model_tests=.
 
 Block/unit verifier requirements:
 
@@ -91,11 +91,11 @@ Block/unit verifier requirements:
 * Verification
 
 - Regenerate model fixtures:
-  =python3 ferric_continuum/tnsr/tools/deepseek_v41_fixture_gen.py --repo-root . --family layer,block,tiny-model=
+  =python3 ferric/tnsr/tools/deepseek_v41_fixture_gen.py --repo-root . --family layer,block,tiny-model=
 - Run:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests=
+  =bazel test //ferric/tnsr:deepseek_v41_model_tests=
 - Also run:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_math_tests=
+  =bazel test //ferric/tnsr:deepseek_v41_math_tests=
 - Expected: op, layer, block, and tiny-model tests pass.
 
 * Comments
@@ -108,7 +108,7 @@ Block/unit verifier requirements:
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/05-text-model-skeleton-and-forward.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/05-text-model-skeleton-and-forward.org=.
 That issue records the text model, block, and forward path as resolved. Later
 canonical tickets and the release-candidate evidence packet carry the verifier
 evidence. This scratch ticket is historical scaffolding and should not be

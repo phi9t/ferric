@@ -20,15 +20,15 @@ Read first:
 - =../upstream/inference/engram.py= functions/classes
   =build_compressed_token_map=, =compute_hash_multipliers=,
   =EngramLayout=, and =NgramHashState=.
-- =ferric_continuum/tnsr/src/ops/activations.rs=
-- =ferric_continuum/tnsr/src/ops/norm.rs=
+- =ferric/tnsr/src/ops/activations.rs=
+- =ferric/tnsr/src/ops/norm.rs=
 
 * Requirements
 
-- Create =ferric_continuum/tnsr/src/deepseek_v41/moe.rs=.
-- Create =ferric_continuum/tnsr/src/deepseek_v41/hyper.rs=.
-- Create =ferric_continuum/tnsr/src/deepseek_v41/engram.rs=.
-- Extend =ferric_continuum/tnsr/tools/deepseek_v41_fixture_gen.py= with fixture
+- Create =ferric/tnsr/src/deepseek_v41/moe.rs=.
+- Create =ferric/tnsr/src/deepseek_v41/hyper.rs=.
+- Create =ferric/tnsr/src/deepseek_v41/engram.rs=.
+- Extend =ferric/tnsr/tools/deepseek_v41_fixture_gen.py= with fixture
   families =moe=, =hyper=, and =engram=.
 - Add fixture JSON files:
   - =moe_gate_fixture.json=
@@ -37,9 +37,9 @@ Read first:
   - =engram_layout_fixture.json=
   - =engram_hash_fixture.json=
   - =engram_update_fixture.json=
-- Extend =ferric_continuum/tnsr/tests/deepseek_v41_math_test.rs= or create a
+- Extend =ferric/tnsr/tests/deepseek_v41_math_test.rs= or create a
   second test file if it becomes too large. Keep Bazel target
-  =//ferric_continuum/tnsr:deepseek_v41_math_tests= green.
+  =//ferric/tnsr:deepseek_v41_math_tests= green.
 
 Required Rust APIs:
 
@@ -84,9 +84,9 @@ Unit verifier requirements:
 * Verification
 
 - Regenerate fixtures:
-  =python3 ferric_continuum/tnsr/tools/deepseek_v41_fixture_gen.py --repo-root . --family moe,hyper,engram=
+  =python3 ferric/tnsr/tools/deepseek_v41_fixture_gen.py --repo-root . --family moe,hyper,engram=
 - Run:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_math_tests=
+  =bazel test //ferric/tnsr:deepseek_v41_math_tests=
 - Expected: all op and layer unit verifiers pass.
 
 * Comments
@@ -99,7 +99,7 @@ Unit verifier requirements:
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/04-moe-hyper-and-engram-fixtures.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/04-moe-hyper-and-engram-fixtures.org=.
 That issue records MoE, Hyper-Connection, and Engram fixture coverage as done,
 with =deepseek_v41_math_tests= passing. This scratch ticket is historical
 scaffolding and should not be reopened as executable work.

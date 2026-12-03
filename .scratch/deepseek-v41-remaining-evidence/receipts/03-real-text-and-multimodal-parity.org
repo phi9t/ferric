@@ -12,7 +12,7 @@
 
 - Text verifier:
   - Command:
-    =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+    =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
   - Log: =logs/10-text-compat.log=
   - Exit: 0
   - Tiny parity: PASS, =max_abs_diff 3.95895e-07=,
@@ -20,7 +20,7 @@
   - Real parity: SKIP, no =DEEPSEEK_V41_MODEL_DIR= / =MODEL_DIR= set.
 - Multimodal verifier:
   - Command:
-    =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh=
+    =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh=
   - Log: =logs/10-multimodal-compat.log=
   - Exit: 0
   - Tiny multimodal parity: PASS, =max_abs_diff 2.10007e-07=,

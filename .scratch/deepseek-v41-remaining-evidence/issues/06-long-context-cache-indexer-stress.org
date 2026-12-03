@@ -14,10 +14,10 @@ Top-K behavior across source layers.
 Read first:
 
 - =../spec.org=
-- =ferric_continuum/tnsr/src/deepseek_v41/attention.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/model.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/sparse.rs=
-- =ferric_continuum/tnsr/tests/deepseek_v41_model_test.rs=
+- =ferric/tnsr/src/deepseek_v41/attention.rs=
+- =ferric/tnsr/src/deepseek_v41/model.rs=
+- =ferric/tnsr/src/deepseek_v41/sparse.rs=
+- =ferric/tnsr/tests/deepseek_v41_model_test.rs=
 
 * Outcome Packet
 
@@ -83,9 +83,9 @@ Invalidation rule:
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests=
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_math_tests=
-- =rustfmt --edition 2021 --check ferric_continuum/tnsr/src/deepseek_v41/attention.rs ferric_continuum/tnsr/src/deepseek_v41/model.rs ferric_continuum/tnsr/tests/deepseek_v41_model_test.rs=
+- =bazel test //ferric/tnsr:deepseek_v41_model_tests=
+- =bazel test //ferric/tnsr:deepseek_v41_math_tests=
+- =rustfmt --edition 2021 --check ferric/tnsr/src/deepseek_v41/attention.rs ferric/tnsr/src/deepseek_v41/model.rs ferric/tnsr/tests/deepseek_v41_model_test.rs=
 
 * Comments
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ferric Continuum pre-commit hook: block PII / machine-identifiable data.
+# Ferric pre-commit hook: block PII / machine-identifiable data.
 # Scans the staged content of tracked files with tools/desensitize_check.py.
 # Install via scripts/install-git-hooks.sh. To bypass in an emergency, commit
 # with --no-verify (discouraged).

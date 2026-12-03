@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ferric Continuum - install repo-local git hooks
+# Ferric - install repo-local git hooks
 # Symlinks (or copies) the tracked hooks under scripts/git-hooks/ into
 # .git/hooks so every clone can opt in with one command. Idempotent.
 

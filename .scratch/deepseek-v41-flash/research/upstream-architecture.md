@@ -232,8 +232,8 @@ This namespace does not match the existing `tnsr` Qwen3 loader, which expects
 Qwen-style names like `model.embed_tokens.weight`,
 `model.layers.N.self_attn.q_proj.weight`, `k_proj`, `v_proj`, `o_proj`,
 `q_norm`, `k_norm`, and dense `mlp.gate_proj/up_proj/down_proj`
-(`ferric_continuum/tnsr/src/qwen3_load.rs:1-35`,
-`ferric_continuum/tnsr/src/qwen3_load.rs:256-389`). DeepSeek V4.1 uses
+(`ferric/tnsr/src/qwen3_load.rs:1-35`,
+`ferric/tnsr/src/qwen3_load.rs:256-389`). DeepSeek V4.1 uses
 `attn.wq_a`, `attn.wq_b`, `attn.wkv`, `attn.kv_norm`, grouped `wo_a/wo_b`,
 `attn_sink`, CSA2 compressor/indexer tensors, MoE `ffn.gate`, routed
 `ffn.experts.{i}.w{1,2,3}`, and `ffn.shared_experts.w{1,2,3}`.
@@ -252,14 +252,14 @@ as `torch.float4_e2m1fn_x2` or be converted losslessly to FP8 depending on
 The linear layout in upstream Python is PyTorch-style `[out, in]`; the local
 `tnsr` Qwen3 loader already documents that `tnsr` stores linear parameters as
 `[Din, Dout]` and transposes HF `nn.Linear` weights on load
-(`ferric_continuum/tnsr/src/qwen3_load.rs:9-13`). That transpose convention
+(`ferric/tnsr/src/qwen3_load.rs:9-13`). That transpose convention
 should still apply to DeepSeek V4.1 `Linear` weights unless a loader decides to
 store them in an explicit quantized `[out, in]` layout for kernel parity.
 
 Do not reuse the Qwen3 RoPE adapter mechanically. Local `tnsr` Qwen3 had to
 permute Q/K output columns and Q/K norm gammas because HF Qwen3 used half-split
 RoPE while `tnsr` used interleaved RoPE
-(`ferric_continuum/tnsr/src/qwen3_load.rs:15-32`). DeepSeek V4.1's reference
+(`ferric/tnsr/src/qwen3_load.rs:15-32`). DeepSeek V4.1's reference
 text path already uses adjacent-pair complex RoPE in `inference/model.py`
 (`inference/model.py:392-406`), so the Rust implementation should first match
 that interleaved convention and only permute if the actual Transformers class
@@ -270,7 +270,7 @@ Quantization is a first-class loader concern. Standard linears can have
 (`inference/model.py:210-235`). FP4 expert weights are logically `[out, in]`
 but stored with two values per byte as `[out, in//2]`, with scales
 `[out, in/32]` (`inference/model.py:219-224`). The existing `tnsr` loader only
-decodes bf16/f32 safetensors for Qwen3 (`ferric_continuum/tnsr/src/qwen3_load.rs:170-201`),
+decodes bf16/f32 safetensors for Qwen3 (`ferric/tnsr/src/qwen3_load.rs:170-201`),
 so DeepSeek V4.1 needs either quantized tensor support or a deliberate
 dequantizing conversion path before numeric forward parity is realistic.
 
@@ -308,7 +308,7 @@ dequantizing conversion path before numeric forward parity is realistic.
    `encoding/tests/*` as prompt-string fixtures, then compare token ids through
    `AutoTokenizer` or the first-party `deepseek-recipe` Rust library. The
    current `tnsr` Qwen3 path already supports `--token-ids` to isolate tokenizer
-   drift from model-math drift (`ferric_continuum/tnsr/src/bin/qwen3_infer.rs:220-242`);
+   drift from model-math drift (`ferric/tnsr/src/bin/qwen3_infer.rs:220-242`);
    keep that pattern.
 
 6. For numeric parity, stage the ladder: one-layer tiny random parity against

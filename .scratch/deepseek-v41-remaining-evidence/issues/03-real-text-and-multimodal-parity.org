@@ -14,11 +14,11 @@ a smoke check rather than numeric parity.
 Read first:
 
 - =../spec.org=
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh=
-- =ferric_continuum/tnsr/tools/deepseek_v41_reference.py=
-- =ferric_continuum/tnsr/tools/deepseek_v41_compare_logits.py=
-- =ferric_continuum/tnsr/src/bin/deepseek_v41_infer.rs=
+- =ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+- =ferric/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh=
+- =ferric/tnsr/tools/deepseek_v41_reference.py=
+- =ferric/tnsr/tools/deepseek_v41_compare_logits.py=
+- =ferric/tnsr/src/bin/deepseek_v41_infer.rs=
 
 * Outcome Packet
 
@@ -104,8 +104,8 @@ Invalidation rule:
 
 * Verification
 
-- =BAZEL=bazel DEEPSEEK_V41_MODEL_DIR=/path/to/model ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=
-- =BAZEL=bazel DEEPSEEK_V41_MODEL_DIR=/path/to/model ferric_continuum/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh=
+- =BAZEL=bazel DEEPSEEK_V41_MODEL_DIR=/path/to/model ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+- =BAZEL=bazel DEEPSEEK_V41_MODEL_DIR=/path/to/model ferric/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh=
 
 * Comments
 

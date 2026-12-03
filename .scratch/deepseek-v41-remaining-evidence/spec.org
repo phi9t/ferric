@@ -1,7 +1,7 @@
 #+TITLE: DeepSeek V4.1 remaining evidence and production closure
 #+TYPE: spec
 #+STATUS: ready-for-human
-#+PARENT: ../../ferric_continuum/tnsr/docs/deepseek_v41/spec.org
+#+PARENT: ../../ferric/tnsr/docs/deepseek_v41/spec.org
 
 * Summary
 
@@ -33,16 +33,16 @@ remaining work is to produce stronger evidence for release use:
 These records are treated as the starting evidence, not as claims that release
 closure is complete:
 
-- =ferric_continuum/tnsr/docs/deepseek_v41/spec.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
+- =ferric/tnsr/docs/deepseek_v41/spec.org=
+- =ferric/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
 - =.scratch/deepseek-v41-faithful-coverage/spec.org=
 - =.scratch/deepseek-v41-faithful-coverage/issues/01-source-coverage-gate.org=
 - =.scratch/deepseek-v41-faithful-coverage/issues/08-faithful-parity-closure.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/20-multimodal-parity-harness-and-closure.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/27-cuda-gated-forward-parity.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/28-perf-device-closure.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/29-architecture-hardening-production-readiness.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/20-multimodal-parity-harness-and-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/27-cuda-gated-forward-parity.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/28-perf-device-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/29-architecture-hardening-production-readiness.org=
 
 Verified baseline claims already recorded there:
 
@@ -92,20 +92,20 @@ Authoritative context:
 - =docs/agents/evidence-bound-method.md=
 - =docs/agents/task-runs.md=
 - =docs/agents/issue-tracker.org=
-- =ferric_continuum/tnsr/CONTEXT.md=
-- =ferric_continuum/tnsr/docs/deepseek_v41/spec.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
-- =ferric_continuum/tnsr/third_party/deepseek_v41/upstream/=
+- =ferric/tnsr/CONTEXT.md=
+- =ferric/tnsr/docs/deepseek_v41/spec.org=
+- =ferric/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/=
 
 Allowed change surfaces:
 
 - DeepSeek V4.1 Rust modules under
-  =ferric_continuum/tnsr/src/deepseek_v41/=
-- DeepSeek V4.1 tests under =ferric_continuum/tnsr/tests/=
-- DeepSeek V4.1 tools under =ferric_continuum/tnsr/tools/=
-- Bazel targets in =ferric_continuum/tnsr/BUILD.bazel=
+  =ferric/tnsr/src/deepseek_v41/=
+- DeepSeek V4.1 tests under =ferric/tnsr/tests/=
+- DeepSeek V4.1 tools under =ferric/tnsr/tools/=
+- Bazel targets in =ferric/tnsr/BUILD.bazel=
 - DeepSeek V4.1 docs and tracker files under
-  =ferric_continuum/tnsr/docs/deepseek_v41/= and this effort directory
+  =ferric/tnsr/docs/deepseek_v41/= and this effort directory
 
 Allowed external effects:
 
@@ -181,7 +181,7 @@ Spec-only verification for this effort:
 
 - =rg -n "DeepSeek V4\\.1 remaining evidence" .scratch/deepseek-v41-remaining-evidence=
 - =find .scratch/deepseek-v41-remaining-evidence/issues -type f | sort=
-- =git diff --check -- .scratch/deepseek-v41-remaining-evidence ferric_continuum/tnsr/docs/deepseek_v41/spec.org=
+- =git diff --check -- .scratch/deepseek-v41-remaining-evidence ferric/tnsr/docs/deepseek_v41/spec.org=
 
 Implementation tickets define their own stronger gates.
 

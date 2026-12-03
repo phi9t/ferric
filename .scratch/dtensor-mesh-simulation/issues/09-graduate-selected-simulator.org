@@ -91,9 +91,9 @@ MeshSimPlan::tiny_dense_training(dims)?.execute(injection_plan)
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 * Comments
@@ -196,7 +196,7 @@ Verification:
 Red bar:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: FAIL at 2026-08-22 00:00 UTC. The new tests failed to build because
@@ -207,7 +207,7 @@ unresolved.
 Focused green:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: PASS at 2026-08-22 00:02 UTC.
@@ -216,13 +216,13 @@ Final required command:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 Result: PASS at 2026-08-22 00:05 UTC.
 
-- ~//ferric_continuum/tnsr:mesh_sim_tests~: PASSED
-- ~//ferric_continuum/tnsr:distributed_tests~: PASSED
-- ~//ferric_continuum/tnsr:lib_tests~: PASSED
+- ~//ferric/tnsr:mesh_sim_tests~: PASSED
+- ~//ferric/tnsr:distributed_tests~: PASSED
+- ~//ferric/tnsr:lib_tests~: PASSED

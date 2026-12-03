@@ -31,7 +31,7 @@ requires compressed-token hashing and image-token masking before table lookup.
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests=
+- =bazel test //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests=
 
 * Completion Notes
 
@@ -49,4 +49,4 @@ requires compressed-token hashing and image-token masking before table lookup.
   absent, instead of silently skipping lookup or panicking on missing fixture
   key/value tensors.
 - Verification passed:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests //ferric_continuum/tnsr:lib_tests=
+  =bazel test //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests //ferric/tnsr:lib_tests=

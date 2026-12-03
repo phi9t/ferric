@@ -8,7 +8,7 @@ arXiv:2602.22631 (TorchLean): a recorded runtime artifact is only trustworthy if
 it *refines* a checked abstract spec. A trace linter with no spec is out of
 scope. Here the abstract spec is ``StepTxn.tla`` and the runtime artifact is a
 recorded ``MeshTrace`` (one training step) emitted by the graduated DTensor mesh
-simulation (``ferric_continuum/tnsr/src/dtensor/trace.rs``).
+simulation (``ferric/tnsr/src/dtensor/trace.rs``).
 
 Refinement strategy
 -------------------

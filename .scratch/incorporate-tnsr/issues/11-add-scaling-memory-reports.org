@@ -6,19 +6,19 @@
 
 * Context
 
-The external repo's scaling memory concepts should become a Bazel-tested monorepo scaling module. Existing `ferric_continuum/tnsr/src/scaling/model_stats.rs`, `report.rs`, and `distributed/fsdp.rs` already own nearby concepts, so this ticket must reconcile overlap rather than creating a competing report stack.
+The external repo's scaling memory concepts should become a Bazel-tested monorepo scaling module. Existing `ferric/tnsr/src/scaling/model_stats.rs`, `report.rs`, and `distributed/fsdp.rs` already own nearby concepts, so this ticket must reconcile overlap rather than creating a competing report stack.
 
 This ticket should land before broad parallelism report reconciliation.
 
 * Requirements
 
-- Add `ferric_continuum/tnsr/src/scaling/memory.rs`.
-- Export it from `ferric_continuum/tnsr/src/scaling/mod.rs`.
-- Add the new source file to `_TNSR_SRCS` in `ferric_continuum/tnsr/BUILD.bazel`.
+- Add `ferric/tnsr/src/scaling/memory.rs`.
+- Export it from `ferric/tnsr/src/scaling/mod.rs`.
+- Add the new source file to `_TNSR_SRCS` in `ferric/tnsr/BUILD.bazel`.
 - Implement parameter, optimizer-state, gradient, activation, and KV-cache byte estimates where they fit the existing scaling model.
 - Add ZeRO/FSDP partitioning summaries only where they complement existing `scaling/distributed/*` APIs.
-- Add golden-value tests under `ferric_continuum/tnsr/tests/`.
-- Add a Bazel target such as `//ferric_continuum/tnsr:scaling_memory_tests`.
+- Add golden-value tests under `ferric/tnsr/tests/`.
+- Add a Bazel target such as `//ferric/tnsr:scaling_memory_tests`.
 - Document formulas close to the code.
 
 * Out of scope
@@ -30,36 +30,36 @@ This ticket should land before broad parallelism report reconciliation.
 * Verification
 
 #+begin_src sh
-bazel build //ferric_continuum/tnsr:tnsr
-bazel test //ferric_continuum/tnsr:lib_tests
-bazel test //ferric_continuum/tnsr:scaling_memory_tests
-bazel test //ferric_continuum/tnsr:scaling_tests
+bazel build //ferric/tnsr:tnsr
+bazel test //ferric/tnsr:lib_tests
+bazel test //ferric/tnsr:scaling_memory_tests
+bazel test //ferric/tnsr:scaling_tests
 #+end_src
 
 If distributed/FSDP APIs are touched:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:distributed_tests
+bazel test //ferric/tnsr:distributed_tests
 #+end_src
 
 If public docs change:
 
 #+begin_src sh
-bazel build //ferric_continuum/tnsr:tnsr_doc
+bazel build //ferric/tnsr:tnsr_doc
 #+end_src
 
 * Comments
 
 * Answer
 
-Implemented a Bazel-tested `tnsr::scaling::memory` module in the primary Ferric Continuum checkout after isolated development and review.
+Implemented a Bazel-tested `tnsr::scaling::memory` module in the primary Ferric checkout after isolated development and review.
 
 Files changed:
 
-- `ferric_continuum/tnsr/src/scaling/memory.rs`
-- `ferric_continuum/tnsr/src/scaling/mod.rs`
-- `ferric_continuum/tnsr/BUILD.bazel`
-- `ferric_continuum/tnsr/tests/scaling_memory_test.rs`
+- `ferric/tnsr/src/scaling/memory.rs`
+- `ferric/tnsr/src/scaling/mod.rs`
+- `ferric/tnsr/BUILD.bazel`
+- `ferric/tnsr/tests/scaling_memory_test.rs`
 
 Behavior added:
 
@@ -76,20 +76,20 @@ Review and repair:
 - Fixed public memory rounding so `training_memory_report` and `zero_partitioned_memory` both use ceil-rounded sharded byte ownership.
 - Scoped re-review found no remaining blocker.
 
-Verification run from `${HOME}/workspace/ferric_continuum`:
+Verification run from `${HOME}/workspace/ferric`:
 
 #+begin_src sh
-bazel build //ferric_continuum/tnsr:tnsr
-bazel test //ferric_continuum/tnsr:lib_tests //ferric_continuum/tnsr:scaling_memory_tests //ferric_continuum/tnsr:scaling_tests //ferric_continuum/tnsr:distributed_tests
-bazel build //ferric_continuum/tnsr:tnsr_doc
+bazel build //ferric/tnsr:tnsr
+bazel test //ferric/tnsr:lib_tests //ferric/tnsr:scaling_memory_tests //ferric/tnsr:scaling_tests //ferric/tnsr:distributed_tests
+bazel build //ferric/tnsr:tnsr_doc
 git diff --check
 #+end_src
 
 Results:
 
-- `//ferric_continuum/tnsr:tnsr` built successfully.
-- `//ferric_continuum/tnsr:lib_tests`, `:scaling_memory_tests`, `:scaling_tests`, and `:distributed_tests` passed.
-- `//ferric_continuum/tnsr:tnsr_doc` built successfully with pre-existing rustdoc warnings in `autograd.rs` and `qwen3_load.rs`.
+- `//ferric/tnsr:tnsr` built successfully.
+- `//ferric/tnsr:lib_tests`, `:scaling_memory_tests`, `:scaling_tests`, and `:distributed_tests` passed.
+- `//ferric/tnsr:tnsr_doc` built successfully with pre-existing rustdoc warnings in `autograd.rs` and `qwen3_load.rs`.
 - `git diff --check` passed.
 
 Full Ferric code review follow-up:
@@ -110,7 +110,7 @@ Full Ferric code review follow-up:
 - Focused re-verification:
 
 #+begin_src text
-bazel test //ferric_continuum/tnsr:scaling_memory_tests //ferric_continuum/tnsr:distributed_tests
+bazel test //ferric/tnsr:scaling_memory_tests //ferric/tnsr:distributed_tests
 Test cases: finished with 2 passing, 0 skipped and 0 failing out of 2 test cases.
 #+end_src
 

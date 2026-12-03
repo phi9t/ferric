@@ -118,7 +118,7 @@ bazel test //path/to/tests
 ---
 
 <!-- 
-Thank you for contributing to Ferric Continuum! 
+Thank you for contributing to Ferric!
 Please ensure you've read CONTRIBUTING.md before submitting.
 -->
 

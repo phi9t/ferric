@@ -1,5 +1,5 @@
 [workspace]
 members = [
-    "ferric_continuum/tnsr",
+    "ferric/tnsr",
 ]
 resolver = "2"

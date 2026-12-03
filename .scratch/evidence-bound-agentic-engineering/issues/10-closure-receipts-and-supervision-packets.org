@@ -86,7 +86,7 @@ DeepSeek V4.1 artifacts created:
 
 - =../receipts/deepseek-v41-reconciliation.org= closes stale DeepSeek Flash and
   DSpark scratch queues by pointing them to the canonical tracker under
-  =ferric_continuum/tnsr/docs/deepseek_v41/=.
+  =ferric/tnsr/docs/deepseek_v41/=.
 - =../../deepseek-v41-remaining-evidence/supervision/01-release-grade-evidence-gates.org=
   captures the human decisions required for real checkpoint admission,
   released-weight parity, native FP8/FP4 execution, tensor-parallel serving

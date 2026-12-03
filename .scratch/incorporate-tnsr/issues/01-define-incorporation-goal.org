@@ -10,7 +10,7 @@ What does "incorporate `~/workspace/tnsr` into this repo" mean for this effort?
 
 Resolve the intended outcome before any import work starts. In particular, decide whether the destination is:
 
-- selective feature port into `ferric_continuum/tnsr`
+- selective feature port into `ferric/tnsr`
 - full source import with manual reconciliation
 - history-preserving subtree/filter-repo import
 - archival/reference import only
@@ -20,7 +20,7 @@ The answer should state the success criteria in terms future `/to-spec` and `/to
 
 * Context
 
-`ferric_continuum/tnsr` already exists and is Bazel-integrated. It includes autograd, ops, transformer/Qwen3 paths, CUDA forward support, symbolic scaling/distributed modules, tests, and HuggingFace numeric-compat tooling.
+`ferric/tnsr` already exists and is Bazel-integrated. It includes autograd, ops, transformer/Qwen3 paths, CUDA forward support, symbolic scaling/distributed modules, tests, and HuggingFace numeric-compat tooling.
 
 `~/workspace/tnsr` is a separate Cargo-first repo. It overlaps core Rust source files and adds material not obviously present in the monorepo, including a playground CLI, CPU inference primitives, memory/parallelism reports, docs/debugging.md, examples, and a Vite/Three.js trace viewer.
 
@@ -28,7 +28,7 @@ The answer should state the success criteria in terms future `/to-spec` and `/to
 
 * Answer
 
-Incorporation means a selective feature port into the existing Bazel-integrated `ferric_continuum/tnsr` module.
+Incorporation means a selective feature port into the existing Bazel-integrated `ferric/tnsr` module.
 
 This effort should not treat `~/workspace/tnsr` as a replacement tree. The monorepo remains the destination and source of truth for current `tnsr` behavior unless a later ticket explicitly decides otherwise for a narrow artifact. Existing Qwen3, CUDA, GQA/RoPE, distributed teaching, HuggingFace numeric-compatibility, and Bazel integration work must be preserved.
 

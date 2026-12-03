@@ -4,7 +4,7 @@
 
 * Goal
 
-Ensure no committed file in =ferric_continuum= leaks personally-identifiable or
+Ensure no committed file in =ferric= leaks personally-identifiable or
 machine-identifiable information (PII/MII), and enforce that invariant
 automatically via a checker that runs in CI (blocking) and as a local
 pre-commit hook.

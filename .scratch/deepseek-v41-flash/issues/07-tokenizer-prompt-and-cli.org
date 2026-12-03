@@ -18,17 +18,17 @@ Read first:
 - =../upstream/encoding/encoding.py=
 - =../upstream/encoding/README.md=
 - =../upstream/tokenizer_config.json=
-- =ferric_continuum/tnsr/src/bin/qwen3_infer.rs=
-- =ferric_continuum/tnsr/src/bpe.rs=
+- =ferric/tnsr/src/bin/qwen3_infer.rs=
+- =ferric/tnsr/src/bpe.rs=
 
 * Requirements
 
-- Create =ferric_continuum/tnsr/src/bin/deepseek_v41_infer.rs=.
-- Add Bazel target =//ferric_continuum/tnsr:deepseek_v41_infer=.
+- Create =ferric/tnsr/src/bin/deepseek_v41_infer.rs=.
+- Add Bazel target =//ferric/tnsr:deepseek_v41_infer=.
 - Add prompt/tokenizer fixture generation to
-  =ferric_continuum/tnsr/tools/deepseek_v41_fixture_gen.py=.
+  =ferric/tnsr/tools/deepseek_v41_fixture_gen.py=.
 - Add prompt fixture JSON files under
-  =ferric_continuum/tnsr/testdata/deepseek_v41/=:
+  =ferric/tnsr/testdata/deepseek_v41/=:
   - =prompt_plain_fixture.json=
   - =prompt_chat_fixture.json=
   - =prompt_thinking_fixture.json=
@@ -72,13 +72,13 @@ Read first:
 * Verification
 
 - Regenerate fixtures:
-  =python3 ferric_continuum/tnsr/tools/deepseek_v41_fixture_gen.py --repo-root . --family prompt=
+  =python3 ferric/tnsr/tools/deepseek_v41_fixture_gen.py --repo-root . --family prompt=
 - Run:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests=
+  =bazel test //ferric/tnsr:deepseek_v41_model_tests=
 - Build CLI:
-  =bazel build -c opt --@rules_rust//rust/settings:extra_rustc_flags=-Copt-level=3 //ferric_continuum/tnsr:deepseek_v41_infer=
+  =bazel build -c opt --@rules_rust//rust/settings:extra_rustc_flags=-Copt-level=3 //ferric/tnsr:deepseek_v41_infer=
 - Manual smoke with tiny fixture model:
-  =bazel-bin/ferric_continuum/tnsr/deepseek_v41_infer --model-dir <tiny-fixture-dir> --token-ids 1,2,3 --max-new-tokens 0 --dump-logits /tmp/deepseek_v41_tiny_logits.json=
+  =bazel-bin/ferric/tnsr/deepseek_v41_infer --model-dir <tiny-fixture-dir> --token-ids 1,2,3 --max-new-tokens 0 --dump-logits /tmp/deepseek_v41_tiny_logits.json=
 
 * Comments
 
@@ -89,7 +89,7 @@ Read first:
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/07-tokenizer-prompt-and-cli.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/07-tokenizer-prompt-and-cli.org=.
 That issue records tokenizer, prompt fixture, and CLI support as done, including
 =deepseek_v41_model_tests= and =deepseek_v41_infer= build evidence. This scratch
 ticket is historical scaffolding and should not be reopened as executable work.

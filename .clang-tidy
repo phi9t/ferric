@@ -1,4 +1,4 @@
-# Ferric Continuum C++ Linting Configuration
+# Ferric C++ Linting Configuration
 # Static analysis with clang-tidy
 
 # Enable most modern C++ checks, focusing on:

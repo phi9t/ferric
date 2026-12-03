@@ -5,7 +5,7 @@
 
 * Goal
 
-Implement DeepSeek V4.1 Flash in =ferric_continuum/tnsr= as an inspectable,
+Implement DeepSeek V4.1 Flash in =ferric/tnsr= as an inspectable,
 text-only causal-LM path first, with a verifier ladder that proves the Rust
 implementation stays compatible with the upstream paper/model-card claims, the
 Hugging Face checkpoint metadata, and DeepSeek's released inference code.
@@ -35,12 +35,12 @@ Research summary:
 
 Local precedent:
 
-- =ferric_continuum/tnsr/src/qwen3.rs=
-- =ferric_continuum/tnsr/src/qwen3_load.rs=
-- =ferric_continuum/tnsr/src/bin/qwen3_infer.rs=
-- =ferric_continuum/tnsr/tools/hf_reference.py=
-- =ferric_continuum/tnsr/tools/compare_logits.py=
-- =ferric_continuum/tnsr/tools/verify_hf_compat.sh=
+- =ferric/tnsr/src/qwen3.rs=
+- =ferric/tnsr/src/qwen3_load.rs=
+- =ferric/tnsr/src/bin/qwen3_infer.rs=
+- =ferric/tnsr/tools/hf_reference.py=
+- =ferric/tnsr/tools/compare_logits.py=
+- =ferric/tnsr/tools/verify_hf_compat.sh=
 
 * Scope
 
@@ -356,36 +356,36 @@ Required behavior:
 
 Expected production files:
 
-- =ferric_continuum/tnsr/src/deepseek_v41/config.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/rope.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/sparse.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/attention.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/moe.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/hyper.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/engram.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/model.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/load.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/mod.rs=
-- =ferric_continuum/tnsr/src/bin/deepseek_v41_infer.rs=
+- =ferric/tnsr/src/deepseek_v41/config.rs=
+- =ferric/tnsr/src/deepseek_v41/rope.rs=
+- =ferric/tnsr/src/deepseek_v41/sparse.rs=
+- =ferric/tnsr/src/deepseek_v41/attention.rs=
+- =ferric/tnsr/src/deepseek_v41/moe.rs=
+- =ferric/tnsr/src/deepseek_v41/hyper.rs=
+- =ferric/tnsr/src/deepseek_v41/engram.rs=
+- =ferric/tnsr/src/deepseek_v41/model.rs=
+- =ferric/tnsr/src/deepseek_v41/load.rs=
+- =ferric/tnsr/src/deepseek_v41/mod.rs=
+- =ferric/tnsr/src/bin/deepseek_v41_infer.rs=
 
 Expected tests and tools:
 
-- =ferric_continuum/tnsr/tests/deepseek_v41_config_test.rs=
-- =ferric_continuum/tnsr/tests/deepseek_v41_math_test.rs=
-- =ferric_continuum/tnsr/tests/deepseek_v41_model_test.rs=
-- =ferric_continuum/tnsr/tools/deepseek_v41_verify_sources.py=
-- =ferric_continuum/tnsr/tools/deepseek_v41_fixture_gen.py=
-- =ferric_continuum/tnsr/tools/deepseek_v41_reference.py=
-- =ferric_continuum/tnsr/tools/deepseek_v41_compare_logits.py=
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=
-- =ferric_continuum/tnsr/testdata/deepseek_v41/*.json=
+- =ferric/tnsr/tests/deepseek_v41_config_test.rs=
+- =ferric/tnsr/tests/deepseek_v41_math_test.rs=
+- =ferric/tnsr/tests/deepseek_v41_model_test.rs=
+- =ferric/tnsr/tools/deepseek_v41_verify_sources.py=
+- =ferric/tnsr/tools/deepseek_v41_fixture_gen.py=
+- =ferric/tnsr/tools/deepseek_v41_reference.py=
+- =ferric/tnsr/tools/deepseek_v41_compare_logits.py=
+- =ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+- =ferric/tnsr/testdata/deepseek_v41/*.json=
 
 Expected Bazel targets:
 
-- =//ferric_continuum/tnsr:deepseek_v41_config_tests=
-- =//ferric_continuum/tnsr:deepseek_v41_math_tests=
-- =//ferric_continuum/tnsr:deepseek_v41_model_tests=
-- =//ferric_continuum/tnsr:deepseek_v41_infer=
+- =//ferric/tnsr:deepseek_v41_config_tests=
+- =//ferric/tnsr:deepseek_v41_math_tests=
+- =//ferric/tnsr:deepseek_v41_model_tests=
+- =//ferric/tnsr:deepseek_v41_infer=
 
 * Implementation waves and tickets
 
@@ -444,7 +444,7 @@ Wave 1 is complete only when:
 * Resolution (2026-09-21)
 
 This scratch spec is closed as historical scaffolding. The canonical DeepSeek
-V4.1 tracker lives under =ferric_continuum/tnsr/docs/deepseek_v41/= and records
+V4.1 tracker lives under =ferric/tnsr/docs/deepseek_v41/= and records
 the shipped state:
 
 - Wave 1 text implementation: canonical issues 01-09 are done or resolved.

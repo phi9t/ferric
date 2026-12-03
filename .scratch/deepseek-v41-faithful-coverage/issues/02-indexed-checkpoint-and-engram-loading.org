@@ -29,7 +29,7 @@ but not loaded into the runtime.
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_model_tests=
+- =bazel test //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_model_tests=
 
 * Progress
 
@@ -42,9 +42,9 @@ but not loaded into the runtime.
 - Added tests for public indexed-shard loading, unsafe =..= shard rejection, and
   missing indexed-shard errors.
 - Verification passed:
-  - =bazel test //ferric_continuum/tnsr:lib_tests=
-  - =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests=
-  - =bazel test //ferric_continuum/tnsr:deepseek_v41_source_tests //ferric_continuum/tnsr:deepseek_v41_config_tests=
+  - =bazel test //ferric/tnsr:lib_tests=
+  - =bazel test //ferric/tnsr:deepseek_v41_model_tests=
+  - =bazel test //ferric/tnsr:deepseek_v41_source_tests //ferric/tnsr:deepseek_v41_config_tests=
 
 Completed in this ticket:
 

@@ -22,7 +22,7 @@ printf '8 4 | 7\n9 4 | 7\n' > "$work/heldout"
 
 Each command writes one JSON result. Pretraining reports per-token negative log-likelihood. RL reports both sampled training reward and the exact expected reward of the model on the evaluation prompts. In this example, the latter is the probability of producing token 7 averaged over two unseen prefixes ending in token 4. This is a learning-loop fixture.
 
-For Bazel, build `//ferric_continuum/tnsr:ferric` and use `bazel-bin/ferric_continuum/tnsr/ferric` for the same commands. Both training commands accept a native checkpoint file as `--model` and `--out`. The file contains the config, weights, number of completed updates, and sampler state. Resuming with identical data and hyperparameters continues the row schedule and random stream. An explicit `--seed` starts a new sampling stream.
+For Bazel, build `//ferric/tnsr:ferric` and use `bazel-bin/ferric/tnsr/ferric` for the same commands. Both training commands accept a native checkpoint file as `--model` and `--out`. The file contains the config, weights, number of completed updates, and sampler state. Resuming with identical data and hyperparameters continues the row schedule and random stream. An explicit `--seed` starts a new sampling stream.
 
 ## How the loop works
 
@@ -31,16 +31,30 @@ For Bazel, build `//ferric_continuum/tnsr:ferric` and use `bazel-bin/ferric_cont
 | Pretrain | Read one whitespace-separated token sequence per line, select rows cyclically by update count, predict shifted targets, average cross-entropy over the row, and apply SGD. |
 | Generate | Prefill a causal prompt, then append to each layer’s K/V cache. Sample at temperature 1 over the full vocabulary. Optional EOS is included in the completion. |
 | Online RL | For each `prompt IDs &#124; answer IDs` row, sample a group at a fixed horizon equal to the supplied answer length. Give one terminal reward for an exact match. Replay sampled tokens under the same policy version and differentiate their summed log-probabilities with a leave-one-out reward baseline. |
-| Custom rewards | Use `tnsr::rl::rollout` and `rloo_loss` with your own scalar verifier. Each group shares a prompt and policy version. The loss excludes prompt tokens, includes a sampled EOS, and supports different completion lengths. |
-| CUDA | The separate `cuda_kernels/resident` test holds inputs, weights, gradients and a loss history on one device across 40 linear-regression updates. It is a device-execution milestone. The default learning loop runs on CPU; the optional cuBLAS path below accelerates its forward and backward matrix products. |
+| Custom rewards | Use the on-policy group collection and replay API in `tnsr::rl` with your own scalar reward function. Each group shares a prompt and policy version. The loss excludes prompt tokens, includes a sampled EOS, and supports different completion lengths. |
+| Resident CUDA | With `--device cuda`, Qwen3 uses device-owned FP32 parameters, K/V caches, activations, gradients and SGD for the entire run. Token IDs enter the device and sampled actions and selected log-probabilities return to the experiment. Weights return to the host when exporting a checkpoint. |
 
 ## Accelerated learning and research traces
+
+Build the resident model with the CUDA toolkit. The following commands continue the quick-start experiment on one GPU. Set `FERRIC_CUDA_ARCH` to an nvcc architecture such as `sm_61` for a GTX 1070 Ti when building away from the target card.
+
+```sh
+export CUDA_HOME=/path/to/cuda
+export LD_LIBRARY_PATH="$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}"
+cargo build --release -p tnsr --features resident-cuda --bin ferric
+"$f" pretrain --device cuda --data "$work/corpus" --steps 5 --lr 0.04 --seed 42 --out "$work/gpu-base.st"
+"$f" rl --device cuda --model "$work/gpu-base.st" --data "$work/rewards" --eval "$work/heldout" \
+  --steps 10 --group-size 12 --lr 0.06 --out "$work/gpu-policy.st"
+"$f" generate --device cuda --model "$work/gpu-policy.st" --prompt 8,4 --tokens 6 --seed 4721
+```
+
+Read the dense model from `Qwen3Model::forward` through `Qwen3Block::forward` in `ferric/tnsr/src/qwen3.rs`. The cached equations live in `qwen3_decode.rs`, the typed and context-parallel alternatives under `qwen3/`, and the resident forward and reverse equations in `resident/block.rs`. The CLI selects the execution path before entering the model.
 
 On Linux with a CUDA-capable GPU and a CUDA toolkit containing cuBLAS:
 
 ```sh
 export CUDA_HOME=/path/to/cuda
-ferric_continuum/tnsr/native/build_cuda_gemm.sh "$PWD/libferric_cuda_gemm.so"
+ferric/tnsr/native/build_cuda_gemm.sh "$PWD/libferric_cuda_gemm.so"
 export LD_LIBRARY_PATH="$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}"
 export FERRIC_GEMM_LIBRARY="$PWD/libferric_cuda_gemm.so"
 export FERRIC_GEMM_STATS=1
@@ -53,22 +67,31 @@ The model and distributed tracing entry points remain unchanged:
 
 ```sh
 cargo run --release -p tnsr --bin qwen3_op_trace
+cargo run --release -p tnsr --bin qwen3_op_trace -- --decode
 cargo run --release -p tnsr --bin dtensor_trace_dump
 cargo run --release -p tnsr --bin dtensor_trace_dump -- --inject-failure
 ```
 
 ## Verification
 
+The TLC learning model checks cache ownership, policy versions, replay, update and checkpoint ordering. Its verifier also runs ordinary Ferric processes, checks their tensors and random streams, and matches the observed transitions. The host-view Kani harness compiles Ferric's actual allocation and subview code. Run from the repository root with Kani 0.68.0 and the formal Bazel toolchain.
+
 ```sh
-cargo test -p tnsr
-python3 ferric_continuum/tnsr/tests/ferric_cli_test.py ./target/release/ferric
-bazel test //ferric_continuum/tnsr:lib_tests //ferric_continuum/tnsr:qwen3_decode_tests \
-  //ferric_continuum/tnsr:rl_tests //ferric_continuum/tnsr:ferric_cli_test
+kani formal/host_view/proof.rs
+kani --solver z3 formal/learning/sampler_proof.rs
+bash formal/tools/verify_formal_mesh_plan.sh
 ```
 
-The CLI regression compares every saved tensor byte after split and uninterrupted runs. The numerical reference builds tiny Hugging Face checkpoints and checks next-token logits, cached action log-probabilities and an optimizer update against independent NumPy math. Run `tools/verify_qwen3_numpy.py --help` from `ferric_continuum/tnsr` for its inputs.
+```sh
+cargo test -p tnsr
+python3 ferric/tnsr/tests/ferric_cli_test.py ./target/release/ferric
+bazel test //ferric/tnsr:lib_tests //ferric/tnsr:qwen3_decode_tests \
+  //ferric/tnsr:rl_tests //ferric/tnsr:ferric_cli_test
+```
 
-See [MISSION.md](MISSION.md) for the release gates and [the tensor crate](ferric_continuum/tnsr/README.md) for the existing model and autograd internals.
+The CLI regression compares every saved tensor byte after split and uninterrupted runs. The numerical reference builds tiny Hugging Face checkpoints and checks next-token logits, cached action log-probabilities and an optimizer update against independent NumPy math. Run `tools/verify_qwen3_numpy.py --help` from `ferric/tnsr` for its inputs.
+
+See [MISSION.md](MISSION.md) for the release gates and [the tensor crate](ferric/tnsr/README.md) for the existing model and autograd internals.
 
 ## Native kernels and optimizer reference
 
@@ -77,16 +100,16 @@ Muon reference. Sandbox and machine acquisition belong to Insula and Pelagos,
 not to Ferric.
 
 ```sh
-bazel test //ferric_continuum/optimizers/muon:muon_py_test
-bazel run //ferric_continuum/optimizers/muon:muon_demo
+bazel test //ferric/optimizers/muon:muon_py_test
+bazel run //ferric/optimizers/muon:muon_demo
 # Requires a CUDA toolkit and GPU. Override CUDA architectures for the device.
-bazel test --config=cuda //ferric_continuum/cuda_kernels/...
-bazel test --config=cuda //ferric_continuum/tnsr:cuda_forward_tests
+bazel test --config=cuda //ferric/cuda_kernels/...
+bazel test --config=cuda //ferric/tnsr:cuda_forward_tests //ferric/tnsr:ferric_cli_cuda_test
 ```
 
 ## `tnsr`: Rust transformer inference
 
-`ferric_continuum/tnsr` is the Bazel-first Rust tensor/transformer library. On
+`ferric/tnsr` is the Bazel-first Rust tensor/transformer library. On
 top of readable reverse-mode autograd and transformer-block mechanics, it ships
 a CPU-first (f32) inference path for **Qwen3** and **DeepSeek-V4.1-Flash**. The
 DeepSeek work is organized into waves — text (Wave 1), multimodal vision
@@ -95,17 +118,17 @@ DeepSeek work is organized into waves — text (Wave 1), multimodal vision
 
 ```bash
 # CPU behavior suite
-bazel test //ferric_continuum/tnsr/...
+bazel test //ferric/tnsr/...
 
 # DeepSeek-V4.1-Flash inference CLI (text-only by default). `--token-ids` is the
 # tokenizer-free isolation surface parity relies on; `--dump-logits` writes the
 # last-position logits row as JSON.
-bazel run //ferric_continuum/tnsr:deepseek_v41_infer -- \
+bazel run //ferric/tnsr:deepseek_v41_infer -- \
   --model-dir <checkpoint-dir> --token-ids 1,2,3 \
   --max-new-tokens 0 --dump-logits /tmp/logits.json
 
 # Qwen3 inference CLI (same isolation pattern)
-bazel run //ferric_continuum/tnsr:qwen3_infer -- --help
+bazel run //ferric/tnsr:qwen3_infer -- --help
 ```
 
 ### Parity verifiers
@@ -117,21 +140,21 @@ real-checkpoint parity reports an explicit **SKIP** (never presented as PASS)
 unless `DEEPSEEK_V41_MODEL_DIR`/`MODEL_DIR` points at local weights.
 
 ```bash
-ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh       # Wave 1
-ferric_continuum/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh # Wave 2
-ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh     # Wave 3
-ferric_continuum/tnsr/tools/verify_deepseek_v41_perf_compat.sh       # Wave 4
+ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh       # Wave 1
+ferric/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh # Wave 2
+ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh     # Wave 3
+ferric/tnsr/tools/verify_deepseek_v41_perf_compat.sh       # Wave 4
 ```
 
-See `ferric_continuum/tnsr/README.md` for the full module tour and
-`ferric_continuum/tnsr/docs/deepseek_v41/spec.org` for the wave specification.
+See `ferric/tnsr/README.md` for the full module tour and
+`ferric/tnsr/docs/deepseek_v41/spec.org` for the wave specification.
 
 ---
 
 ## Repository Layout
 
 ```
-ferric_continuum/
+ferric/
 ├── cuda_kernels/          # Shared production GEMM / softmax / attention kernels
 ├── tnsr/                  # Rust tensor/transformer lib + Qwen3/DeepSeek inference
 └── optimizers/muon/       # Muon optimizer (pybind11 + numpy)
@@ -146,8 +169,8 @@ ferric_continuum/
 - `AGENTS.md` - Research and engineering constraints
 - `CXX_ENGINEERING.md` - Native CUDA and C++ reference conventions
 - `ENGINEERING.md` - Coding standards and tooling guidance
-- `ferric_continuum/tnsr/README.md` - `tnsr` module tour (autograd → inference)
-- `ferric_continuum/tnsr/docs/deepseek_v41/spec.org` - DeepSeek-V4.1-Flash wave spec
+- `ferric/tnsr/README.md` - `tnsr` module tour (autograd → inference)
+- `ferric/tnsr/docs/deepseek_v41/spec.org` - DeepSeek-V4.1-Flash wave spec
 
 ---
 
@@ -185,4 +208,4 @@ This project is licensed under the MIT License - see the `LICENSE` file for deta
 
 ---
 
-**Ferric Continuum** — *Forging performance through parallelism and precision.*
+**Ferric** — *Forging performance through parallelism and precision.*

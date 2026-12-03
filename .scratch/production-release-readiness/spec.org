@@ -1,7 +1,7 @@
-#+TITLE: Ferric Continuum Production Release Readiness
+#+TITLE: Ferric Production Release Readiness
 #+STATUS: approved
 #+PATH: gated
-#+PARENT: ultron:.scratch/production-release-readiness/issues/06-qualify-ferric-continuum.md
+#+PARENT: ultron:.scratch/production-release-readiness/issues/06-qualify-ferric.md
 
 * Outcome
 

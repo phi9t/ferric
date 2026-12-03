@@ -1,0 +1,9 @@
+#+TITLE: Resident FP32 Qwen3 and optimizer
+#+TYPE: task
+#+STATUS: resolved
+#+PARENT: ../spec.org
+
+Keep a concrete device model, cached generation, replay/backward, SGD and accounting. Compare GPU values and updates against CPU and the reference equations.
+
+* Answer
+Implemented. See the Canary acceptance evidence in ../spec.org.

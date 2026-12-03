@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ferric Continuum - Desensitization wrapper
+# Ferric - Desensitization wrapper
 # Thin entrypoint around tools/desensitize_check.py so CI, hooks, and humans
 # share one command. Fails on PII / machine-identifiable data (home abspaths,
 # real usernames, MAC addresses, routable IPv4, personal emails).

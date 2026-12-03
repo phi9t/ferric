@@ -39,21 +39,21 @@
 * Verification
 
 - Command:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests --test_filter=attention_decode_wraps_swa_cache_without_reusing_evicted_positions --test_output=errors=
+  =bazel test //ferric/tnsr:deepseek_v41_model_tests --test_filter=attention_decode_wraps_swa_cache_without_reusing_evicted_positions --test_output=errors=
   - Exit: 0
   - Result: focused new wraparound test passed.
 - Command:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests --test_filter=csa2_reindex_and_reuse_hold_source_kv_across_decode_boundary --test_output=errors=
+  =bazel test //ferric/tnsr:deepseek_v41_model_tests --test_filter=csa2_reindex_and_reuse_hold_source_kv_across_decode_boundary --test_output=errors=
   - Exit: 0
   - Result: focused CSA2/indexer decode-boundary test passed after keeping the
     reduced window geometry consistent across Full/Reindex/Reuse layers.
 - Command:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests //ferric_continuum/tnsr:deepseek_v41_source_tests=
+  =bazel test //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests //ferric/tnsr:deepseek_v41_source_tests=
   - Log: =logs/10-focused-bazel.log=
   - Exit: 0
   - Result: 4 passing, 0 skipped, 0 failing.
 - Command:
-  =rustfmt --edition 2021 --check ferric_continuum/tnsr/tests/deepseek_v41_model_test.rs=
+  =rustfmt --edition 2021 --check ferric/tnsr/tests/deepseek_v41_model_test.rs=
   - Exit: 0 after formatting.
 
 * Limit

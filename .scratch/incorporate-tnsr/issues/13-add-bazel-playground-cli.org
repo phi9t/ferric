@@ -6,18 +6,18 @@
 
 * Context
 
-The external `src/playground.rs` and `src/bin/tnsr-demo.rs` are source material for a maintained monorepo demo/debug binary. The binary should demonstrate current Ferric Continuum APIs through Bazel.
+The external `src/playground.rs` and `src/bin/tnsr-demo.rs` are source material for a maintained monorepo demo/debug binary. The binary should demonstrate current Ferric APIs through Bazel.
 
 This ticket follows the APIs it demonstrates. If one of the prerequisite API slices is intentionally skipped, record that in this ticket before implementation.
 
 * Requirements
 
-- Decide whether to extend existing `//ferric_continuum/tnsr:tnsr_demo` or add a separate binary such as `//ferric_continuum/tnsr:tnsr_playground`.
-- If a separate binary is added, place source under `ferric_continuum/tnsr/src/bin/` and add a Bazel `rust_binary` target.
+- Decide whether to extend existing `//ferric/tnsr:tnsr_demo` or add a separate binary such as `//ferric/tnsr:tnsr_playground`.
+- If a separate binary is added, place source under `ferric/tnsr/src/bin/` and add a Bazel `rust_binary` target.
 - Use `@crates//:clap` only if flags/subcommands justify it. `clap` is already a direct crate spec in `MODULE.bazel`.
 - Demonstrate current monorepo APIs, not stale external APIs.
 - Write generated demo artifacts to temp/output paths.
-- Add a focused `//ferric_continuum/tnsr:playground_cli_tests` target if CLI logic is meaningful and cleanly testable; otherwise record explicit `bazel run` smoke commands.
+- Add a focused `//ferric/tnsr:playground_cli_tests` target if CLI logic is meaningful and cleanly testable; otherwise record explicit `bazel run` smoke commands.
 
 * Out of scope
 
@@ -28,21 +28,21 @@ This ticket follows the APIs it demonstrates. If one of the prerequisite API sli
 * Verification
 
 #+begin_src sh
-bazel build //ferric_continuum/tnsr:tnsr
-bazel test //ferric_continuum/tnsr:lib_tests
-bazel run //ferric_continuum/tnsr:tnsr_demo
+bazel build //ferric/tnsr:tnsr
+bazel test //ferric/tnsr:lib_tests
+bazel run //ferric/tnsr:tnsr_demo
 #+end_src
 
 If a new binary is added:
 
 #+begin_src sh
-bazel run //ferric_continuum/tnsr:tnsr_playground -- --help
+bazel run //ferric/tnsr:tnsr_playground -- --help
 #+end_src
 
 If a focused test target is added:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:playground_cli_tests
+bazel test //ferric/tnsr:playground_cli_tests
 #+end_src
 
 * Comments
@@ -50,14 +50,14 @@ bazel test //ferric_continuum/tnsr:playground_cli_tests
 * Answer
 
 Implemented in the existing Bazel target
-~//ferric_continuum/tnsr:tnsr_demo~ rather than adding a second binary.
+~//ferric/tnsr:tnsr_demo~ rather than adding a second binary.
 
 - Added a small shared ~tnsr::playground~ module for demo CLI option parsing.
 - Added ~--dot PATH~ and ~--trace-json PATH~ to write generated artifacts to
   caller-selected output paths; the no-flag default remains ~/tmp/block.dot~.
 - Extended the demo to show the current training memory-report API alongside
   the existing autograd, checkpointing, scaling, and distributed reports.
-- Added ~//ferric_continuum/tnsr:playground_cli_tests~ for the meaningful CLI
+- Added ~//ferric/tnsr:playground_cli_tests~ for the meaningful CLI
   logic.
 - Added a fallible DOT rendering path for the demo so caller-selected bad output
   paths exit nonzero instead of logging a false success.
@@ -65,9 +65,9 @@ Implemented in the existing Bazel target
 TDD red evidence:
 
 #+begin_src text
-bazel test //ferric_continuum/tnsr:playground_cli_tests
+bazel test //ferric/tnsr:playground_cli_tests
 error[E0432]: unresolved import `tnsr::playground`
-  --> ferric_continuum/tnsr/tests/playground_cli_test.rs:3:11
+  --> ferric/tnsr/tests/playground_cli_test.rs:3:11
    |
 3 | use tnsr::playground::{DemoOptions, DemoOutput};
   |           ^^^^^^^^^^ could not find `playground` in `tnsr`
@@ -76,19 +76,19 @@ error[E0432]: unresolved import `tnsr::playground`
 Verification:
 
 #+begin_src text
-bazel build //ferric_continuum/tnsr:tnsr
+bazel build //ferric/tnsr:tnsr
 Build completed successfully.
 
-bazel test --nocache_test_results //ferric_continuum/tnsr:lib_tests //ferric_continuum/tnsr:playground_cli_tests
+bazel test --nocache_test_results //ferric/tnsr:lib_tests //ferric/tnsr:playground_cli_tests
 Executed 2 out of 2 tests: 2 tests pass.
 
-bazel run //ferric_continuum/tnsr:tnsr_demo
+bazel run //ferric/tnsr:tnsr_demo
 Build completed successfully; demo ran and wrote /tmp/block.dot.
 
-bazel run //ferric_continuum/tnsr:tnsr_demo -- --dot "$tmpdir/block.dot" --trace-json "$tmpdir/trace.json"
+bazel run //ferric/tnsr:tnsr_demo -- --dot "$tmpdir/block.dot" --trace-json "$tmpdir/trace.json"
 Build completed successfully; explicit DOT and JSON artifacts were written under /tmp.
 
-bazel run //ferric_continuum/tnsr:tnsr_demo -- --help
+bazel run //ferric/tnsr:tnsr_demo -- --help
 Printed usage for --dot and --trace-json.
 
 git diff --check
@@ -108,16 +108,16 @@ Review:
 - Verification repeated in the primary checkout:
 
 #+begin_src text
-bazel build //ferric_continuum/tnsr:tnsr
-bazel test --nocache_test_results //ferric_continuum/tnsr:lib_tests //ferric_continuum/tnsr:debug_trace_tests //ferric_continuum/tnsr:playground_cli_tests
-bazel build //ferric_continuum/tnsr:tnsr_doc
-bazel run //ferric_continuum/tnsr:tnsr_demo -- --help
-bazel run //ferric_continuum/tnsr:tnsr_demo -- --dot "$tmpdir/block.dot" --trace-json "$tmpdir/trace.json"
+bazel build //ferric/tnsr:tnsr
+bazel test --nocache_test_results //ferric/tnsr:lib_tests //ferric/tnsr:debug_trace_tests //ferric/tnsr:playground_cli_tests
+bazel build //ferric/tnsr:tnsr_doc
+bazel run //ferric/tnsr:tnsr_demo -- --help
+bazel run //ferric/tnsr:tnsr_demo -- --dot "$tmpdir/block.dot" --trace-json "$tmpdir/trace.json"
 python3 -m json.tool "$tmpdir/trace.json" >/dev/null
 rg -q "digraph Autograd" "$tmpdir/block.dot"
 rg -q '"schema": "tnsr.debug_trace"' "$tmpdir/trace.json"
 bad=$(mktemp -d /tmp/tnsr-demo-bad-dot-main.XXXXXX)
-if bazel run //ferric_continuum/tnsr:tnsr_demo -- --dot "$bad" >"$bad.stdout" 2>"$bad.stderr"; then exit 1; else rg -q "write DOT" "$bad.stderr" && ! rg -q "Written $bad" "$bad.stdout" "$bad.stderr"; fi
+if bazel run //ferric/tnsr:tnsr_demo -- --dot "$bad" >"$bad.stdout" 2>"$bad.stderr"; then exit 1; else rg -q "write DOT" "$bad.stderr" && ! rg -q "Written $bad" "$bad.stdout" "$bad.stderr"; fi
 git diff --check
 #+end_src
 

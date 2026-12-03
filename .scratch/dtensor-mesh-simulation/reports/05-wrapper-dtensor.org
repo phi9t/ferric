@@ -163,10 +163,10 @@ does not modify autograd, and keeps all existing tensor math local.
 
 * Files touched
 
-- ~ferric_continuum/tnsr/src/dtensor/wrapper.rs~
-- ~ferric_continuum/tnsr/src/dtensor/mod.rs~
-- ~ferric_continuum/tnsr/BUILD.bazel~
-- ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- ~ferric/tnsr/src/dtensor/wrapper.rs~
+- ~ferric/tnsr/src/dtensor/mod.rs~
+- ~ferric/tnsr/BUILD.bazel~
+- ~ferric/tnsr/tests/mesh_sim_test.rs~
 - ~.scratch/dtensor-mesh-simulation/reports/05-wrapper-dtensor.org~
 - ~.scratch/dtensor-mesh-simulation/issues/05-wrapper-dtensor-tracer-bullet.org~
 - ~.superpowers/sdd/2026-08-18-remaining-architecture-options-plan.org/task-05-report.md~
@@ -176,7 +176,7 @@ does not modify autograd, and keeps all existing tensor math local.
 Focused green run before report:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Result: PASS.
@@ -185,14 +185,14 @@ Final required command:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 Final run result: PASS at 2026-08-21 22:39 UTC. Both targets passed:
 
-- ~//ferric_continuum/tnsr:mesh_sim_tests~
-- ~//ferric_continuum/tnsr:lib_tests~
+- ~//ferric/tnsr:mesh_sim_tests~
+- ~//ferric/tnsr:lib_tests~
 
 * Recommendation
 

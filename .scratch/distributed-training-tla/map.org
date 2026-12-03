@@ -4,7 +4,7 @@
 
 * Goal
 
-Make Ferric Continuum a research vehicle for reasoning about robust N-D
+Make Ferric a research vehicle for reasoning about robust N-D
 distributed training protocols with TLA+, executable model checking, and later
 runtime trace validation.
 
@@ -108,7 +108,7 @@ Decisions:
   trace bridge, not before it.
 - TRACE SOURCE: *Ferric synthetic traces first.* The validator consumes the
   existing =tnsr.mesh_sim_trace.v0= schema (=MeshTrace= / =MeshTraceEvent= in
-  =ferric_continuum/tnsr/src/dtensor/trace.rs=) emitted by the graduated
+  =ferric/tnsr/src/dtensor/trace.rs=) emitted by the graduated
   DTensor mesh simulation. No cross-repo coupling; TorchTitan/Monarch event
   schemas stay study inputs, deferred to a later frontier ticket once the
   Ferric-trace refinement check is green.
@@ -129,7 +129,7 @@ Decisions:
 - Ferric runner for rootfs execution and evidence:
   [[file:../ferric-runner/spec.org][.scratch/ferric-runner/spec.org]]
 - Current distributed teaching modules:
-  [[file:../../ferric_continuum/tnsr/src/scaling/distributed/mod.rs][ferric_continuum/tnsr/src/scaling/distributed/mod.rs]]
+  [[file:../../ferric/tnsr/src/scaling/distributed/mod.rs][ferric/tnsr/src/scaling/distributed/mod.rs]]
 
 * Frontier
 

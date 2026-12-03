@@ -49,13 +49,13 @@ src/bin/qwen3_infer.rs
 
 ```bash
 # CPU default
-bazel test //ferric_continuum/tnsr:tnsr_tests
+bazel test //ferric/tnsr:tnsr_tests
 
 # Link CUDA feature and kernels; requires toolkit + GPU to run
-bazel test --config=cuda //ferric_continuum/tnsr:cuda_forward_tests
+bazel test --config=cuda //ferric/tnsr:cuda_forward_tests
 
 # Debug a CUDA build through the CPU path without rebuilding
-FERRIC_TNSR_DEVICE=cpu bazel run --config=cuda //ferric_continuum/tnsr:tnsr_demo
+FERRIC_TNSR_DEVICE=cpu bazel run --config=cuda //ferric/tnsr:tnsr_demo
 ```
 
 ## Research compass

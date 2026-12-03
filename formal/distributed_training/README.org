@@ -2,7 +2,7 @@
 
 * Scope
 
-This directory contains Ferric Continuum's first executable formal-modeling
+This directory contains Ferric's first executable formal-modeling
 artifacts for robust N-D distributed training.
 
 The first model, ~MeshPlan.tla~, is intentionally small. It treats collectives
@@ -137,7 +137,7 @@ commit/abort governs every rank), ~NoMutationAfterAbort~, ~VersionMonotone~
 For the mesh-trace -> StepTxn refinement bridge (issue 08):
 
 - ~trace_good.json~ is a real ~tnsr.mesh_sim_trace.v0~ trace emitted verbatim
-  by ~//ferric_continuum/tnsr:dtensor_trace_dump~ (the graduated DTensor mesh
+  by ~//ferric/tnsr:dtensor_trace_dump~ (the graduated DTensor mesh
   simulation). ~trace_bridge.py~ translates it into a self-contained behavior
   module that ~INSTANCE~s ~StepTxn.tla~ over one rank, pins ~overflow~ to the
   observed value, and asserts ~INVARIANT Inv~ + ~INVARIANT TraceConsumed~. The

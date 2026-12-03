@@ -66,24 +66,24 @@ the implementation history.
 
 * Planned file structure
 
-- Modify ~ferric_continuum/tnsr/src/dtensor/collective.rs~
+- Modify ~ferric/tnsr/src/dtensor/collective.rs~
   - Ticket 04: dimension-aware reduce-scatter.
-- Modify ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify ~ferric/tnsr/tests/mesh_sim_test.rs~
   - Ticket 04 tests and any shared test helpers needed by the tracer bullets.
-- Create ~ferric_continuum/tnsr/src/dtensor/wrapper.rs~
+- Create ~ferric/tnsr/src/dtensor/wrapper.rs~
   - Ticket 05 wrapper-DTensor option.
-- Create ~ferric_continuum/tnsr/src/dtensor/native.rs~
+- Create ~ferric/tnsr/src/dtensor/native.rs~
   - Ticket 06 native-layout helpers if keeping metadata adjacent to core
     tensor types is cleaner than putting all helpers in ~tensor.rs~.
-- Modify ~ferric_continuum/tnsr/src/tensor.rs~
+- Modify ~ferric/tnsr/src/tensor.rs~
   - Ticket 06 only if optional layout metadata must live in ~TensorInner~.
-- Create ~ferric_continuum/tnsr/src/dtensor/plan.rs~
+- Create ~ferric/tnsr/src/dtensor/plan.rs~
   - Ticket 07 plan-first representation and executor.
-- Modify ~ferric_continuum/tnsr/src/dtensor/mod.rs~
+- Modify ~ferric/tnsr/src/dtensor/mod.rs~
   - Re-export option modules as they land.
-- Modify ~ferric_continuum/tnsr/BUILD.bazel~
+- Modify ~ferric/tnsr/BUILD.bazel~
   - Add any new module source files to ~_TNSR_SRCS~.
-- Modify option tests in ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify option tests in ~ferric/tnsr/tests/mesh_sim_test.rs~
   - Keep one focused target unless the file becomes difficult to navigate.
 - Create reports:
   - ~.scratch/dtensor-mesh-simulation/reports/05-wrapper-dtensor.org~
@@ -95,8 +95,8 @@ the implementation history.
 
 ** Files
 
-- Modify: ~ferric_continuum/tnsr/src/dtensor/collective.rs~
-- Modify: ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify: ~ferric/tnsr/src/dtensor/collective.rs~
+- Modify: ~ferric/tnsr/tests/mesh_sim_test.rs~
 - Modify: ~.scratch/dtensor-mesh-simulation/issues/04-complete-redistribution-substrate.org~
 
 ** Interfaces
@@ -125,10 +125,10 @@ Produces:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:context_parallel_gqa_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:context_parallel_gqa_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 Expected: PASS for all 4 targets.
@@ -140,10 +140,10 @@ Expected: PASS for all 4 targets.
 
 ** Files
 
-- Create: ~ferric_continuum/tnsr/src/dtensor/wrapper.rs~
-- Modify: ~ferric_continuum/tnsr/src/dtensor/mod.rs~
-- Modify: ~ferric_continuum/tnsr/BUILD.bazel~
-- Modify: ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Create: ~ferric/tnsr/src/dtensor/wrapper.rs~
+- Modify: ~ferric/tnsr/src/dtensor/mod.rs~
+- Modify: ~ferric/tnsr/BUILD.bazel~
+- Modify: ~ferric/tnsr/tests/mesh_sim_test.rs~
 - Create: ~.scratch/dtensor-mesh-simulation/reports/05-wrapper-dtensor.org~
 - Modify: ~.scratch/dtensor-mesh-simulation/issues/05-wrapper-dtensor-tracer-bullet.org~
 
@@ -234,8 +234,8 @@ impl DTensor {
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 Expected: PASS for both targets.
@@ -246,11 +246,11 @@ Expected: PASS for both targets.
 
 ** Files
 
-- Modify: ~ferric_continuum/tnsr/src/tensor.rs~
-- Create: ~ferric_continuum/tnsr/src/dtensor/native.rs~
-- Modify: ~ferric_continuum/tnsr/src/dtensor/mod.rs~
-- Modify: ~ferric_continuum/tnsr/BUILD.bazel~
-- Modify: ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify: ~ferric/tnsr/src/tensor.rs~
+- Create: ~ferric/tnsr/src/dtensor/native.rs~
+- Modify: ~ferric/tnsr/src/dtensor/mod.rs~
+- Modify: ~ferric/tnsr/BUILD.bazel~
+- Modify: ~ferric/tnsr/tests/mesh_sim_test.rs~
 - Create: ~.scratch/dtensor-mesh-simulation/reports/06-tensor-native-layout.org~
 - Modify: ~.scratch/dtensor-mesh-simulation/issues/06-tensor-native-layout-tracer-bullet.org~
 
@@ -310,9 +310,9 @@ impl Tensor {
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:lib_tests \
-  //ferric_continuum/tnsr:tnsr_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:lib_tests \
+  //ferric/tnsr:tnsr_tests
 #+end_src
 
 Expected: PASS for all 3 targets.
@@ -323,10 +323,10 @@ Expected: PASS for all 3 targets.
 
 ** Files
 
-- Create: ~ferric_continuum/tnsr/src/dtensor/plan.rs~
-- Modify: ~ferric_continuum/tnsr/src/dtensor/mod.rs~
-- Modify: ~ferric_continuum/tnsr/BUILD.bazel~
-- Modify: ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Create: ~ferric/tnsr/src/dtensor/plan.rs~
+- Modify: ~ferric/tnsr/src/dtensor/mod.rs~
+- Modify: ~ferric/tnsr/BUILD.bazel~
+- Modify: ~ferric/tnsr/tests/mesh_sim_test.rs~
 - Create: ~.scratch/dtensor-mesh-simulation/reports/07-plan-first-simulation.org~
 - Modify: ~.scratch/dtensor-mesh-simulation/issues/07-plan-first-simulation-tracer-bullet.org~
 
@@ -404,9 +404,9 @@ impl MeshSimPlan {
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 Expected: PASS for all 3 targets.

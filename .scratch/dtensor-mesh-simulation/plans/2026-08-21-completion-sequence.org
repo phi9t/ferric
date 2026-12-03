@@ -78,7 +78,7 @@ Actions:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests
+  //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Exit criteria:
@@ -91,8 +91,8 @@ Exit criteria:
 
 Files:
 
-- ~ferric_continuum/tnsr/src/dtensor/collective.rs~
-- ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- ~ferric/tnsr/src/dtensor/collective.rs~
+- ~ferric/tnsr/tests/mesh_sim_test.rs~
 - ~.scratch/dtensor-mesh-simulation/issues/04-complete-redistribution-substrate.org~
 - ~.scratch/dtensor-mesh-simulation/plans/2026-08-18-redistribution-substrate-plan.org~
 
@@ -108,10 +108,10 @@ Verification:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:context_parallel_gqa_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:context_parallel_gqa_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 Exit criteria:
@@ -129,7 +129,7 @@ must happen through the common substrate and shared trace vocabulary.
 
 Primary evidence:
 
-- ~ferric_continuum/tnsr/src/dtensor/wrapper.rs~
+- ~ferric/tnsr/src/dtensor/wrapper.rs~
 - ~.scratch/dtensor-mesh-simulation/reports/05-wrapper-dtensor.org~
 
 The wrapper option is the low-risk control. It should prove explicit wrapping,
@@ -140,8 +140,8 @@ without changing existing local tensor behavior.
 
 Primary evidence:
 
-- ~ferric_continuum/tnsr/src/dtensor/native.rs~
-- ~ferric_continuum/tnsr/src/tensor.rs~ only if metadata cannot stay adjacent
+- ~ferric/tnsr/src/dtensor/native.rs~
+- ~ferric/tnsr/src/tensor.rs~ only if metadata cannot stay adjacent
   to the core type without touching internals
 - ~.scratch/dtensor-mesh-simulation/reports/06-tensor-native-layout.org~
 
@@ -152,7 +152,7 @@ autograd behavior stays unchanged when layout metadata is absent.
 
 Primary evidence:
 
-- ~ferric_continuum/tnsr/src/dtensor/plan.rs~
+- ~ferric/tnsr/src/dtensor/plan.rs~
 - ~.scratch/dtensor-mesh-simulation/reports/07-plan-first-simulation.org~
 
 This option is the observability experiment. It must make planned collectives,
@@ -196,7 +196,7 @@ Files:
 
 - ~.scratch/dtensor-mesh-simulation/issues/09-graduate-selected-simulator.org~
 - Selected implementation files from ticket 08.
-- ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~ or a split test file if the
+- ~ferric/tnsr/tests/mesh_sim_test.rs~ or a split test file if the
   current test file becomes hard to navigate.
 - ~.scratch/dtensor-mesh-simulation/reports/09-graduation.org~
 
@@ -240,9 +240,9 @@ Verification:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 Exit criteria:
@@ -292,11 +292,11 @@ Before calling the DTensor mesh simulation effort complete, run:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:context_parallel_gqa_tests \
-  //ferric_continuum/tnsr:lib_tests \
-  //ferric_continuum/tnsr:tnsr_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:context_parallel_gqa_tests \
+  //ferric/tnsr:lib_tests \
+  //ferric/tnsr:tnsr_tests
 
 rg -n "reports/05-wrapper-dtensor|reports/06-tensor-native-layout|reports/07-plan-first-simulation|reports/08-comparison|reports/09-graduation|reports/10-tla-handoff" \
   .scratch/dtensor-mesh-simulation .scratch/distributed-training-tla docs/research/distributed-training-tla.org

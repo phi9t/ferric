@@ -249,9 +249,9 @@ This lesson is complete without network access. Read these local files in
 order and map every shape in this lesson onto the corresponding loop or typed
 operation:
 
-1. `ferric_continuum/tnsr/src/qwen3.rs`
-2. `ferric_continuum/tnsr/src/ops/gqa.rs`
-3. `ferric_continuum/tnsr/src/ops/context_parallel_gqa.rs`
+1. `ferric/tnsr/src/qwen3.rs`
+2. `ferric/tnsr/src/ops/gqa.rs`
+3. `ferric/tnsr/src/ops/context_parallel_gqa.rs`
 
 For optional background when network access is available, see NVIDIA's
 [Context Parallel Package](https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/features/context_parallel.html).

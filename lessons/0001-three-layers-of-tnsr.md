@@ -118,9 +118,9 @@ Start at `qwen3.rs` to identify the called attention operation, then inspect `op
 Run these searches from the repository root and reconstruct the call chain:
 
 ```bash
-rg -n "gqa_attention|linear::linear" ferric_continuum/tnsr/src/qwen3.rs
-rg -n "use_cuda|gemm_f32|softmax_f32" ferric_continuum/tnsr/src
-rg -n "cudaMemcpy|<<<" ferric_continuum/cuda_kernels
+rg -n "gqa_attention|linear::linear" ferric/tnsr/src/qwen3.rs
+rg -n "use_cuda|gemm_f32|softmax_f32" ferric/tnsr/src
+rg -n "cudaMemcpy|<<<" ferric/cuda_kernels
 ```
 
 Check your result against the [`tnsr` repository map](../reference/0001-tnsr-repository-map.md).

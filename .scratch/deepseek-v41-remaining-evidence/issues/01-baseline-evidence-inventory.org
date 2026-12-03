@@ -14,12 +14,12 @@ contrast, indexer lineage, SWA, and DSpark MTP.
 Read first:
 
 - =../spec.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/spec.org=
+- =ferric/tnsr/docs/deepseek_v41/spec.org=
 - =.scratch/deepseek-v41-faithful-coverage/spec.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/20-multimodal-parity-harness-and-closure.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/28-perf-device-closure.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/29-architecture-hardening-production-readiness.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/20-multimodal-parity-harness-and-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/28-perf-device-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/29-architecture-hardening-production-readiness.org=
 
 * Outcome Packet
 
@@ -41,7 +41,7 @@ Non-goals:
 Allowed change surfaces:
 
 - =.scratch/deepseek-v41-remaining-evidence/=
-- =ferric_continuum/tnsr/docs/deepseek_v41/spec.org= only for cross-links or a
+- =ferric/tnsr/docs/deepseek_v41/spec.org= only for cross-links or a
   short remaining-work pointer.
 
 * Requirements
@@ -83,19 +83,19 @@ Reuse rule:
 
 Invalidation rule:
 
-- Any change under =ferric_continuum/tnsr/src/deepseek_v41/=,
-  =ferric_continuum/tnsr/tests/deepseek_v41*=,
-  =ferric_continuum/tnsr/tools/deepseek_v41*=, or
-  =ferric_continuum/tnsr/testdata/deepseek_v41/= invalidates the receipt.
+- Any change under =ferric/tnsr/src/deepseek_v41/=,
+  =ferric/tnsr/tests/deepseek_v41*=,
+  =ferric/tnsr/tools/deepseek_v41*=, or
+  =ferric/tnsr/testdata/deepseek_v41/= invalidates the receipt.
 
 * Verification
 
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_sources.sh=
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests //ferric_continuum/tnsr:deepseek_v41_source_tests=
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh=
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_perf_compat.sh=
+- =ferric/tnsr/tools/verify_deepseek_v41_sources.sh=
+- =bazel test //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests //ferric/tnsr:deepseek_v41_source_tests=
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh=
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_perf_compat.sh=
 
 * Comments
 

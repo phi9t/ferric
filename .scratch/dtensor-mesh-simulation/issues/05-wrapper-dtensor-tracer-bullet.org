@@ -82,8 +82,8 @@ impl DTensor {
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 * Comments
@@ -92,7 +92,7 @@ bazel test --cache_test_results=no \
 
 Implemented ticket 05 as the Option A wrapper DTensor tracer bullet.
 
-- Code: ~ferric_continuum/tnsr/src/dtensor/wrapper.rs~
+- Code: ~ferric/tnsr/src/dtensor/wrapper.rs~
 - Report: [[file:../reports/05-wrapper-dtensor.org][05 wrapper DTensor report]]
 - Task report:
   ~.superpowers/sdd/2026-08-18-remaining-architecture-options-plan.org/task-05-report.md~
@@ -117,7 +117,7 @@ TDD evidence:
 - Red bar:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
   Result: failed to build because ~tnsr::dtensor::DTensor~ and
@@ -127,7 +127,7 @@ bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
 - Focused green run:
 
 #+begin_src sh
-bazel test --cache_test_results=no //ferric_continuum/tnsr:mesh_sim_tests
+bazel test --cache_test_results=no //ferric/tnsr:mesh_sim_tests
 #+end_src
 
   Result: PASS.
@@ -136,14 +136,14 @@ Final required verification:
 
 #+begin_src sh
 bazel test --cache_test_results=no \
-  //ferric_continuum/tnsr:mesh_sim_tests \
-  //ferric_continuum/tnsr:lib_tests
+  //ferric/tnsr:mesh_sim_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 Result: PASS at 2026-08-21 22:39 UTC.
 
-- ~//ferric_continuum/tnsr:mesh_sim_tests~: PASSED
-- ~//ferric_continuum/tnsr:lib_tests~: PASSED
+- ~//ferric/tnsr:mesh_sim_tests~: PASSED
+- ~//ferric/tnsr:lib_tests~: PASSED
 
 ** Review fix 2026-08-21
 

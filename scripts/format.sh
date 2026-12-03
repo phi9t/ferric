@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ferric Continuum - Code Formatting Script
+# Ferric - Code Formatting Script
 # Formats all C++ and Rust code in the repository
 
 set -eu -o pipefail
@@ -134,7 +134,7 @@ format_rust() {
 }
 
 # Main execution
-echo -e "${GREEN}=== Ferric Continuum Code Formatter ===${NC}"
+echo -e "${GREEN}=== Ferric Code Formatter ===${NC}"
 echo -e "Project root: ${PROJECT_ROOT}"
 echo -e "Mode: $([ "${CHECK_ONLY}" == "true" ] && echo "Check" || echo "Format")"
 echo ""

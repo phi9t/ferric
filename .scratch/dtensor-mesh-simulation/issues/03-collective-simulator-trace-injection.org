@@ -44,7 +44,7 @@ collectives, telemetry, and deterministic chaos injection.
   context.
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:distributed_tests
+bazel test //ferric/tnsr:distributed_tests
 #+end_src
 
 * Comments
@@ -53,8 +53,8 @@ bazel test //ferric_continuum/tnsr:distributed_tests
 
 Implemented in:
 
-- ~ferric_continuum/tnsr/src/dtensor/harness.rs~
-- ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- ~ferric/tnsr/src/dtensor/harness.rs~
+- ~ferric/tnsr/tests/mesh_sim_test.rs~
 
 The common substrate smoke path applies an optional ~InjectionPlan~ to each
 rank-local shard during ~TrainingPhase::Backward~, counts structured failure
@@ -65,7 +65,7 @@ number of injected failures and the number of recorded mesh trace events.
 Focused test target:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:mesh_sim_tests
+bazel test //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Verification evidence:

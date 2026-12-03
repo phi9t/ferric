@@ -32,14 +32,14 @@ contrast so V4.1 tests do not accidentally encode older CSA/HCA assumptions.
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_source_tests //ferric_continuum/tnsr:deepseek_v41_math_tests=
+- =bazel test //ferric/tnsr:deepseek_v41_source_tests //ferric/tnsr:deepseek_v41_math_tests=
 
 * Answer
 
 Completed 2026-09-20.
 
 - Added a source-grounded V4-to-V4.1 contrast note to
-  =ferric_continuum/tnsr/docs/deepseek_v41/research/upstream-architecture.md=.
+  =ferric/tnsr/docs/deepseek_v41/research/upstream-architecture.md=.
   The note explicitly states that V4 used a CSA/HCA hybrid framing while V4.1
   Flash uses pure CSA2.
 - Kept the local scope to V4.1: the note says this is not a DeepSeek V4 runtime
@@ -53,4 +53,4 @@ Completed 2026-09-20.
 
 Verification:
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_source_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests= passed.
+- =bazel test //ferric/tnsr:deepseek_v41_source_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests= passed.

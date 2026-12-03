@@ -1,4 +1,4 @@
-# Root BUILD file for Ferric Continuum
+# Root BUILD file for Ferric
 
 load("@rules_python//python:pip.bzl", "compile_pip_requirements")
 

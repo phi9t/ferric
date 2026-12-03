@@ -1,4 +1,4 @@
-# Ferric Continuum Rust Formatting Configuration
+# Ferric Rust Formatting Configuration
 # Using rustfmt for consistent Rust code style
 # See: https://rust-lang.github.io/rustfmt/
 
@@ -40,7 +40,7 @@ newline_style = "Unix"
 #    rustup toolchain install nightly
 #
 # 2. Set nightly as override for this project:
-#    cd /path/to/ferric_continuum
+#    cd /path/to/ferric
 #    rustup override set nightly
 #
 # 3. Uncomment desired features below

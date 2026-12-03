@@ -13,10 +13,10 @@ serving produces the same logits as the single-process reference.
 Read first:
 
 - =../spec.org=
-- =ferric_continuum/tnsr/src/deepseek_v41/load.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/model.rs=
-- =ferric_continuum/tnsr/src/deepseek_v41/checkpoint_io.rs=
-- =ferric_continuum/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
+- =ferric/tnsr/src/deepseek_v41/load.rs=
+- =ferric/tnsr/src/deepseek_v41/model.rs=
+- =ferric/tnsr/src/deepseek_v41/checkpoint_io.rs=
+- =ferric/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
 
 * Outcome Packet
 
@@ -90,7 +90,7 @@ Invalidation rule:
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests=
+- =bazel test //ferric/tnsr:deepseek_v41_config_tests=
 - A ticket-local TP verifier command that prints PASS/SKIP/FAIL and never
   treats SKIP as PASS.
 

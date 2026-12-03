@@ -13,13 +13,13 @@ If any of these files don't exist, proceed silently. Don't flag their absence or
 
 ## File structure
 
-Ferric Continuum is a Bazel-built monorepo and is treated as a multi-context repo. The root map is the entrypoint, and each major subsystem owns its own vocabulary and local decisions.
+Ferric is a Bazel-built monorepo and is treated as a multi-context repo. The root map is the entrypoint, and each major subsystem owns its own vocabulary and local decisions.
 
 ```text
 /
 ├── CONTEXT-MAP.md
 ├── docs/adr/
-└── ferric_continuum/
+└── ferric/
     ├── cuda_kernels/
     │   ├── CONTEXT.md
     │   └── docs/adr/

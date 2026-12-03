@@ -558,14 +558,14 @@ Run the architecture proof suite with:
 
 ```sh
 bazel test --lockfile_mode=off \
-  //ferric_continuum/tnsr:tnsr_tests \
-  //ferric_continuum/tnsr:lib_tests \
-  //ferric_continuum/tnsr:debug_trace_tests \
-  //ferric_continuum/tnsr:typed_tensor_compile_tests \
-  //ferric_continuum/tnsr:typed_tensor_tests \
-  //ferric_continuum/tnsr:gqa_verifier_tests \
-  //ferric_continuum/tnsr:qwen3_tests \
-  //ferric_continuum/tnsr:context_parallel_gqa_tests
+  //ferric/tnsr:tnsr_tests \
+  //ferric/tnsr:lib_tests \
+  //ferric/tnsr:debug_trace_tests \
+  //ferric/tnsr:typed_tensor_compile_tests \
+  //ferric/tnsr:typed_tensor_tests \
+  //ferric/tnsr:gqa_verifier_tests \
+  //ferric/tnsr:qwen3_tests \
+  //ferric/tnsr:context_parallel_gqa_tests
 ```
 
 ## Wave B specification: optional static extents
@@ -654,24 +654,24 @@ Wave A and optional Wave B values.
 
 Read these files in order:
 
-1. `ferric_continuum/tnsr/src/tensor.rs` — checked Shape arithmetic and public
+1. `ferric/tnsr/src/tensor.rs` — checked Shape arithmetic and public
    value/identity observation.
-2. `ferric_continuum/tnsr/src/typed.rs` — semantic axes, extents, and carrier.
-3. `ferric_continuum/tnsr/src/ops/gqa.rs` — explicit ordinary GQA math.
-4. `ferric_continuum/tnsr/src/attention_layout.rs` — equal-contiguous
+2. `ferric/tnsr/src/typed.rs` — semantic axes, extents, and carrier.
+3. `ferric/tnsr/src/ops/gqa.rs` — explicit ordinary GQA math.
+4. `ferric/tnsr/src/attention_layout.rs` — equal-contiguous
    ownership, Query blocks, and batch-major gather/scatter.
-5. `ferric_continuum/tnsr/src/ops/context_parallel_gqa.rs` — explicit CP
+5. `ferric/tnsr/src/ops/context_parallel_gqa.rs` — explicit CP
    gather, causal forward, backward accumulation, and scatter.
-6. `ferric_continuum/tnsr/src/qwen3.rs` — independent legacy and typed Qwen3
+6. `ferric/tnsr/src/qwen3.rs` — independent legacy and typed Qwen3
    attention derivations.
-7. `ferric_continuum/tnsr/src/autograd.rs` — Engine and canonical graph
+7. `ferric/tnsr/src/autograd.rs` — Engine and canonical graph
    observation.
-8. `ferric_continuum/tnsr/src/debug.rs` — scoped recorder stack and recorded
+8. `ferric/tnsr/src/debug.rs` — scoped recorder stack and recorded
    graph projection.
-9. `ferric_continuum/tnsr/src/checkpoint.rs` — unwind-safe checkpoint and
+9. `ferric/tnsr/src/checkpoint.rs` — unwind-safe checkpoint and
    recomputation state.
-10. `ferric_continuum/tnsr/tests/gqa_verifier_test.rs` — independent oracle.
-11. `ferric_continuum/tnsr/tests/typed_tensor_test.rs` — identity, integration,
+10. `ferric/tnsr/tests/gqa_verifier_test.rs` — independent oracle.
+11. `ferric/tnsr/tests/typed_tensor_test.rs` — identity, integration,
    gradients, and graph proofs.
 
 The design rule to carry forward is simple: one concrete mathematical

@@ -8,7 +8,7 @@
 This request is on the gated feature path.
 
 Evidence:
-- The work introduces a new model architecture under =ferric_continuum/tnsr=.
+- The work introduces a new model architecture under =ferric/tnsr=.
 - The implementation changes public Rust module surfaces, checkpoint loading,
   and verifier tools.
 - Compatibility depends on upstream HuggingFace and DeepSeek inference code,
@@ -49,7 +49,7 @@ HuggingFace checkpoint metadata.
 
 * Authority boundary
 
-Implementation may edit =ferric_continuum/tnsr= and this effort's
+Implementation may edit =ferric/tnsr= and this effort's
 =.scratch/deepseek-v41-flash= tracker files after design approval.
 
 No commit, push, merge, or destructive checkout operation is authorized by this
@@ -64,18 +64,18 @@ intent file.
 * Answer
 
 Resolved by the canonical DeepSeek V4.1 tracker under
-=ferric_continuum/tnsr/docs/deepseek_v41/=. The source-backed implementation
+=ferric/tnsr/docs/deepseek_v41/=. The source-backed implementation
 waves have landed and are no longer awaiting design approval in this scratch
 intent.
 
 Canonical evidence:
 
-- =ferric_continuum/tnsr/docs/deepseek_v41/spec.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/01-source-manifest-and-paper-verifiers.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/09-text-compatibility-closure.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/20-multimodal-parity-harness-and-closure.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=
-- =ferric_continuum/tnsr/docs/deepseek_v41/issues/28-perf-device-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/spec.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/01-source-manifest-and-paper-verifiers.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/09-text-compatibility-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/20-multimodal-parity-harness-and-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=
+- =ferric/tnsr/docs/deepseek_v41/issues/28-perf-device-closure.org=
 - =.scratch/deepseek-v41-remaining-evidence/receipts/10-release-candidate-evidence-packet.org=
 
 Remaining real-checkpoint, native FP8/FP4, tensor-parallel serving, and

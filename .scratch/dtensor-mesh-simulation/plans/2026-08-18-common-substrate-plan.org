@@ -29,7 +29,7 @@ as a reference for collective invariants.
 - Rust 2021 under Bazel.
 - Existing ~tnsr~ library types: ~Tensor~, ~TensorValue~, ~Shape~,
   ~TransformerBlock~, and ~Engine~.
-- Existing Bazel target style in ~ferric_continuum/tnsr/BUILD.bazel~.
+- Existing Bazel target style in ~ferric/tnsr/BUILD.bazel~.
 - No new external dependencies.
 
 * Spec
@@ -55,41 +55,41 @@ as a reference for collective invariants.
 
 * Planned file structure
 
-- Modify ~ferric_continuum/tnsr/BUILD.bazel~
+- Modify ~ferric/tnsr/BUILD.bazel~
   - Add new ~dtensor~ source files to ~_TNSR_SRCS~.
   - Add a focused ~mesh_sim_tests~ Rust test target.
-- Modify ~ferric_continuum/tnsr/src/lib.rs~
+- Modify ~ferric/tnsr/src/lib.rs~
   - Export ~pub mod dtensor;~.
-- Create ~ferric_continuum/tnsr/src/dtensor/mod.rs~
+- Create ~ferric/tnsr/src/dtensor/mod.rs~
   - Public module docs and re-exports.
-- Create ~ferric_continuum/tnsr/src/dtensor/mesh.rs~
+- Create ~ferric/tnsr/src/dtensor/mesh.rs~
   - ~MeshAxis~, ~ParallelDims5D~, ~RankCoord5D~, derived mesh sizes, and rank
     coordinate helpers.
-- Create ~ferric_continuum/tnsr/src/dtensor/layout.rs~
+- Create ~ferric/tnsr/src/dtensor/layout.rs~
   - ~Placement~, ~ReduceOp~, ~Layout~, validation helpers.
-- Create ~ferric_continuum/tnsr/src/dtensor/shard_map.rs~
+- Create ~ferric/tnsr/src/dtensor/shard_map.rs~
   - ~ShardSpec~, ~ShardMap~, local shape/slice mapping, reconstruction helpers.
-- Create ~ferric_continuum/tnsr/src/dtensor/trace.rs~
+- Create ~ferric/tnsr/src/dtensor/trace.rs~
   - ~MeshTrace~, ~MeshTraceEvent~, ~TrainingPhase~, ~CollectiveKind~,
     ~FailureRecord~.
-- Create ~ferric_continuum/tnsr/src/dtensor/collective.rs~
+- Create ~ferric/tnsr/src/dtensor/collective.rs~
   - ~CollectiveSimulator~, rank-group operations, bytes accounting.
-- Create ~ferric_continuum/tnsr/src/dtensor/injection.rs~
+- Create ~ferric/tnsr/src/dtensor/injection.rs~
   - ~InjectionPlan~, ~InjectionEvent~, deterministic matching.
-- Create ~ferric_continuum/tnsr/src/dtensor/harness.rs~
+- Create ~ferric/tnsr/src/dtensor/harness.rs~
   - Shared unsharded training-step reference and scenario metadata.
-- Create ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Create ~ferric/tnsr/tests/mesh_sim_test.rs~
   - Focused tests for tickets 1-3.
 
 * Task 1: Module skeleton and deterministic unsharded harness
 
 ** Files
 
-- Modify: ~ferric_continuum/tnsr/BUILD.bazel~
-- Modify: ~ferric_continuum/tnsr/src/lib.rs~
-- Create: ~ferric_continuum/tnsr/src/dtensor/mod.rs~
-- Create: ~ferric_continuum/tnsr/src/dtensor/harness.rs~
-- Create: ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify: ~ferric/tnsr/BUILD.bazel~
+- Modify: ~ferric/tnsr/src/lib.rs~
+- Create: ~ferric/tnsr/src/dtensor/mod.rs~
+- Create: ~ferric/tnsr/src/dtensor/harness.rs~
+- Create: ~ferric/tnsr/tests/mesh_sim_test.rs~
 
 ** Interfaces
 
@@ -266,13 +266,13 @@ The final ~_TNSR_SRCS~ list must still include every pre-existing source path.
 - [ ] Run the focused test and verify it passes:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:mesh_sim_tests
+bazel test //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 - [ ] Run the existing library test:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:lib_tests
+bazel test //ferric/tnsr:lib_tests
 #+end_src
 
 - [ ] Update ticket status only after tests pass:
@@ -288,10 +288,10 @@ do not mark it resolved during implementation without review.
 
 ** Files
 
-- Modify: ~ferric_continuum/tnsr/BUILD.bazel~
-- Modify: ~ferric_continuum/tnsr/src/dtensor/mod.rs~
-- Create: ~ferric_continuum/tnsr/src/dtensor/mesh.rs~
-- Modify: ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify: ~ferric/tnsr/BUILD.bazel~
+- Modify: ~ferric/tnsr/src/dtensor/mod.rs~
+- Create: ~ferric/tnsr/src/dtensor/mesh.rs~
+- Modify: ~ferric/tnsr/tests/mesh_sim_test.rs~
 
 ** Interfaces
 
@@ -550,18 +550,18 @@ fn parallel_dims_coords_are_row_major_with_tp_fastest() {
 - [ ] Run:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:mesh_sim_tests
+bazel test //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 * Task 3: Layout and shard mapping
 
 ** Files
 
-- Modify: ~ferric_continuum/tnsr/BUILD.bazel~
-- Modify: ~ferric_continuum/tnsr/src/dtensor/mod.rs~
-- Create: ~ferric_continuum/tnsr/src/dtensor/layout.rs~
-- Create: ~ferric_continuum/tnsr/src/dtensor/shard_map.rs~
-- Modify: ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify: ~ferric/tnsr/BUILD.bazel~
+- Modify: ~ferric/tnsr/src/dtensor/mod.rs~
+- Create: ~ferric/tnsr/src/dtensor/layout.rs~
+- Create: ~ferric/tnsr/src/dtensor/shard_map.rs~
+- Modify: ~ferric/tnsr/tests/mesh_sim_test.rs~
 
 ** Interfaces
 
@@ -903,17 +903,17 @@ fn layout_rejects_ambiguous_duplicate_shard_dim() {
 - [ ] Run:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:mesh_sim_tests
+bazel test //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 * Task 4: Trace event schema
 
 ** Files
 
-- Modify: ~ferric_continuum/tnsr/BUILD.bazel~
-- Modify: ~ferric_continuum/tnsr/src/dtensor/mod.rs~
-- Create: ~ferric_continuum/tnsr/src/dtensor/trace.rs~
-- Modify: ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify: ~ferric/tnsr/BUILD.bazel~
+- Modify: ~ferric/tnsr/src/dtensor/mod.rs~
+- Create: ~ferric/tnsr/src/dtensor/trace.rs~
+- Modify: ~ferric/tnsr/tests/mesh_sim_test.rs~
 
 ** Interfaces
 
@@ -1081,17 +1081,17 @@ fn mesh_trace_schema_and_events_are_stable() {
 - [ ] Run:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:mesh_sim_tests
+bazel test //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 * Task 5: Collective simulator
 
 ** Files
 
-- Modify: ~ferric_continuum/tnsr/BUILD.bazel~
-- Modify: ~ferric_continuum/tnsr/src/dtensor/mod.rs~
-- Create: ~ferric_continuum/tnsr/src/dtensor/collective.rs~
-- Modify: ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify: ~ferric/tnsr/BUILD.bazel~
+- Modify: ~ferric/tnsr/src/dtensor/mod.rs~
+- Create: ~ferric/tnsr/src/dtensor/collective.rs~
+- Modify: ~ferric/tnsr/tests/mesh_sim_test.rs~
 
 ** Interfaces
 
@@ -1346,18 +1346,18 @@ fn collective_all_reduce_sums_axis_groups_and_records_trace() {
 - [ ] Add ~collective.rs~ to ~_TNSR_SRCS~ and run:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:mesh_sim_tests
-bazel test //ferric_continuum/tnsr:distributed_tests
+bazel test //ferric/tnsr:mesh_sim_tests
+bazel test //ferric/tnsr:distributed_tests
 #+end_src
 
 * Task 6: Deterministic injection hooks
 
 ** Files
 
-- Modify: ~ferric_continuum/tnsr/BUILD.bazel~
-- Modify: ~ferric_continuum/tnsr/src/dtensor/mod.rs~
-- Create: ~ferric_continuum/tnsr/src/dtensor/injection.rs~
-- Modify: ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify: ~ferric/tnsr/BUILD.bazel~
+- Modify: ~ferric/tnsr/src/dtensor/mod.rs~
+- Create: ~ferric/tnsr/src/dtensor/injection.rs~
+- Modify: ~ferric/tnsr/tests/mesh_sim_test.rs~
 
 ** Interfaces
 
@@ -1516,15 +1516,15 @@ fn injection_plan_corrupts_and_reports_deterministically() {
 - [ ] Add ~injection.rs~ to ~_TNSR_SRCS~ and run:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:mesh_sim_tests
+bazel test //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 * Task 7: Harness-to-simulator smoke path and ticket updates
 
 ** Files
 
-- Modify: ~ferric_continuum/tnsr/src/dtensor/harness.rs~
-- Modify: ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- Modify: ~ferric/tnsr/src/dtensor/harness.rs~
+- Modify: ~ferric/tnsr/tests/mesh_sim_test.rs~
 - Modify: ~.scratch/dtensor-mesh-simulation/issues/01-baseline-harness-and-reference.org~
 - Modify: ~.scratch/dtensor-mesh-simulation/issues/02-common-mesh-layout-semantics.org~
 - Modify: ~.scratch/dtensor-mesh-simulation/issues/03-collective-simulator-trace-injection.org~
@@ -1645,10 +1645,10 @@ fn common_substrate_smoke_connects_reference_mesh_collective_and_injection() {
 - [ ] Run focused checks:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:mesh_sim_tests
-bazel test //ferric_continuum/tnsr:distributed_tests
-bazel test //ferric_continuum/tnsr:context_parallel_gqa_tests
-bazel test //ferric_continuum/tnsr:lib_tests
+bazel test //ferric/tnsr:mesh_sim_tests
+bazel test //ferric/tnsr:distributed_tests
+bazel test //ferric/tnsr:context_parallel_gqa_tests
+bazel test //ferric/tnsr:lib_tests
 #+end_src
 
 - [ ] Append an ~* Answer~ section to tickets 01, 02, and 03 summarizing the

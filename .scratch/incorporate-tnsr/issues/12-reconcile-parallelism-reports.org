@@ -6,7 +6,7 @@
 
 * Context
 
-Evaluate `${HOME}/workspace/tnsr/scaling/parallelism.rs` only for concepts not already covered by `ferric_continuum/tnsr/src/scaling/distributed/*`.
+Evaluate `${HOME}/workspace/tnsr/scaling/parallelism.rs` only for concepts not already covered by `ferric/tnsr/src/scaling/distributed/*`.
 
 The preferred destination is small additions to existing distributed scaling modules. A new `scaling/parallelism.rs` should be added only if the concept is genuinely cross-cutting and cleaner outside `distributed`.
 
@@ -14,7 +14,7 @@ The preferred destination is small additions to existing distributed scaling mod
 
 - Inventory external parallelism report concepts against existing `scaling/distributed/*`.
 - Fold complementary formulas or summaries into the current modules where possible.
-- Add `ferric_continuum/tnsr/src/scaling/parallelism.rs` only if the implementation justifies a separate cross-cutting module.
+- Add `ferric/tnsr/src/scaling/parallelism.rs` only if the implementation justifies a separate cross-cutting module.
 - Add the new source file to `_TNSR_SRCS` only if a new module is created.
 - Add or update Bazel tests in `scaling_tests`, `distributed_tests`, or a focused target.
 - Keep naming and semantics aligned with existing DDP, FSDP/ZeRO, tensor parallel, and pipeline parallel modules.
@@ -28,23 +28,23 @@ The preferred destination is small additions to existing distributed scaling mod
 * Verification
 
 #+begin_src sh
-bazel build //ferric_continuum/tnsr:tnsr
-bazel test //ferric_continuum/tnsr:lib_tests
-bazel test //ferric_continuum/tnsr:scaling_tests
-bazel test //ferric_continuum/tnsr:distributed_tests
+bazel build //ferric/tnsr:tnsr
+bazel test //ferric/tnsr:lib_tests
+bazel test //ferric/tnsr:scaling_tests
+bazel test //ferric/tnsr:distributed_tests
 #+end_src
 
 If public docs change:
 
 #+begin_src sh
-bazel build //ferric_continuum/tnsr:tnsr_doc
+bazel build //ferric/tnsr:tnsr_doc
 #+end_src
 
 * Comments
 
 * Answer
 
-- Implemented in `ferric_continuum/tnsr/src/scaling/distributed/report.rs` without adding a new `scaling/parallelism.rs`.
+- Implemented in `ferric/tnsr/src/scaling/distributed/report.rs` without adding a new `scaling/parallelism.rs`.
 - Folded the external aggregate concepts into the existing distributed report:
   - DDP gradient all-reduce was already covered by `data_parallel`.
   - FSDP / ZeRO parameter all-gather and gradient reduce-scatter were already covered by `fsdp`.
@@ -54,10 +54,10 @@ bazel build //ferric_continuum/tnsr:tnsr_doc
   - Sequence/context parallel degree is summarized as an activation shard factor and symbolic K/V exchange without adding a byte model.
 - Added `test_distributed_report_summarizes_hybrid_parallelism` to `distributed_tests`.
 - Added `test_pipeline_handoff_uses_largest_uneven_microbatch` to keep `pipeline_schedule` conservative for uneven batch splits.
-- Verification in `${HOME}/workspace/ferric_continuum/.worktrees/incorporate-tnsr-12`:
-  - `bazel build //ferric_continuum/tnsr:tnsr`
-  - `bazel test //ferric_continuum/tnsr:lib_tests //ferric_continuum/tnsr:scaling_tests //ferric_continuum/tnsr:distributed_tests //ferric_continuum/tnsr:scaling_memory_tests`
-  - `bazel build //ferric_continuum/tnsr:tnsr_doc`
+- Verification in `${HOME}/workspace/ferric/.worktrees/incorporate-tnsr-12`:
+  - `bazel build //ferric/tnsr:tnsr`
+  - `bazel test //ferric/tnsr:lib_tests //ferric/tnsr:scaling_tests //ferric/tnsr:distributed_tests //ferric/tnsr:scaling_memory_tests`
+  - `bazel build //ferric/tnsr:tnsr_doc`
   - `git diff --check`
 - Independent review by separate-context `openrouter-3o` reviewer found no blockers after the pipeline handoff accounting fix.
 - Verification repeated in the primary checkout with the same commands; all passed. `tnsr_doc` still reports pre-existing rustdoc warnings in `autograd.rs` and `qwen3_load.rs`.
@@ -80,7 +80,7 @@ Full Ferric code review follow-up:
 - Focused re-verification:
 
 #+begin_src text
-bazel test //ferric_continuum/tnsr:scaling_memory_tests //ferric_continuum/tnsr:distributed_tests
+bazel test //ferric/tnsr:scaling_memory_tests //ferric/tnsr:distributed_tests
 Test cases: finished with 2 passing, 0 skipped and 0 failing out of 2 test cases.
 #+end_src
 

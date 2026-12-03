@@ -1,0 +1,9 @@
+#+TITLE: Bounded model checking and trace correspondence
+#+TYPE: task
+#+STATUS: resolved
+#+PARENT: ../spec.org
+
+Run the existing formal suites plus the versioned learner state space with deliberate counterexamples and implementation correspondence. Reconcile the independent review of the fixed candidate.
+
+* Answer
+Implemented. See the Canary acceptance evidence in ../spec.org.

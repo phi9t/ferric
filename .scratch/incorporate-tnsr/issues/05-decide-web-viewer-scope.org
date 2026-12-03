@@ -6,7 +6,7 @@
 
 * Question
 
-Should the Vite/Three.js trace viewer from `~/workspace/tnsr/web` be incorporated into Ferric Continuum now?
+Should the Vite/Three.js trace viewer from `~/workspace/tnsr/web` be incorporated into Ferric now?
 
 If yes, decide:
 
@@ -20,7 +20,7 @@ If no, decide whether to archive it, link to it from docs, or leave it only in t
 
 * Context
 
-The external README describes the viewer as a Vite + Three.js trace viewer for structured `trace-json` exports. It includes npm tests, build, and Playwright e2e. Ferric Continuum currently has no obvious frontend build boundary.
+The external README describes the viewer as a Vite + Three.js trace viewer for structured `trace-json` exports. It includes npm tests, build, and Playwright e2e. Ferric currently has no obvious frontend build boundary.
 
 This decision is intentionally separate from Rust library incorporation because web tooling can expand the build and CI surface substantially.
 
@@ -30,11 +30,11 @@ This decision is intentionally separate from Rust library incorporation because 
 
 The Vite/Three.js web trace viewer is out of scope for this `tnsr` incorporation batch.
 
-This map should incorporate Rust-side trace/export capabilities only far enough to make a future viewer possible. The viewer itself should remain in `~/workspace/tnsr/web` as a reference/prototype unless a later, separate effort intentionally adds frontend tooling to Ferric Continuum.
+This map should incorporate Rust-side trace/export capabilities only far enough to make a future viewer possible. The viewer itself should remain in `~/workspace/tnsr/web` as a reference/prototype unless a later, separate effort intentionally adds frontend tooling to Ferric.
 
 Rationale:
 
-- Ferric Continuum currently has no Node/Vite/Playwright package, workspace, or Bazel frontend toolchain.
+- Ferric currently has no Node/Vite/Playwright package, workspace, or Bazel frontend toolchain.
 - The viewer is a real frontend app, not a static doc asset: it uses Vite, TypeScript, Three.js, Vitest, Playwright, and browser/WebGL rendering checks.
 - The viewer expects a trace export schema with event fields such as `kind`, `detail`, `op_id`, `op_kind`, `op_name`, `save_site`, and collectives. The monorepo `DebugRecorder` currently stores structured Rust event enums, not that exact exported JSON schema.
 - The Rust incorporation already has enough scope: CPU inference primitives, debug trace export, scaling memory/parallelism concepts, tests, and Bazel targets.
@@ -42,7 +42,7 @@ Rationale:
 
 Implementation guidance for this batch:
 
-- Do not import `web/` into Ferric Continuum.
+- Do not import `web/` into Ferric.
 - Do not import `web/dist`, `web/test-results`, `web/node_modules`, screenshots, or Playwright artifacts.
 - Do not add `package.json`, Vite, Playwright, Vitest, npm, pnpm, or Bazel JS rules as part of this incorporation batch.
 - It is acceptable to cite `~/workspace/tnsr/web` in docs as a reference viewer/prototype.
@@ -51,5 +51,5 @@ Implementation guidance for this batch:
 Future follow-up conditions:
 
 - First, land and validate a stable Bazel-built Rust trace JSON export.
-- Then decide whether Ferric Continuum should have a frontend/tooling boundary.
+- Then decide whether Ferric should have a frontend/tooling boundary.
 - If yes, create a separate effort for importing or rewriting the viewer with its own build, test, asset, and CI decisions.

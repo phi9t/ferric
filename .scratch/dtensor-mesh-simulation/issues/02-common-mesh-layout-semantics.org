@@ -38,7 +38,7 @@ mapping semantics so the comparison is fair.
 - Existing distributed tests remain valid:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:distributed_tests
+bazel test //ferric/tnsr:distributed_tests
 #+end_src
 
 * Comments
@@ -47,8 +47,8 @@ bazel test //ferric_continuum/tnsr:distributed_tests
 
 Implemented in:
 
-- ~ferric_continuum/tnsr/src/dtensor/harness.rs~
-- ~ferric_continuum/tnsr/tests/mesh_sim_test.rs~
+- ~ferric/tnsr/src/dtensor/harness.rs~
+- ~ferric/tnsr/tests/mesh_sim_test.rs~
 
 The common substrate smoke path constructs ~ParallelDims5D::new(1, 2, 1, 1,
 2)~, builds a tensor-parallel ~Layout~ with ~Placement::Shard(2)~, creates a
@@ -60,7 +60,7 @@ scenario.
 Focused test target:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:mesh_sim_tests
+bazel test //ferric/tnsr:mesh_sim_tests
 #+end_src
 
 Verification evidence:

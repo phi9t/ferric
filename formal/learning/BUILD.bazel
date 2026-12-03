@@ -1,0 +1,26 @@
+load("@rules_python//python:defs.bzl", "py_test")
+
+py_test(
+    name = "learning_loop_tlc_test",
+    srcs = ["verify.py"],
+    main = "verify.py",
+    args = [
+        "--java",
+        "$(JAVA)",
+        "--jar",
+        "$(location @tla2tools//jar)",
+        "--ferric",
+        "$(location //ferric/tnsr:ferric)",
+    ],
+    data = [
+        "LearningLoop.tla",
+        "//ferric/tnsr:ferric",
+        "@bazel_tools//tools/jdk:current_java_runtime",
+        "@tla2tools//jar",
+    ],
+    tags = [
+        "local-only",
+        "manual",
+    ],
+    toolchains = ["@bazel_tools//tools/jdk:current_java_runtime"],
+)

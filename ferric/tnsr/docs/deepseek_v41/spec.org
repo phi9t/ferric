@@ -1,0 +1,666 @@
+#+TITLE: DeepSeek V4.1 Flash tnsr implementation spec
+#+TYPE: spec
+#+STATUS: ready-for-human
+#+PARENT: intent.org
+
+* Goal
+
+Implement DeepSeek V4.1 Flash in =ferric/tnsr= as an inspectable,
+text-only causal-LM path first, with a verifier ladder that proves the Rust
+implementation stays compatible with the upstream paper/model-card claims, the
+Hugging Face checkpoint metadata, and DeepSeek's released inference code.
+
+The first implementation wave must produce text logits. Multimodal image input
+and DSpark speculative decoding remain explicit TODO waves.
+
+* Sources
+
+Primary sources already mirrored under this effort:
+
+- =ferric/tnsr/third_party/deepseek_v41/upstream/README.md=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/DeepSeek_V41_Tech_Report.txt=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/config.json=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/tokenizer_config.json=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/model.safetensors.index.json=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/inference/config.json=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/inference/model.py=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/inference/convert.py=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/inference/engram.py=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/inference/generate.py=
+- =ferric/tnsr/third_party/deepseek_v41/upstream/encoding/encoding.py=
+
+Research summary:
+
+- =ferric/tnsr/docs/deepseek_v41/research/upstream-architecture.md=
+
+Local precedent:
+
+- =ferric/tnsr/src/qwen3.rs=
+- =ferric/tnsr/src/qwen3_load.rs=
+- =ferric/tnsr/src/bin/qwen3_infer.rs=
+- =ferric/tnsr/tools/hf_reference.py=
+- =ferric/tnsr/tools/compare_logits.py=
+- =ferric/tnsr/tools/verify_hf_compat.sh=
+
+* Scope
+
+** Wave 0: source evidence and verifier fixtures
+
+Create durable source-manifest fixtures that encode the exact upstream facts
+the implementation must satisfy. These fixtures are not a replacement for the
+paper or upstream code; they are a local, testable index of cited claims.
+
+Required verifiers:
+
+- A paper/model-card claim verifier checks that the local source manifest still
+  agrees with the mirrored README and technical report facts used by this
+  implementation.
+- A config verifier checks nested Hugging Face =config.json= and flat
+  =inference/config.json= against the expected DeepSeek V4.1 text fields.
+- A safetensors-index verifier checks the release checkpoint namespace and
+  shard map without downloading hundreds of GB of weight data.
+- A source-surface verifier checks that the upstream inference code still
+  exposes the functions/classes relied on by parity fixtures.
+
+** Wave 1: text-only implementation
+
+Implement the text causal-LM path:
+
+- Text config parser for both HF nested config and DeepSeek inference config.
+- Interleaved YaRN RoPE matching upstream =apply_rotary_emb=.
+- Sliding-window sparse attention indices.
+- Compressed KV compressor and indexer metadata/seams.
+- Latent attention with =wq_a=, =q_norm=, =wq_b=, =wkv=, =kv_norm=,
+  =attn_sink=, grouped =wo_a=, and =wo_b=.
+- MoE gate with =sqrtsoftplus= scoring, correction bias, unbiased routing
+  weights, =norm_topk_prob=, and =routed_scaling_factor=.
+- Routed and shared SwiGLU experts with =swiglu_limit= clamps.
+- Hyper-Connection residual copies and Sinkhorn-derived pre/post/comb mixes.
+- Engram compressed-token map, hash layout, n-gram hash state, lookup module,
+  and residual update for text tokens.
+- Text transformer forward: embedding -> HC expansion -> 40 text blocks ->
+  collapse -> final RMSNorm -> head logits.
+- Loader support for the DeepSeek checkpoint namespace, with explicit handling
+  of HF/converted names, transposes, TP shard dimensions, FP8 scales, FP4
+  expert packing, Engram tables, and unsupported surfaces.
+- CLI and verifier tooling modeled after =qwen3_infer=, including
+  =--token-ids= and =--dump-logits=.
+
+Wave 1 may use CPU/f32 dequantized math for inspectability. It does not need to
+be fast enough for production serving, but verifier fixtures must bound the
+numeric drift introduced by dequantization and by any pure-Rust reference
+fallback.
+
+** Wave 2: multimodal (image input)
+
+Text logits parity is landed on =ultron/mainline=. Wave 2 adds the image input
+path so the model can consume the =[IMAGE_START] ([IMAGE]*n_llm_w
+[IMAGE_NEW_LINE])*n_llm_h [IMAGE_END]= span layout upstream produces.
+
+Wave 2 delivers:
+
+- First-class vision config (promoted from the deferred struct) and source
+  verifier for =vision.py=/=image_processor.py=.
+- Image grid planning: =plan_image_grid=, =llm_grid=, =solve_resize_ratio=,
+  =safe_resize=, =num_image_tokens=, and the =image_token_types= span layout.
+- ViT patch embedding, 2D half-split RoPE, full bidirectional block stack, and
+  final ViT norm.
+- Aligner downsample (=F.unfold= r=downsample_ratio) + =w1/gelu/w2= and
+  =encode_image=.
+- Text/vision merge: =merge_image_embeddings= overwrites image-span rows with
+  aligner features and learned =image_start/image_end/image_newline=
+  delimiters; the image mask (=token_types >= 0=) drives the MoE VL routing bias
+  (=bias_vl=) and suppresses the engram contribution on image tokens.
+- Vision/aligner/image checkpoint loader tensors.
+- Multimodal prompt encoding parity against upstream =encoding.py= and
+  =image_processor.py= plus a CLI image path.
+
+Wave 2 keeps the CPU/f32 inspectable-math discipline of Wave 1. Parity is proven
+two ways: a tiny upstream-executed reference on CPU with GPU-only kernels
+monkeypatched to pure PyTorch, and — where a GPU torch runtime is available — a
+real B200 upstream forward. Real-checkpoint image parity remains an explicit
+SKIP until released weights are local, and a SKIP is never presented as PASS.
+
+** Wave 3: DSpark (implemented)
+
+DSpark/MTP speculative-draft path (see the Wave 3 tickets 21-25 and the Wave 3
+resolution below):
+
+- DSpark/MTP config activation (=dspark_enabled()=) and =mtp.*= checkpoint
+  namespace support.
+- DSpark Markov head, fp32 confidence head, draft-input construction, and the
+  =main_proj=/=main_norm= stage seam.
+- =forward_spec= parity against the composed upstream reference for decode-only
+  speculative drafts (CPU/f32, Markov-biased greedy drafts).
+
+Not in scope for Wave 3: the outer generation/acceptance loop and real
+released-weight parity (SKIP until local weights exist).
+
+** Wave 4: performance and device (accounting + CUDA-gated parity)
+
+Wave 4 lands two seams and defers the rest as explicit TODOs:
+
+- *Cost accounting* (=src/deepseek_v41/cost.rs=): a symbolic
+  parameter/FLOP/activation-byte model derived directly from
+  =DeepSeekV41TextConfig=, so a caller can size the model and its
+  per-forward cost without loading a 510GB checkpoint. MoE sparsity is
+  reflected (only =num_experts_per_tok= routed experts run per token).
+- *CUDA-gated forward-agreement test*
+  (=tests/deepseek_v41_cuda_forward_test.rs=, tags =cuda=/=requires-gpu=):
+  builds one tiny DeepSeek V4.1 block + LM head and asserts that the same
+  =forward_token_ids= agrees to =1e-4= between the forced-CPU host path
+  (=FERRIC_TNSR_DEVICE=cpu=) and the default GPU path (=cuda_ffi= gemm/softmax).
+  This proves the DeepSeek forward composes correctly on top of the GPU
+  kernels — not just the standalone kernels in =cuda_forward_test.rs=.
+  GitHub CI excludes =cuda=/=requires-gpu= tags, so this runs only on a GPU
+  host under =--config=cuda=.
+
+TODO after this wave (explicitly deferred):
+
+- Native quantized kernels for FP8/FP4 instead of eager dequantized CPU math.
+- Tensor-parallel serving parity beyond static shard-layout validation.
+
+* Non-goals for Wave 1
+
+- No vision/image execution.
+- No DSpark speculative decoding execution.
+- No distributed all-reduce execution; tensor-parallel shard rules are validated
+  and represented, but Wave 1 executes a local single-process model.
+- No production-speed FP8/FP4 kernels.
+- No silent fallback that changes logits. Unsupported inputs must fail loudly.
+
+* Text-only architecture contract
+
+** Config
+
+The Rust config types must preserve all upstream text fields even if a field is
+only used by a later wave. Required text fields include:
+
+- =vocab_size= 129280
+- =hidden_size= / =dim= 5120
+- =moe_intermediate_size= / =moe_inter_dim= 2304
+- =num_hidden_layers= / =n_layers= 40
+- =num_attention_heads= / =n_heads= 64
+- =num_key_value_heads= 1
+- =head_dim= 512
+- =qk_rope_head_dim= / =rope_head_dim= 64
+- =q_lora_rank= 1280
+- =o_lora_rank= 1024
+- =o_groups= 8
+- =rms_norm_eps= / =norm_eps= 1e-20
+- =rope_theta= 10000
+- =rope_scaling.factor= / =rope_factor= 16
+- =rope_scaling.original_max_position_embeddings= / =original_seq_len= 65536
+- =beta_fast= 32 and =beta_slow= 1
+- =sliding_window= / =window_size= 128
+- full =compress_ratios=
+- =compress_rope_theta= 160000
+- =kv_source_layer_ids= / =kv_source_layers= [2,8,14,20]
+- =index_source_layer_ids= / =index_source_layers= [2,8,14,20,24,28,32,36]
+- =index_n_heads= 32
+- =index_head_dim= 128
+- =index_topk= 512
+- =candidate_source_layer_id= / =candidate_source_layer= 20
+- =candidate_topk_blocks= 2048
+- =candidate_block_size= 8
+- =hc_mult= 4
+- =hc_sinkhorn_iters= 20
+- =hc_eps= 1e-6
+- =n_routed_experts= 384
+- =n_shared_experts= 1
+- =num_experts_per_tok= / =n_activated_experts= 6
+- =scoring_func= / =score_func= sqrtsoftplus
+- =norm_topk_prob= true
+- =routed_scaling_factor= / =route_scale= 1.5
+- =swiglu_limit= 10.0
+- =engram_layer_ids= [1,14]
+- =engram_num_embeddings= [384006168,384016682]
+- =engram_max_ngram_size= 4
+- =engram_vocab_size= 16000000
+- =engram_n_heads= 8
+- =engram_head_dim= 256
+- =engram_pad_token_id= / =engram_pad_id= 2
+- =engram_compressed_vocab_size= 99092
+
+** RoPE
+
+DeepSeek V4.1 text RoPE uses adjacent element pairs as complex numbers. The
+Qwen3 half-split loader-side permutation must not be copied into this path.
+
+YaRN behavior must match upstream =precompute_freqs_cis=: dimensions whose
+wavelength fits the original context keep the base frequency, long wavelengths
+are divided by =factor=, and the =beta_fast= to =beta_slow= band is faded by a
+linear ramp.
+
+** Attention
+
+Attention is latent and sparse:
+
+- Query path: =wq_a -> q_norm -> wq_b -> [B,S,H,head_dim]=.
+- KV path: =wkv -> kv_norm -> [B,S,head_dim]=, with RoPE only over the
+  =rope_head_dim= tail.
+- Sliding-window KV is causal and ring-buffered.
+- Compressed KV is produced only by source layers. Consumers reuse the shared
+  compressed cache and top-k index choices.
+- Index source layers publish Top-K compressed positions. Later reuse layers
+  read the published indices.
+- Candidate source layer 20 creates a block-level candidate mask for later
+  indexers.
+- Output projection is grouped low-rank: reshape heads into =o_groups=,
+  apply grouped =wo_a=, then =wo_b= back to =dim=.
+
+** MoE
+
+MoE must preserve the upstream routing distinction:
+
+- Expert selection uses =scores + correction_bias=.
+- Expert weights use raw =scores= gathered at selected indices.
+- =sqrtsoftplus= scoring is =sqrt(softplus(linear(x)/gate_temp))=.
+- =norm_topk_prob= normalizes selected weights with =+1e-20=.
+- Selected weights are multiplied by =route_scale=.
+- Routed expert outputs are summed and then the shared expert is added.
+
+** Hyper-Connections
+
+The residual stream has =hc_mult= copies. Each sublayer receives a collapsed
+input via =pre_mix= and returns to the HC stream with =post= and =comb= mixes.
+Mixes are derived from normalized flattened HC state and split through the
+Sinkhorn helper into pre/post/comb coefficients.
+
+** Engram
+
+Engram is part of text-only compatibility. It must not be deferred with vision.
+
+Required text pieces:
+
+- Compressed token map compatible with upstream normalization.
+- Prime-bucket layout compatible with =EngramLayout.from_args=.
+- Prefill and decode hash-state behavior for text token IDs.
+- Engram table loading and dequantized lookup.
+- Residual update using per-HC normalized signed-square-root gate.
+
+* Multimodal architecture contract (Wave 2)
+
+** Vision config
+
+The Rust vision config is promoted from the Wave-1 deferred struct to a
+first-class type. Required fields (HF nested =vision_config= / flat
+=inference/config.json= names):
+
+- =vision_n_layers= / =num_hidden_layers= 32
+- =vision_dim= / =hidden_size= 1024
+- =vision_n_heads= / =num_attention_heads= 16
+- =vision_inter_dim= / =intermediate_size= 2816
+- =vision_patch_size= / =patch_size= 14
+- =vision_rope_theta= / =rope_theta= 10000
+- =vision_downsample_ratio= / =downsample_ratio= 3
+- =vision_max_n_token= / =max_image_tokens= 1024
+- =vision_min_pixels= / =min_pixels= 295936
+- =vision_max_wh_ratio= / =max_wh_ratio= null
+- =image_token_id= 129264
+- =vision_enabled= is derived: =vision_n_layers > 0=.
+
+** Image grid planning
+
+Pure functions matching =image_processor.py=:
+
+- =num_image_tokens(n_llm_h, n_llm_w) = n_llm_h*(n_llm_w+1) + 2=.
+- =llm_grid= = ceil(ceil(px/patch)/downsample) per axis.
+- =solve_resize_ratio= largest aspect-preserving pixel size fitting max tokens,
+  including the tall/wide single-column/row collapse branches.
+- =safe_resize= shrinks until token cost <= max_n_token.
+- =plan_image_grid= applies wh-ratio clamp, min-pixels upscaling, patch rounding.
+- =image_token_types= span layout =[IMAGE_START] + ([IMAGE]*n_llm_w +
+  [IMAGE_NEW_LINE])*n_llm_h + [IMAGE_END]=, with TEXT=-1 and
+  IMAGE_START/IMAGE/IMAGE_NEW_LINE/IMAGE_END = 0..3.
+
+Image byte decoding, PIL resize, and normalization stay out of the Rust path;
+patch tensors are supplied by fixtures/reference. The Rust code owns the pure
+grid/token-type math only.
+
+** ViT
+
+- =PatchEmbed=: single Linear over flattened =3*patch^2= per patch.
+- 2D RoPE is HALF-SPLIT (=x1,x2 = chunk(2); [x1*cos - x2*sin, x2*cos + x1*sin]=)
+  over =rope_dim = vision_dim // vision_n_heads // 2=; frequencies stacked from
+  (hpos,wpos). This differs from text adjacent-pair RoPE; do not share code.
+- =Attention=: full bidirectional SDPA with =wqkv= (bias) and =wo= (bias);
+  RoPE applied to q and k only.
+- =MLP=: chunked SwiGLU (=w1 -> chunk(2) -> silu(gate)*up -> w2=), no bias.
+- =Block=: =x + attn(norm1(x)); x + mlp(norm2(x))= with vision RMSNorm.
+- =ViT.forward= = patch_embed -> blocks -> final norm.
+
+** Aligner
+
+- =in_dim = vision_dim * downsample_ratio^2=; =w1: in_dim -> dim=, gelu,
+  =w2: dim -> dim= (both with bias).
+- Forward reshapes ViT rows to =[n_h, n_w, dim]=, pads to a multiple of r,
+  =F.unfold(r, stride=r)= downsample, then =w2(gelu(w1(x)))=. The unfold column
+  order (channel-major within each r*r window) must match upstream exactly.
+
+** Text/vision merge
+
+- =encode_image = aligner(vit(patches, n_vit_h, n_vit_w), n_vit_h, n_vit_w)=.
+- =merge_image_embeddings= overwrites each image span in the =[B,S,D]= embedding
+  (before HC expansion): IMAGE slots take aligner rows in reading order;
+  IMAGE_START/IMAGE_END/IMAGE_NEW_LINE take the learned delimiter embeddings.
+- =image_mask = token_types >= 0=; =engram_mask = ~image_mask= (image tokens get
+  no engram contribution and no n-gram membership).
+- MoE gate: when vision is enabled, =bias = where(image_mask, bias_vl, bias)= for
+  expert *selection* only; routing weights still come from unbiased scores.
+
+* Verifier ladder
+
+** Level 1: source and paper claims
+
+Commands must be cheap and not require model weights.
+
+- Verify README/model-card claims used by the implementation:
+  - multimodal MoE
+  - 552B backbone parameter claim
+  - CED 20 causal-encoder + 20 decoder organization
+  - CSA2 Full/Reindex/Reuse description
+  - FP4 main KV cache and one E4M3 scale per 16 channels
+  - 1M context support
+- Verify technical-report claims mirrored into =paper_claims.json=.
+- Fail when source files are missing, stale, or no longer contain the expected
+  claim anchors.
+
+** Level 2: config and safetensors metadata
+
+No weight download required.
+
+- Parse =config.json= and =inference/config.json=.
+- Assert exact release dimensions and mode fields.
+- Parse =model.safetensors.index.json=.
+- Assert shard count, total byte size, representative tensor names, and absence
+  of Qwen-style tensor names.
+- Assert converted namespace expectations from =inference/convert.py=.
+
+** Level 3: isolated math fixtures against upstream code
+
+Use JSON fixtures generated by Python from the mirrored upstream inference
+files. Tiny fixtures must run without released model weights.
+
+Required fixture families:
+
+- YaRN frequency and adjacent-pair RoPE.
+- Sliding-window top-k indices.
+- Candidate block selection.
+- Compressor pooling for ratio 1 and ratio > 1.
+- Gate routing with =sqrtsoftplus= and correction bias.
+- SwiGLU clamp behavior.
+- Hyper-Connection mix shapes and doubly-stochastic comb invariant.
+- Engram compressed-token map and hash layout.
+
+Each fixture family must be asserted through explicit unit verifier strata:
+
+- *Op verifier*: one function or operation at a time, with deterministic inputs
+  and exact or tolerance-bounded expected outputs from upstream Python.
+- *Layer verifier*: one model layer component at a time, including attention,
+  compressor, indexer, gate, routed expert, shared expert, hyper-connection
+  mixer, and engram update.
+- *Block verifier*: one complete text block at a time, including HC pre/post
+  sequencing, attention residual update, MoE residual update, and published
+  shared-attention state.
+
+No full-model parity result counts as sufficient evidence if the corresponding
+op/layer/block verifier is missing.
+
+** Level 4: tiny model parity against upstream code
+
+Use a tiny deterministic state dict and the mirrored upstream =model.py= as
+the reference. If upstream GPU-only kernels block CPU fixture generation, the
+fixture generator may monkeypatch those kernel functions with pure PyTorch
+reference implementations while still instantiating upstream model classes and
+using upstream field names. The monkeypatch must be documented in the fixture
+metadata.
+
+Parity checks:
+
+- Intermediate tensors for every implemented layer component: q path, KV path,
+  compressor output, indexer scores/indices, sparse attention output, grouped
+  output projection, routing scores/indices/weights, expert outputs, shared
+  expert output, HC pre/post/comb mixes, engram gate/update.
+- Complete one-block forward parity for representative block modes:
+  - sliding-window only =compress_ratio= 0
+  - source compressed KV layer
+  - index-source layer
+  - reuse layer consuming published Top-K indices
+  - engram layer
+- Final logits for a tiny text-only model.
+- =--token-ids= mode to isolate model math from tokenizer differences.
+
+** Level 5: tokenizer and prompt fixtures
+
+Compare prompt rendering/token IDs against upstream =encoding.py= and the
+Hugging Face tokenizer or first-party DeepSeek recipe tooling.
+
+Wave 1 only needs text prompt modes:
+
+- Plain prompt token IDs.
+- Chat mode with =</think>= suppression.
+- Thinking mode with numeric reasoning effort.
+- Tool-call DSML prompt strings, but parsing/generation output may remain a
+  verifier-only fixture until a user-facing prompt API exists.
+
+Image placeholders must be rejected by the text-only CLI with a clear error.
+
+** Level 6: real checkpoint logits
+
+When local assets exist, compare Rust logits against the upstream inference
+runtime on short text-only prompts.
+
+Required behavior:
+
+- Rust binary emits JSON with token IDs, prompt text, vocab size, and
+  last-position logits.
+- Python reference emits the same schema.
+- Comparator reports token-id agreement, max/mean absolute difference, cosine
+  similarity, top-1 agreement, and top-5 overlap.
+- If token IDs differ, rerun Rust with upstream token IDs to isolate tokenizer
+  drift from model math.
+- Verification must support both unconverted HF-index metadata and converted
+  DeepSeek TP checkpoint directories.
+
+* File layout
+
+Expected production files:
+
+- =ferric/tnsr/src/deepseek_v41/config.rs=
+- =ferric/tnsr/src/deepseek_v41/rope.rs=
+- =ferric/tnsr/src/deepseek_v41/sparse.rs=
+- =ferric/tnsr/src/deepseek_v41/attention.rs=
+- =ferric/tnsr/src/deepseek_v41/moe.rs=
+- =ferric/tnsr/src/deepseek_v41/hyper.rs=
+- =ferric/tnsr/src/deepseek_v41/engram.rs=
+- =ferric/tnsr/src/deepseek_v41/model.rs=
+- =ferric/tnsr/src/deepseek_v41/load.rs=
+- =ferric/tnsr/src/deepseek_v41/mod.rs=
+- =ferric/tnsr/src/bin/deepseek_v41_infer.rs=
+
+Expected tests and tools:
+
+- =ferric/tnsr/tests/deepseek_v41_config_test.rs=
+- =ferric/tnsr/tests/deepseek_v41_math_test.rs=
+- =ferric/tnsr/tests/deepseek_v41_model_test.rs=
+- =ferric/tnsr/tools/deepseek_v41_verify_sources.py=
+- =ferric/tnsr/tools/deepseek_v41_fixture_gen.py=
+- =ferric/tnsr/tools/deepseek_v41_reference.py=
+- =ferric/tnsr/tools/deepseek_v41_compare_logits.py=
+- =ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+- =ferric/tnsr/testdata/deepseek_v41/*.json=
+
+Expected Bazel targets:
+
+- =//ferric/tnsr:deepseek_v41_config_tests=
+- =//ferric/tnsr:deepseek_v41_math_tests=
+- =//ferric/tnsr:deepseek_v41_model_tests=
+- =//ferric/tnsr:deepseek_v41_infer=
+
+* Implementation waves and tickets
+
+** Wave 0: Evidence and source verifiers
+
+- [[file:issues/01-source-manifest-and-paper-verifiers.org][01-source-manifest-and-paper-verifiers]]
+- [[file:issues/02-config-and-index-verifiers.org][02-config-and-index-verifiers]]
+
+** Wave 1A: Isolated text math
+
+- [[file:issues/03-rope-sparse-and-compressor-fixtures.org][03-rope-sparse-and-compressor-fixtures]]
+- [[file:issues/04-moe-hyper-and-engram-fixtures.org][04-moe-hyper-and-engram-fixtures]]
+
+** Wave 1B: Text model and loader
+
+- [[file:issues/05-text-model-skeleton-and-forward.org][05-text-model-skeleton-and-forward]]
+- [[file:issues/06-deepseek-checkpoint-loader.org][06-deepseek-checkpoint-loader]]
+
+** Wave 1C: End-to-end text compatibility
+
+- [[file:issues/07-tokenizer-prompt-and-cli.org][07-tokenizer-prompt-and-cli]]
+- [[file:issues/08-text-logits-parity-harness.org][08-text-logits-parity-harness]]
+- [[file:issues/09-text-compatibility-closure.org][09-text-compatibility-closure]]
+
+** Wave 2 multimodal
+
+- [[file:issues/10-todo-multimodal-v41.org][10-todo-multimodal-v41]] (superseded by the W2 tickets below)
+- [[file:issues/13-vision-config-and-source-verifier.org][13-vision-config-and-source-verifier]]
+- [[file:issues/14-image-grid-planning-fixtures.org][14-image-grid-planning-fixtures]]
+- [[file:issues/15-vit-patch-embed-2d-rope-blocks.org][15-vit-patch-embed-2d-rope-blocks]]
+- [[file:issues/16-aligner-downsample-and-encode-image.org][16-aligner-downsample-and-encode-image]]
+- [[file:issues/17-text-vision-merge-and-vl-routing-bias.org][17-text-vision-merge-and-vl-routing-bias]]
+- [[file:issues/18-vision-checkpoint-loader.org][18-vision-checkpoint-loader]]
+- [[file:issues/19-multimodal-prompt-and-cli.org][19-multimodal-prompt-and-cli]]
+- [[file:issues/20-multimodal-parity-harness-and-closure.org][20-multimodal-parity-harness-and-closure]]
+
+*** Wave 2 resolution
+
+All Wave-2 tickets (13-20) are =done=. The Rust multimodal path loads
+=vision.*=/=aligner.*=/=image_*= tensors and per-layer =ffn.gate.bias_vl=, runs
+the ViT + Aligner =encode_image=, merges aligner rows into the image span before
+the HyperConnection expansion, and applies =bias_vl= to expert *selection* only
+on image tokens. The text-only path is unchanged and still rejects image tokens.
+
+Evidence: =tools/verify_deepseek_v41_multimodal_compat.sh= on this CPU host →
+L1-sources/L2-config/L3-ops/L4-model/L5-vl-prompt/L6-tiny-mm-parity =PASS=;
+=B200-gpu-parity=/=L6-real-parity= =SKIP= (no CUDA runtime, no local weights;
+never presented as PASS). Tiny multimodal logits parity vs the faithful upstream
+ViT/Aligner reference: =cosine=1.00000000=, =max_abs_diff=1.31e-07=, top1/top5
+match. Focused Bazel tests (=deepseek_v41_config_tests=, =_math_tests=,
+=_model_tests=, =lib_tests=) pass under
+=bazel=.
+
+
+** Wave 3 DSpark
+
+- [[file:issues/11-todo-dspark-v41.org][11-todo-dspark-v41]] (superseded by the W3 tickets below)
+- [[file:issues/21-dspark-config-and-source-verifier.org][21-dspark-config-and-source-verifier]]
+- [[file:issues/22-dspark-attention-and-head-op-fixtures.org][22-dspark-attention-and-head-op-fixtures]]
+- [[file:issues/23-dspark-head-model-and-forward-spec.org][23-dspark-head-model-and-forward-spec]]
+- [[file:issues/24-dspark-checkpoint-loader.org][24-dspark-checkpoint-loader]]
+- [[file:issues/25-dspark-parity-harness-and-closure.org][25-dspark-parity-harness-and-closure]]
+
+*** Wave 3 resolution
+
+All Wave-3 tickets (21-25) are =done=. The Rust DSpark path activates the
+=mtp.*= config, pins the Markov/confidence/draft-input/main-proj-norm/draft-loop
+and decode top-k ops against upstream fixtures, assembles a
+=DeepSeekV41DsparkHead::forward_spec= (Markov-biased logits, temperature-0
+greedy output ids, fp32 confidence — decision D1; CPU/f32 — decision D2), and
+loads the =mtp.{stage}.*= namespace with the DSpark MoE geometry, borrowing
+=embed_tokens=/=lm_head= from the backbone (decision D3). The text-only and
+multimodal CLIs still reject =--dspark=/=--speculative=/=--mtp= (exit 2); there
+is no CLI logits-dump for DSpark, so Rust-side parity is the in-process Bazel
+model test and the Python Level-6 is a reference-consistency check.
+
+Evidence: =tools/verify_deepseek_v41_dspark_compat.sh= on this CPU host →
+P0-comparator/P0-sources/L1-sources/L2-config/L3-ops/L4-model+loader/L6-tiny-parity
+=PASS=; =L6-real-parity= =SKIP= (no local weights; never presented as PASS).
+Tiny DSpark parity: =output_ids= match, confidence max/mean-abs =0=,
+=cosine=1.0=, top5 5/5. Focused Bazel tests (=deepseek_v41_config_tests=,
+=_math_tests=, =_model_tests=, =lib_tests=) pass under
+=bazel=.
+
+** Wave 4 performance and device
+
+- [[file:issues/26-cost-accounting-seam.org][26-cost-accounting-seam]]
+- [[file:issues/27-cuda-gated-forward-parity.org][27-cuda-gated-forward-parity]]
+- [[file:issues/28-perf-device-closure.org][28-perf-device-closure]]
+
+*** Wave 4 resolution
+
+All Wave-4 tickets (26-28) are =done=. =src/deepseek_v41/cost.rs= computes
+symbolic per-block/whole-model parameter, forward-FLOP, and activation-byte
+counts from =DeepSeekV41TextConfig= (MoE sparsity reflected: only
+=num_experts_per_tok= routed experts costed per token); four unit tests in the
+=lib_tests= crate hand-check the tiny geometry and guard the release-shape
+order of magnitude. =tests/deepseek_v41_cuda_forward_test.rs= (tags
+=cuda=/=requires-gpu=) builds a tiny block + LM head and asserts
+=forward_token_ids= agrees to =max_abs_diff < 1e-4= between the forced-CPU host
+path and the default GPU path. Native FP8/FP4 kernels and tensor-parallel
+serving parity remain explicit deferred TODOs.
+
+Evidence: =tools/verify_deepseek_v41_perf_compat.sh= on the B200 GPU host →
+P0-comparator/L1-sources/L2-config/L3-ops/L4-model/L5-cost-accounting
+=PASS=, =L6-cuda-forward-parity= =PASS= (=max_abs_diff < 1e-4=);
+=L6-real-parity= =SKIP= (no local weights; never presented as PASS). On a
+CPU-only host =L6-cuda-forward-parity= is =SKIP= (no CUDA runtime). Focused
+Bazel tests (=deepseek_v41_config_tests=, =_math_tests=, =_model_tests=,
+=lib_tests=) pass under =bazel=; the
+GPU test passes under =--config=cuda=.
+
+** Remaining evidence-bound work
+
+The source and tiny-runtime implementation waves are closed. The remaining
+release-grade work is tracked separately so prior =done= tickets keep their
+historical meaning:
+
+- [[file:../../../../.scratch/deepseek-v41-remaining-evidence/spec.org][deepseek-v41-remaining-evidence]]
+
+That effort covers real released-weight parity, native FP8/FP4 execution,
+tensor-parallel serving parity, long-context SWA/CSA2/CED/indexer stress,
+DSpark acceptance-loop scoping, architecture-deepening follow-ups, and the final
+release-candidate evidence packet.
+
+* Acceptance
+
+Wave 1 is complete only when:
+
+- All Wave 0 and Wave 1 tickets are resolved.
+- The text-only Rust path rejects vision and DSpark inputs explicitly.
+- Focused Bazel tests pass under =bazel=.
+- Source/paper/config/index verifiers pass without model weights.
+- Tiny upstream-code parity fixtures pass.
+- Real checkpoint parity has either passed with local assets or is documented as
+  blocked on missing local checkpoint/dependency assets, with all lower verifier
+  levels green.
+
+* Comments
+
+- The implementation must remain a =tnsr= executable derivation: prefer small
+  modules with explicit math over a wholesale Python runtime port.
+- Keep Qwen3 and DeepSeek V4.1 loaders separate. Shared helpers are fine only
+  when the interface is stable and the behavior is genuinely common.
+- Do not reuse Qwen3's RoPE permutation unless a future upstream
+  Transformers-class verifier proves the HF class differs from the released
+  DeepSeek inference code.
+
+* Status reconciliation (2026-09-21)
+
+The source-backed implementation waves are closed: Wave 1 text, Wave 2
+multimodal, Wave 3 DSpark =forward_spec=, Wave 4 cost accounting, and the
+CUDA-gated tiny forward parity seam all have done canonical tickets and recorded
+PASS or PASS-WITH-SKIPS evidence.
+
+The remaining state is =ready-for-human= because release-grade promotion still
+depends on decisions and assets that an agent cannot supply:
+
+- admitted DeepSeek V4.1 release checkpoint assets;
+- real released-weight text, multimodal, and DSpark parity runs;
+- native FP8/FP4 execution instead of CPU/f32 dequantized math;
+- tensor-parallel serving parity;
+- release-candidate publication authority.
+
+Those items are tracked under
+=.scratch/deepseek-v41-remaining-evidence/spec.org= and its receipts. A SKIP in
+those receipts is not a PASS.

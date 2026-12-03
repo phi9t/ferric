@@ -18,14 +18,14 @@ Read first:
 - =../upstream/inference/config.json=
 - =../upstream/model.safetensors.index.json=
 - =../upstream/inference/convert.py=
-- =ferric_continuum/tnsr/src/qwen3_load.rs= for local config parsing and shape
+- =ferric/tnsr/src/qwen3_load.rs= for local config parsing and shape
   error style.
 
 * Requirements
 
-- Create =ferric_continuum/tnsr/src/deepseek_v41/config.rs=.
-- Create =ferric_continuum/tnsr/src/deepseek_v41/mod.rs=.
-- Export =pub mod deepseek_v41;= from =ferric_continuum/tnsr/src/lib.rs=.
+- Create =ferric/tnsr/src/deepseek_v41/config.rs=.
+- Create =ferric/tnsr/src/deepseek_v41/mod.rs=.
+- Export =pub mod deepseek_v41;= from =ferric/tnsr/src/lib.rs=.
 - Define typed config structs that can parse both:
   - nested Hugging Face =config.json=
   - flat DeepSeek =inference/config.json=
@@ -54,7 +54,7 @@ Read first:
     - at least one =mtp.0.= tensor
     - at least one =vision.= tensor
   - Qwen-style names such as =model.layers.0.self_attn.q_proj.weight= are absent.
-- Add a Rust test target =//ferric_continuum/tnsr:deepseek_v41_config_tests=.
+- Add a Rust test target =//ferric/tnsr:deepseek_v41_config_tests=.
 
 * Out of scope
 
@@ -65,7 +65,7 @@ Read first:
 * Verification
 
 - Run:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests=
+  =bazel test //ferric/tnsr:deepseek_v41_config_tests=
 - Expected: tests pass and include:
   - nested HF config parse
   - flat inference config parse
@@ -82,7 +82,7 @@ Read first:
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/02-config-and-index-verifiers.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/02-config-and-index-verifiers.org=.
 That issue records typed config and release-index verification as done, with
 =deepseek_v41_config_tests= passing. This scratch ticket is historical
 scaffolding and should not be reopened as executable work.

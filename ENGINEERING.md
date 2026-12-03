@@ -11,6 +11,16 @@ See CXX_ENGINEERING.md for native code.
 - Check gradients, cached/replayed logits, optimizer updates and continuation
   of native checkpoints. Treat a skipped real-checkpoint test as SKIP, not PASS.
 
+## Model readability
+- A model's forward path reads in equation order. Concrete structs compose
+  explicit attention, normalization, MLP and routing operations.
+- Do not introduce framework-controlled forward hooks, generic model factories,
+  broad inheritance-like trait hierarchies or variant-selection conditionals in
+  the core derivation. Real algorithmic branches and explicit variant types
+  are legitimate.
+- Keep per-operation forward and VJP implementations local and visible.
+  Backend dispatch and dtype/storage policy are infrastructure boundaries.
+
 ## Rust
 - Use ownership and typed axes to express lifetime and shape contracts. Keep
   unsafe code confined to explicit FFI and storage boundaries.

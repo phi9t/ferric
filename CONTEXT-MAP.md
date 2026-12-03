@@ -2,7 +2,7 @@
 
 ## Contexts
 
-- [tnsr](./ferric_continuum/tnsr/CONTEXT.md) — tensor execution, autograd,
+- [tnsr](./ferric/tnsr/CONTEXT.md) — tensor execution, autograd,
   transformer models, and parallelism research.
 
 ## Relationships

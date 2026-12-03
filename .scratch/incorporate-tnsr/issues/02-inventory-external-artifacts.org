@@ -6,7 +6,7 @@
 
 * Question
 
-What artifacts exist in `~/workspace/tnsr`, and how do they map to current `ferric_continuum/tnsr` functionality?
+What artifacts exist in `~/workspace/tnsr`, and how do they map to current `ferric/tnsr` functionality?
 
 Produce an inventory grouped by artifact class:
 
@@ -23,7 +23,7 @@ For each group, classify the relationship to the monorepo as one of: already pre
 
 * Context
 
-Use the external repo at `${HOME}/workspace/tnsr` and the current monorepo module at `${HOME}/workspace/ferric_continuum/ferric_continuum/tnsr`.
+Use the external repo at `${HOME}/workspace/tnsr` and the current monorepo module at `${HOME}/workspace/ferric/ferric/tnsr`.
 
 Do not make source changes while resolving this ticket. The output is a source-grounded inventory that later decisions can cite.
 
@@ -31,7 +31,7 @@ Do not make source changes while resolving this ticket. The output is a source-g
 
 * Answer
 
-Inventory result: `~/workspace/tnsr` should be treated as a source of selective ports, not as a replacement tree. The current monorepo `ferric_continuum/tnsr` is already ahead in Qwen3, CUDA, GQA/RoPE, Bazel integration, distributed teaching modules, and HF numeric-compat tooling. The external repo has important missing artifacts around CPU inference, playground/reporting, memory/parallelism formulas, tests, examples, docs, and a web trace viewer.
+Inventory result: `~/workspace/tnsr` should be treated as a source of selective ports, not as a replacement tree. The current monorepo `ferric/tnsr` is already ahead in Qwen3, CUDA, GQA/RoPE, Bazel integration, distributed teaching modules, and HF numeric-compat tooling. The external repo has important missing artifacts around CPU inference, playground/reporting, memory/parallelism formulas, tests, examples, docs, and a web trace viewer.
 
 ** Rust core modules
 
@@ -71,7 +71,7 @@ Inventory result: `~/workspace/tnsr` should be treated as a source of selective 
 ** Docs and examples
 
 - External-only: `README.md` sections for playground, inference path, web trace viewer, activation checkpointing, scaling reports, verification; `docs/debugging.md`; `examples/tiny_block.rs`.
-- Monorepo currently has `ferric_continuum/tnsr/SCALING_BOOK_MAP.md` and repo-level docs, but not the same debugging/example material.
+- Monorepo currently has `ferric/tnsr/SCALING_BOOK_MAP.md` and repo-level docs, but not the same debugging/example material.
 - Classification: missing from monorepo or divergent.
 - Direction: likely import-worthy, but docs should be adapted to the Bazel-built monorepo and current Qwen3/CUDA/distributed shape. Do not copy README claims that conflict with monorepo behavior such as "CPU-only" without qualification.
 

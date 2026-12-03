@@ -6,14 +6,14 @@
 
 * Context
 
-Selected external README, debugging notes, examples, and tests should become Ferric Continuum artifacts that teach and verify the current Bazel-first `tnsr` module.
+Selected external README, debugging notes, examples, and tests should become Ferric artifacts that teach and verify the current Bazel-first `tnsr` module.
 
 Docs and examples should follow the APIs that actually landed in the preceding implementation tickets.
 
 * Requirements
 
-- Adapt useful external docs into `ferric_continuum/tnsr/` for module-local material or `docs/` for broader repo-level material.
-- Convert examples worth maintaining into Bazel binaries under `ferric_continuum/tnsr/src/bin/` or behavior tests under `ferric_continuum/tnsr/tests/`.
+- Adapt useful external docs into `ferric/tnsr/` for module-local material or `docs/` for broader repo-level material.
+- Convert examples worth maintaining into Bazel binaries under `ferric/tnsr/src/bin/` or behavior tests under `ferric/tnsr/tests/`.
 - Adapt external tests as behavior specs against current APIs.
 - Show Bazel commands first in docs.
 - Include Cargo commands only as supplementary tooling commands when they are supported.
@@ -28,19 +28,19 @@ Docs and examples should follow the APIs that actually landed in the preceding i
 * Verification
 
 #+begin_src sh
-bazel build //ferric_continuum/tnsr:tnsr
-bazel test //ferric_continuum/tnsr:lib_tests
-bazel build //ferric_continuum/tnsr:tnsr_doc
+bazel build //ferric/tnsr:tnsr
+bazel test //ferric/tnsr:lib_tests
+bazel build //ferric/tnsr:tnsr_doc
 #+end_src
 
 Run feature targets that correspond to the docs/examples changed:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:tnsr_tests \
-  //ferric_continuum/tnsr:scaling_tests \
-  //ferric_continuum/tnsr:distributed_tests \
-  //ferric_continuum/tnsr:qwen3_tests \
-  //ferric_continuum/tnsr:lib_tests
+bazel test //ferric/tnsr:tnsr_tests \
+  //ferric/tnsr:scaling_tests \
+  //ferric/tnsr:distributed_tests \
+  //ferric/tnsr:qwen3_tests \
+  //ferric/tnsr:lib_tests
 #+end_src
 
 * Comments
@@ -48,23 +48,23 @@ bazel test //ferric_continuum/tnsr:tnsr_tests \
 * Answer
 
 Adapted useful standalone `tnsr` documentation, example behavior, and test
-expectations into current Ferric Continuum artifacts without importing stale
+expectations into current Ferric artifacts without importing stale
 Cargo-first workflows, web viewer material, generated artifacts, or a second
 demo binary.
 
 Files changed for this ticket:
 
-- `ferric_continuum/tnsr/README.md`
-- `ferric_continuum/tnsr/docs/debugging.md`
-- `ferric_continuum/tnsr/SCALING_BOOK_MAP.md`
-- `ferric_continuum/tnsr/src/lib.rs`
-- `ferric_continuum/tnsr/src/debug.rs`
-- `ferric_continuum/tnsr/src/scaling/roofline.rs`
-- `ferric_continuum/tnsr/src/scaling/sharding.rs`
-- `ferric_continuum/tnsr/src/scaling/distributed/mod.rs`
-- `ferric_continuum/tnsr/src/scaling/distributed/collectives.rs`
-- `ferric_continuum/tnsr/tests/playground_cli_test.rs`
-- `ferric_continuum/tnsr/BUILD.bazel`
+- `ferric/tnsr/README.md`
+- `ferric/tnsr/docs/debugging.md`
+- `ferric/tnsr/SCALING_BOOK_MAP.md`
+- `ferric/tnsr/src/lib.rs`
+- `ferric/tnsr/src/debug.rs`
+- `ferric/tnsr/src/scaling/roofline.rs`
+- `ferric/tnsr/src/scaling/sharding.rs`
+- `ferric/tnsr/src/scaling/distributed/mod.rs`
+- `ferric/tnsr/src/scaling/distributed/collectives.rs`
+- `ferric/tnsr/tests/playground_cli_test.rs`
+- `ferric/tnsr/BUILD.bazel`
 
 Implementation notes:
 
@@ -76,7 +76,7 @@ Implementation notes:
   wayfinding, artifact smoke checks, and Cargo only as supplementary editor
   tooling.
 - Represented the useful external tiny-block example through the maintained
-  `//ferric_continuum/tnsr:tnsr_demo` binary and a behavior test that writes
+  `//ferric/tnsr:tnsr_demo` binary and a behavior test that writes
   caller-selected DOT/JSON artifacts through Bazel runfiles.
 - Corrected stale globally CPU-only wording in the local scaling map and
   rustdoc comments. The docs now distinguish the default CPU build, symbolic
@@ -100,22 +100,22 @@ Adversarial review:
 Coordinator verification after review fixes:
 
 #+begin_src text
-bazel build //ferric_continuum/tnsr:tnsr
+bazel build //ferric/tnsr:tnsr
 Build completed successfully.
 
-bazel test //ferric_continuum/tnsr:lib_tests //ferric_continuum/tnsr:playground_cli_tests
-//ferric_continuum/tnsr:lib_tests PASSED
-//ferric_continuum/tnsr:playground_cli_tests PASSED
+bazel test //ferric/tnsr:lib_tests //ferric/tnsr:playground_cli_tests
+//ferric/tnsr:lib_tests PASSED
+//ferric/tnsr:playground_cli_tests PASSED
 
-bazel test //ferric_continuum/tnsr:tnsr_tests //ferric_continuum/tnsr:debug_trace_tests //ferric_continuum/tnsr:inference_tests //ferric_continuum/tnsr:mesh_sim_tests //ferric_continuum/tnsr:scaling_tests //ferric_continuum/tnsr:scaling_memory_tests //ferric_continuum/tnsr:distributed_tests //ferric_continuum/tnsr:qwen3_tests //ferric_continuum/tnsr:context_parallel_gqa_tests //ferric_continuum/tnsr:playground_cli_tests //ferric_continuum/tnsr:lib_tests
+bazel test //ferric/tnsr:tnsr_tests //ferric/tnsr:debug_trace_tests //ferric/tnsr:inference_tests //ferric/tnsr:mesh_sim_tests //ferric/tnsr:scaling_tests //ferric/tnsr:scaling_memory_tests //ferric/tnsr:distributed_tests //ferric/tnsr:qwen3_tests //ferric/tnsr:context_parallel_gqa_tests //ferric/tnsr:playground_cli_tests //ferric/tnsr:lib_tests
 Test cases: finished with 11 passing, 0 skipped and 0 failing out of 11 test cases.
 Executed 2 out of 11 tests: 11 tests pass.
 
-bazel build //ferric_continuum/tnsr:tnsr_doc
+bazel build //ferric/tnsr:tnsr_doc
 Build completed successfully.
 
 tmpdir=$(mktemp -d /tmp/tnsr-ticket14-smoke.XXXXXX)
-bazel run //ferric_continuum/tnsr:tnsr_demo -- --dot "$tmpdir/block.dot" --trace-json "$tmpdir/trace.json"
+bazel run //ferric/tnsr:tnsr_demo -- --dot "$tmpdir/block.dot" --trace-json "$tmpdir/trace.json"
 head -n 1 "$tmpdir/block.dot"
 python3 -m json.tool "$tmpdir/trace.json" >/dev/null
 rg -q '"schema": "tnsr.debug_trace"' "$tmpdir/trace.json"
@@ -143,18 +143,18 @@ worktree.
 Primary checkout verification after copy-back:
 
 #+begin_src text
-bazel build //ferric_continuum/tnsr:tnsr
+bazel build //ferric/tnsr:tnsr
 Build completed successfully.
 
-bazel test //ferric_continuum/tnsr:tnsr_tests //ferric_continuum/tnsr:debug_trace_tests //ferric_continuum/tnsr:inference_tests //ferric_continuum/tnsr:mesh_sim_tests //ferric_continuum/tnsr:scaling_tests //ferric_continuum/tnsr:scaling_memory_tests //ferric_continuum/tnsr:distributed_tests //ferric_continuum/tnsr:qwen3_tests //ferric_continuum/tnsr:context_parallel_gqa_tests //ferric_continuum/tnsr:playground_cli_tests //ferric_continuum/tnsr:lib_tests
+bazel test //ferric/tnsr:tnsr_tests //ferric/tnsr:debug_trace_tests //ferric/tnsr:inference_tests //ferric/tnsr:mesh_sim_tests //ferric/tnsr:scaling_tests //ferric/tnsr:scaling_memory_tests //ferric/tnsr:distributed_tests //ferric/tnsr:qwen3_tests //ferric/tnsr:context_parallel_gqa_tests //ferric/tnsr:playground_cli_tests //ferric/tnsr:lib_tests
 Test cases: finished with 11 passing, 0 skipped and 0 failing out of 11 test cases.
 Executed 9 out of 11 tests: 11 tests pass.
 
-bazel build //ferric_continuum/tnsr:tnsr_doc
+bazel build //ferric/tnsr:tnsr_doc
 Build completed successfully with the known pre-existing rustdoc warnings in
 autograd.rs and qwen3_load.rs.
 
-bazel run //ferric_continuum/tnsr:tnsr_demo -- --dot "$tmpdir/block.dot" --trace-json "$tmpdir/trace.json"
+bazel run //ferric/tnsr:tnsr_demo -- --dot "$tmpdir/block.dot" --trace-json "$tmpdir/trace.json"
 DOT began with digraph Autograd; JSON parsed and had schema tnsr.debug_trace.
 
 git diff --check
@@ -175,11 +175,11 @@ Full Ferric review follow-up:
 Post-review verification:
 
 #+begin_src text
-bazel test //ferric_continuum/tnsr:tnsr_tests //ferric_continuum/tnsr:debug_trace_tests //ferric_continuum/tnsr:inference_tests //ferric_continuum/tnsr:mesh_sim_tests //ferric_continuum/tnsr:scaling_tests //ferric_continuum/tnsr:scaling_memory_tests //ferric_continuum/tnsr:distributed_tests //ferric_continuum/tnsr:qwen3_tests //ferric_continuum/tnsr:context_parallel_gqa_tests //ferric_continuum/tnsr:playground_cli_tests //ferric_continuum/tnsr:lib_tests
+bazel test //ferric/tnsr:tnsr_tests //ferric/tnsr:debug_trace_tests //ferric/tnsr:inference_tests //ferric/tnsr:mesh_sim_tests //ferric/tnsr:scaling_tests //ferric/tnsr:scaling_memory_tests //ferric/tnsr:distributed_tests //ferric/tnsr:qwen3_tests //ferric/tnsr:context_parallel_gqa_tests //ferric/tnsr:playground_cli_tests //ferric/tnsr:lib_tests
 Test cases: finished with 11 passing, 0 skipped and 0 failing out of 11 test cases.
 Executed 2 out of 11 tests: 11 tests pass.
 
-bazel build //ferric_continuum/tnsr:tnsr_doc
+bazel build //ferric/tnsr:tnsr_doc
 Build completed successfully with the known pre-existing rustdoc warnings in
 autograd.rs and qwen3_load.rs.
 

@@ -19,11 +19,11 @@ Read first:
 - =../upstream/inference/convert.py=
 - =../upstream/inference/model.py= classes =Linear=, =ParallelEmbedding=,
   =ParallelHead=, =ParallelEngramEmbedding=.
-- =ferric_continuum/tnsr/src/qwen3_load.rs=
+- =ferric/tnsr/src/qwen3_load.rs=
 
 * Requirements
 
-- Create =ferric_continuum/tnsr/src/deepseek_v41/load.rs=.
+- Create =ferric/tnsr/src/deepseek_v41/load.rs=.
 - Add =load_text_model(model_dir: &Path) -> Result<DeepSeekV41TextModel, String>=.
 - Add =load_text_model_from_converted_tp(model_dir: &Path, mp_rank: usize, mp_world: usize) -> Result<DeepSeekV41TextModel, String>= if converted TP files are present.
 - Support reading:
@@ -73,7 +73,7 @@ Read first:
 * Verification
 
 - Run:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_model_tests=
+  =bazel test //ferric/tnsr:deepseek_v41_model_tests=
 - Required test cases:
   - tiny converted-style checkpoint loads.
   - wrong shape returns =Err= naming the offending tensor.
@@ -94,7 +94,7 @@ Read first:
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/06-deepseek-checkpoint-loader.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/06-deepseek-checkpoint-loader.org=.
 That issue records the text checkpoint loader, shape errors, and dequantized
 FP8/FP4 fixture loading as done, with =lib_tests= and the focused DeepSeek
 tests passing. Native FP8/FP4 execution remains a separate human-gated

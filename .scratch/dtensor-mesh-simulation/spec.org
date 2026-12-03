@@ -5,7 +5,7 @@
 * Goal
 
 Evaluate three competing designs for native Torch DTensor-style semantics in
-~ferric_continuum/tnsr~, using evidence from dense foundation-model training
+~ferric/tnsr~, using evidence from dense foundation-model training
 mesh simulation.
 
 The first milestone is runtime-shaped semantics with a deterministic
@@ -329,9 +329,9 @@ The goal is not for all three options to become production ready.
 Focused checks should be added per ticket. The final batch should include:
 
 #+begin_src sh
-bazel test //ferric_continuum/tnsr:distributed_tests
-bazel test //ferric_continuum/tnsr:context_parallel_gqa_tests
-bazel test //ferric_continuum/tnsr:lib_tests
+bazel test //ferric/tnsr:distributed_tests
+bazel test //ferric/tnsr:context_parallel_gqa_tests
+bazel test //ferric/tnsr:lib_tests
 #+end_src
 
 New test targets should cover:

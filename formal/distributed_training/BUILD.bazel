@@ -53,7 +53,7 @@ py_library(
 
 # Real (good) + synthetic (bad) recorded traces plus the shared StepTxn.tla base
 # the generated modules INSTANCE. trace_good.json is emitted verbatim by the
-# graduated DTensor mesh simulation (//ferric_continuum/tnsr:dtensor_trace_dump);
+# graduated DTensor mesh simulation (//ferric/tnsr:dtensor_trace_dump);
 # trace_bad.json is the canonical illegal commit-after-failure observation.
 filegroup(
     name = "trace_fixtures",

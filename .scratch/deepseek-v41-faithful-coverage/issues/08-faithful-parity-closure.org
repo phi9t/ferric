@@ -33,10 +33,10 @@ behavior.
 
 * Verification
 
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_sources.sh=
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests=
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh= when the local HF/reference dependencies are present.
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh= after ticket 06 adds Rust-output comparison.
+- =ferric/tnsr/tools/verify_deepseek_v41_sources.sh=
+- =bazel test //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests=
+- =ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh= when the local HF/reference dependencies are present.
+- =ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh= after ticket 06 adds Rust-output comparison.
 
 * Answer
 
@@ -44,15 +44,15 @@ Completed 2026-09-20.
 
 CPU closure evidence:
 
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_sources.sh= passed and
+- =ferric/tnsr/tools/verify_deepseek_v41_sources.sh= passed and
   checked 30 DeepSeek V4.1 source claims, including CED, Engram, CSA2, DeepSeek
   V4 CSA contrast, V3.2-origin indexer naming plus V4.1 indexer behavior, SWA,
   and DSpark MTP.
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests= passed.
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh= passed with =P0-comparator-selftest=, =P0-sources-selftest=, =L1-sources=, =L2-config=, =L3-ops=, =L4-model+loader=, and =L6-tiny-parity= all PASS. =L6-real-parity= was an honest SKIP because no =DEEPSEEK_V41_MODEL_DIR= / =MODEL_DIR= was configured.
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh= passed with =P0-comparator-selftest=, =P0-sources-selftest=, =L1-sources=, =L2-config=, =L3-ops=, =L4-model+loader=, and =L6-tiny-parity= all PASS. =L6-real-parity= was an honest SKIP because no =DEEPSEEK_V41_MODEL_DIR= / =MODEL_DIR= was configured.
+- =bazel test //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests= passed.
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh= passed with =P0-comparator-selftest=, =P0-sources-selftest=, =L1-sources=, =L2-config=, =L3-ops=, =L4-model+loader=, and =L6-tiny-parity= all PASS. =L6-real-parity= was an honest SKIP because no =DEEPSEEK_V41_MODEL_DIR= / =MODEL_DIR= was configured.
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh= passed with =P0-comparator-selftest=, =P0-sources-selftest=, =L1-sources=, =L2-config=, =L3-ops=, =L4-model+loader=, and =L6-tiny-parity= all PASS. =L6-real-parity= was an honest SKIP because no =DEEPSEEK_V41_MODEL_DIR= / =MODEL_DIR= was configured.
 
 Deferred checks:
 
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_perf_compat.sh= was not run as part of this CPU closure because it contains the GPU/CUDA forward-agreement tier and is outside the CPU correctness gate.
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_perf_compat.sh= was not run as part of this CPU closure because it contains the GPU/CUDA forward-agreement tier and is outside the CPU correctness gate.
 - Real-checkpoint parity in the text and DSpark compatibility scripts remains deferred until =DEEPSEEK_V41_MODEL_DIR= or =MODEL_DIR= points at local DeepSeek V4.1 weights.

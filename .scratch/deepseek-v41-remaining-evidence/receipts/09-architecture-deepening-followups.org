@@ -11,7 +11,7 @@ Implement only evidence-directed fixes that close a concrete verifier gap.
 * Evidence
 
 - The previous hardening ticket
-  =ferric_continuum/tnsr/docs/deepseek_v41/issues/29-architecture-hardening-production-readiness.org=
+  =ferric/tnsr/docs/deepseek_v41/issues/29-architecture-hardening-production-readiness.org=
   already landed the high-risk items: owned checkpoint buffers, config
   validation, NaN-safe CLI top-k, and fallible DSpark/multimodal seams.
 - The current run found one verifier correctness gap in the multimodal Python
@@ -35,7 +35,7 @@ Implement only evidence-directed fixes that close a concrete verifier gap.
 * Verification
 
 - Command:
-  =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests //ferric_continuum/tnsr:deepseek_v41_source_tests=
+  =bazel test //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests //ferric/tnsr:deepseek_v41_source_tests=
 - Log: =logs/10-focused-bazel.log=
 - Exit: 0
 - Result: 4 passing, 0 skipped, 0 failing.

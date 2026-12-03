@@ -44,7 +44,7 @@ Read first: =../spec.org=, =../issues/D1-parity-contract.org=,
 
 * Verification
 
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_{config,math,model}_tests=
+- =bazel test //ferric/tnsr:deepseek_v41_{config,math,model}_tests=
   green.
 - =tools/verify_deepseek_v41_dspark_compat.sh= -> P0 + config/op/model PASS,
   tiny =forward_spec= parity PASS (logits cosine >= 0.999, top-1 match, top-5 >=
@@ -56,7 +56,7 @@ Read first: =../spec.org=, =../issues/D1-parity-contract.org=,
 * Answer
 
 Closed by canonical DeepSeek V4.1 issue
-=ferric_continuum/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=.
+=ferric/tnsr/docs/deepseek_v41/issues/25-dspark-parity-harness-and-closure.org=.
 That issue records the DSpark parity harness and closure as done:
 P0/source/config/op/model levels PASS, tiny =forward_spec= parity PASS, and
 real released-weight parity SKIP when no local checkpoint is admitted. This

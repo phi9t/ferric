@@ -8,7 +8,7 @@
 - Context commit: =f58239798719ddf9350aa5e7db7f514459073c15=
 - Execution branch: =deepseek-v41-remaining-exec=
 - Worktree:
-  =${HOME}/workspace/ferric_continuum/.worktrees/deepseek-v41-remaining-exec=
+  =${HOME}/workspace/ferric/.worktrees/deepseek-v41-remaining-exec=
 
 This receipt records the pre-release baseline plus the local fix-and-stress
 candidate executed by this run. The final candidate is the local commit
@@ -16,30 +16,30 @@ containing this receipt and the DeepSeek V4.1 code changes.
 
 * Commands
 
-- =ferric_continuum/tnsr/tools/verify_deepseek_v41_sources.sh=
+- =ferric/tnsr/tools/verify_deepseek_v41_sources.sh=
   - Local raw log: =logs/10-sources.log=, ignored by Git.
   - Exit: 0
   - Result: =PASS: checked 30 DeepSeek V4.1 source claim(s)=
-- =bazel test //ferric_continuum/tnsr:deepseek_v41_config_tests //ferric_continuum/tnsr:deepseek_v41_math_tests //ferric_continuum/tnsr:deepseek_v41_model_tests //ferric_continuum/tnsr:deepseek_v41_source_tests=
+- =bazel test //ferric/tnsr:deepseek_v41_config_tests //ferric/tnsr:deepseek_v41_math_tests //ferric/tnsr:deepseek_v41_model_tests //ferric/tnsr:deepseek_v41_source_tests=
   - Local raw log: =logs/10-focused-bazel.log=, ignored by Git.
   - Exit: 0
   - Result: 4 passing, 0 skipped, 0 failing
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_text_compat.sh=
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_text_compat.sh=
   - Local raw log: =logs/10-text-compat.log=, ignored by Git.
   - Exit: 0
   - Result: =PASS-WITH-SKIPS=; tiny parity PASS, real parity SKIP because no
     =DEEPSEEK_V41_MODEL_DIR= / =MODEL_DIR= was set.
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh=
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_multimodal_compat.sh=
   - Local raw log: =logs/10-multimodal-compat.log=, ignored by Git.
   - Exit: 0
   - Result: =PASS-WITH-SKIPS=; tiny multimodal parity PASS, B200 GPU parity
     SKIP, real parity SKIP.
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_dspark_compat.sh=
   - Local raw log: =logs/10-dspark-compat.log=, ignored by Git.
   - Exit: 0
   - Result: =PASS-WITH-SKIPS=; tiny =forward_spec= parity PASS, real parity
     SKIP because no =DEEPSEEK_V41_MODEL_DIR= / =MODEL_DIR= was set.
-- =BAZEL=bazel ferric_continuum/tnsr/tools/verify_deepseek_v41_perf_compat.sh=
+- =BAZEL=bazel ferric/tnsr/tools/verify_deepseek_v41_perf_compat.sh=
   - Local raw log: =logs/10-perf-compat.log=, ignored by Git.
   - Exit: 0
   - Result: =PASS-WITH-SKIPS=; existing tiny CUDA forward parity PASS, real
