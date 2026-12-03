@@ -73,7 +73,7 @@ bazel test //path/to/tests
 
 - [ ] Code follows ENGINEERING.md guidelines
 - [ ] No use of `using namespace` in C++ code
-- [ ] Proper use of logging (Abseil for C++, tracing for Rust)
+- [ ] Proper use of logging (explicit native status codes, tracing for Rust)
 - [ ] All functions have unit tests
 - [ ] Edge cases tested
 - [ ] Error handling implemented

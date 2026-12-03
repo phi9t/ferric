@@ -4,6 +4,10 @@ Own enough of model inference and training to inspect a complete online policy u
 
 ## Design decisions
 
+Ferric excludes general language/CUDA teaching projects and sandbox execution
+infrastructure. Preserve research-specific examples, full models and all
+verification tools. The C++ Muon prototype remains an independent reference.
+
 - Start with one dense model family and one Rust process. Full-sequence reference execution, cached generation and replay share model parameters. Train tied embedding/output weights as one leaf.
 - Keep the first optimizer stateless and the sampler checkpointable. SGD and REINFORCE with a leave-one-out baseline make the update and continuation easy to verify.
 - Keep token IDs at the learning boundary. The model loader adapts HF projection and rotary layouts once. Model files hold weights and resumable state. Datasets and reward functions belong to the experiment.

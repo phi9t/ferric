@@ -1,12 +1,6 @@
 # Ferric CUDA Kernels
 
-Reference-quality FP32 CUDA kernels with a small **C ABI** surface. They serve
-two consumers:
-
-- the advanced gym lessons (`cuda_gym/lessons/06_gemm`, `07_softmax`,
-  `08_attention`), which are thin demos/tests over these kernels; and
-- `tnsr`'s opt-in GPU forward path (feature `cuda`), which links the C ABI via
-  Rust FFI.
+Reference-quality FP32 CUDA kernels with a small **C ABI** surface. The kernels support `tnsr`'s opt-in GPU forward path (feature `cuda`) through Rust FFI. The resident training test is a separate device-execution milestone.
 
 ## Layout
 

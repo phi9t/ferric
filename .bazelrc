@@ -198,8 +198,6 @@ test --test_tag_filters=-cuda,-requires-gpu,-local-only
 # Last --build_tag_filters / --test_tag_filters wins, so this replaces the
 # default `-cuda` exclusion and allows CUDA-tagged wildcards. `local-only` stays
 # excluded even under CUDA: those tests need real assets, not just a GPU.
-# Student `:grade` targets keep the Bazel `manual` tag so wildcards skip them
-# while explicit labels still run (they fail until student.cu is filled).
 build:cuda --build_tag_filters=
 test:cuda --test_tag_filters=-local-only
 build:cuda --@rules_cuda//cuda:enable=True
@@ -217,7 +215,7 @@ build:cuda --@rules_cuda//cuda:compiler=nvcc
 # `__cudaRegisterLinkedBinary_*` symbol that only a device-link step provides —
 # fine for cuda_binary/cuda_test, but it breaks when Rust (tnsr's `cuda` feature)
 # links the kernel archives directly. `cudart_so` avoids devrt entirely and works
-# for C++ demos/tests and the Rust FFI alike.
+# for native tests and the Rust FFI alike.
 build:cuda --@rules_cuda//cuda:runtime=@cuda//:cudart_so
 # Multi-arch default covering Ampere..Blackwell plus PTX for forward
 # compatibility. compute_70 (Volta) is intentionally dropped: CUDA 13.x removed

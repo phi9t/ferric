@@ -1,5 +1,5 @@
 """
-Ferric Continuum - High-Performance C++ and Rust HPC System
+Ferric - native model research engine
 Bazel Module Configuration (Bzlmod)
 """
 
@@ -26,11 +26,6 @@ bazel_dep(name = "pybind11_bazel", version = "3.0.1")
 # Eigen for linear algebra (header-only)
 bazel_dep(name = "eigen", version = "3.4.1.bcr.1")
 
-# Protocol Buffers and gRPC (for distributed systems)
-bazel_dep(name = "protobuf", version = "33.4")
-# gRPC will be added later when needed for distributed systems
-# bazel_dep(name = "grpc", version = "1.65.5")
-
 # Java rules: used to run the TLA+ model checker (TLC, tlc2.TLC) hermetically
 # from the pinned tla2tools.jar via Bazel's own JDK. See the http_jar repo and
 # formal/distributed_training/BUILD.bazel.
@@ -38,9 +33,6 @@ bazel_dep(name = "rules_java", version = "9.3.0")
 
 # Testing frameworks
 bazel_dep(name = "googletest", version = "1.17.0.bcr.2")
-
-# Abseil - Google's C++ library with useful utilities
-bazel_dep(name = "abseil-cpp", version = "20250814.1")
 
 # Hermetic C++ toolchain (optional, for reproducible builds)
 bazel_dep(name = "toolchains_llvm", version = "1.7.0")
@@ -68,16 +60,6 @@ register_toolchains("@rust_toolchains//:all")
 # Rust crate dependencies using crates_repository
 crate = use_extension("@rules_rust//crate_universe:extension.bzl", "crate")
 
-# Core async runtime and utilities
-crate.spec(package = "tokio", features = ["full"], version = "1.40.0")
-crate.spec(package = "tokio-util", version = "0.7.12")
-
-# gRPC/Tonic for distributed systems
-crate.spec(package = "tonic", version = "0.12.3")
-crate.spec(package = "tonic-build", version = "0.12.3")
-crate.spec(package = "prost", version = "0.13.3")
-crate.spec(package = "prost-types", version = "0.13.3")
-
 # Serialization
 crate.spec(package = "serde", features = ["derive"], version = "1.0.210")
 crate.spec(package = "serde_json", version = "1.0.128")
@@ -87,26 +69,9 @@ crate.spec(package = "safetensors", version = "0.4.5")
 crate.spec(package = "half", version = "2.4.1")
 crate.spec(package = "memmap2", version = "0.9.5")
 
-# Benchmarking with Criterion
-crate.spec(package = "criterion", version = "0.5.1")
-
 # Logging and tracing
 crate.spec(package = "tracing", version = "0.1.40")
 crate.spec(package = "tracing-subscriber", features = ["env-filter"], version = "0.3.18")
-
-# CLI utilities
-crate.spec(package = "clap", features = ["derive"], version = "4.5.20")
-
-# Error handling
-crate.spec(package = "anyhow", version = "1.0.89")
-crate.spec(package = "thiserror", version = "1.0.64")
-
-# Numeric computing
-crate.spec(package = "ndarray", version = "0.16.1")
-crate.spec(package = "num", version = "0.4.3")
-
-# Rayon for data parallelism
-crate.spec(package = "rayon", version = "1.10.0")
 
 crate.from_specs()
 

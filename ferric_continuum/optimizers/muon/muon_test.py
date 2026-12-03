@@ -123,3 +123,6 @@ def test_muon_shape_mismatch_raises() -> None:
             weight_decay=0.0,
         )
 
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))

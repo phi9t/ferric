@@ -20,16 +20,7 @@ Ferric Continuum is a Bazel-built monorepo and is treated as a multi-context rep
 ├── CONTEXT-MAP.md
 ├── docs/adr/
 └── ferric_continuum/
-    ├── cuda_gym/
-    │   ├── CONTEXT.md
-    │   └── docs/adr/
     ├── cuda_kernels/
-    │   ├── CONTEXT.md
-    │   └── docs/adr/
-    ├── foundation/
-    │   ├── CONTEXT.md
-    │   └── docs/adr/
-    ├── hello/
     │   ├── CONTEXT.md
     │   └── docs/adr/
     ├── optimizers/

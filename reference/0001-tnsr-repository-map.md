@@ -10,7 +10,6 @@ A compact guide to where model semantics, execution, CUDA kernels, and paralleli
 | Model | `tnsr/src/qwen3.rs`, `qwen3_load.rs`, `bin/qwen3_infer.rs` | Builds and loads Qwen3, runs prefill and greedy generation | Real execution |
 | CUDA bridge | `tnsr/src/cuda_ffi.rs`, `cuda_kernels/` | Runs selected forward operations through a host-buffer C ABI | Real, but not GPU-resident |
 | Scaling lab | `tnsr/src/scaling/` | Computes FLOPs/bytes and simulates shards or collectives in one process | Analytical/simulated |
-| CUDA curriculum | `cuda_gym/lessons/`, `cuda_gym/challenges/` | Teaches and grades standalone kernel concepts | Real CUDA exercises |
 
 ## Qwen3 inference trace
 

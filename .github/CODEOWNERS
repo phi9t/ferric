@@ -31,12 +31,6 @@ requirements*.txt @USERNAME
 /.github/ @USERNAME
 /.github/workflows/ @USERNAME
 
-# Agents
-/agents/ @USERNAME
-
-# Foundation libraries
-/ferric_continuum/foundation/ @USERNAME
-
 # Configuration files
 /.clang-format @USERNAME
 /rustfmt.toml @USERNAME
