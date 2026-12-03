@@ -1,0 +1,20 @@
+#+TITLE: Refound Ferric around native inference, training and online RL
+#+TYPE: spec
+#+STATUS: implemented-on-canary
+
+* Outcome and authority
+Deliver a runnable redesign in an isolated Canary checkout. The approved direction is one dense Qwen3 implementation shared by native inference, training and synchronous online policy updates. The work changes a model invariant and introduces a checkpoint format, so this is a gated architectural change. Publication and merge remain human-controlled.
+
+* Behavioral contracts
+- Causal token targets use a one-token shift. Tied input/output weights share a single trainable leaf.
+- Cached single-sequence decoding agrees with dense full-prefix execution and rejects weights changed after cache creation.
+- Each rollout records prompt, completion, EOS/length termination, policy version and sampled-token behavior log-probabilities.
+- RLOO uses signed leave-one-out advantages and sums generated tokens. Updates reject stale rollouts and the CLI gates replay log-probability error.
+- Checkpoint at completed update boundaries. Split and uninterrupted executions must agree on named parameter bytes, policy version, and sampler state.
+- Distinguish physical CUDA primitives from the CPU full-model implementation. Verify the next port at block granularity before changing the default device path.
+
+* Acceptance evidence
+The repository carries executable unit, integration and CLI regression tests. Canary deployment evidence and logs are adjacent to the checkout. The active mission and future gates live in MISSION.md.
+
+* Source
+Based on phi9t/ferric ultron/mainline at 5d79f5e43675ee253baf51215fcc8587dd4d78c7.

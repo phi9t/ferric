@@ -34,6 +34,12 @@ fn runfile(path: &str) -> PathBuf {
         return Path::new(&runfiles_dir).join(path);
     }
 
+    if let (Some(manifest), Some(relative)) = (
+        option_env!("CARGO_MANIFEST_DIR"),
+        path.strip_prefix("ferric_continuum/tnsr/"),
+    ) {
+        return Path::new(manifest).join(relative);
+    }
     direct
 }
 

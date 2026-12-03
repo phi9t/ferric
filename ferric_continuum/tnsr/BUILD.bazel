@@ -26,13 +26,18 @@ _TNSR_SRCS = [
     "src/dtensor/trace.rs",
     "src/dtensor/wrapper.rs",
     "src/grad_mode.rs",
+    "src/gemm.rs",
     "src/inference.rs",
     "src/saved.rs",
     "src/tensor.rs",
     "src/typed.rs",
     "src/transformer.rs",
     "src/qwen3.rs",
+    "src/qwen3_decode.rs",
     "src/qwen3_load.rs",
+    "src/rl.rs",
+    "src/optim.rs",
+    "src/training_checkpoint.rs",
     "src/deepseek_v41/config.rs",
     "src/deepseek_v41/attention.rs",
     "src/deepseek_v41/checkpoint_io.rs",
@@ -100,6 +105,7 @@ rust_library(
         "@crates//:half",
         "@crates//:memmap2",
         "@crates//:safetensors",
+        "@crates//:serde",
         "@crates//:serde_json",
     ] + select({
         ":enable_cuda": [
@@ -109,6 +115,39 @@ rust_library(
         ],
         "//conditions:default": [],
     }),
+)
+
+rust_binary(
+    name = "ferric",
+    srcs = ["src/bin/ferric.rs"],
+    edition = "2021",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":tnsr",
+        "@crates//:serde_json",
+    ],
+)
+
+rust_test(
+    name = "rl_tests",
+    srcs = ["tests/rl_test.rs"],
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+rust_test(
+    name = "qwen3_decode_tests",
+    srcs = ["tests/qwen3_decode_test.rs"],
+    edition = "2021",
+    deps = [":tnsr"],
+)
+
+py_test(
+    name = "ferric_cli_test",
+    srcs = ["tests/ferric_cli_test.py"],
+    args = ["$(rootpath :ferric)"],
+    data = [":ferric"],
+    main = "tests/ferric_cli_test.py",
 )
 
 # End-to-end demo: no-checkpoint / whole-block / selective, emits /tmp/block.dot

@@ -15,7 +15,7 @@
 //! 5. **RoPE** with configurable base (Qwen3 uses 1e6) on Q and K.
 //! 6. **SwiGLU MLP**: `down_proj( silu(gate_proj(x)) * up_proj(x) )`.
 //!
-//! Full model: `embed → N × Qwen3Block → final RMSNorm → lm_head` (untied).
+//! Full model: `embed → N × Qwen3Block → final RMSNorm → lm_head`.
 //!
 //! Reference: HF `Qwen3Attention.forward` —
 //! <https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3/modeling_qwen3.py>
@@ -35,7 +35,7 @@ use crate::typed::{
 ///
 /// Defaults follow no specific checkpoint; pick a preset like
 /// [`Qwen3Config::qwen3_8b`] or build your own.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Qwen3Config {
     /// Vocabulary size for embeddings + LM head (HF embedding table may be
     /// padded; this is the logical token count).
@@ -107,6 +107,10 @@ impl Qwen3Config {
     }
 }
 
+fn zero_param(rows: usize, cols: usize, _: f32) -> Tensor {
+    Tensor::zeros(&[rows, cols]).requires_grad()
+}
+
 fn ones(n: usize) -> Tensor {
     Tensor::from_value(TensorValue::from_vec(Shape(vec![n]), vec![1.0; n]), true)
 }
@@ -164,6 +168,10 @@ struct ValidatedAttentionState {
 
 impl Qwen3Attention {
     pub fn new(cfg: &Qwen3Config) -> Self {
+        Self::new_with(cfg, param)
+    }
+
+    fn new_with(cfg: &Qwen3Config, init: fn(usize, usize, f32) -> Tensor) -> Self {
         let d = cfg.hidden_size;
         let scale = (d as f32).sqrt().recip() * 0.5;
         Self {
@@ -174,10 +182,10 @@ impl Qwen3Attention {
                 base: cfg.rope_theta,
                 start_pos: 0,
             },
-            wq: param(d, cfg.q_total(), scale),
-            wk: param(d, cfg.kv_total(), scale),
-            wv: param(d, cfg.kv_total(), scale),
-            wo: param(cfg.q_total(), d, scale),
+            wq: init(d, cfg.q_total(), scale),
+            wk: init(d, cfg.kv_total(), scale),
+            wv: init(d, cfg.kv_total(), scale),
+            wo: init(cfg.q_total(), d, scale),
             q_norm: ones(cfg.head_dim),
             k_norm: ones(cfg.head_dim),
         }
@@ -556,6 +564,17 @@ impl Qwen3Attention {
 
     /// `x`: `[B, T, D]` → output `[B, T, D]`.
     pub fn forward(&self, x: &Tensor) -> Tensor {
+        self.forward_with_gqa(x, self.rope_cfg, |q, k, v| {
+            gqa::gqa_attention(q, k, v, "gqa")
+        })
+    }
+
+    pub(crate) fn forward_with_gqa(
+        &self,
+        x: &Tensor,
+        rope_cfg: rope::RopeConfig,
+        attend: impl FnOnce(&Tensor, &Tensor, &Tensor) -> Tensor,
+    ) -> Tensor {
         let (b, t) = {
             let xv = x.inner.borrow();
             let sh = &xv.value.shape.0;
@@ -582,11 +601,11 @@ impl Qwen3Attention {
         let k4n = norm::rms_norm(&k4, &self.k_norm, "k_norm");
 
         // 4. RoPE on Q and K (V is not rotated).
-        let q4r = rope::rope(&q4n, self.rope_cfg, "q_rope");
-        let k4r = rope::rope(&k4n, self.rope_cfg, "k_rope");
+        let q4r = rope::rope(&q4n, rope_cfg, "q_rope");
+        let k4r = rope::rope(&k4n, rope_cfg, "k_rope");
 
         // 5. GQA causal attention.
-        let attn = gqa::gqa_attention(&q4r, &k4r, &v4, "gqa"); // [B,T,Hq,Dh]
+        let attn = attend(&q4r, &k4r, &v4); // [B,T,Hq,Dh]
 
         // 6. Flatten heads and bias-free output projection.
         let attn_flat = shape_ops::reshape(&attn, &[b, t, hq * dh], "attn_reshape");
@@ -718,13 +737,17 @@ pub struct Qwen3MLP {
 
 impl Qwen3MLP {
     pub fn new(cfg: &Qwen3Config) -> Self {
+        Self::new_with(cfg, param)
+    }
+
+    fn new_with(cfg: &Qwen3Config, init: fn(usize, usize, f32) -> Tensor) -> Self {
         let d = cfg.hidden_size;
         let f = cfg.intermediate_size;
         let scale = (d as f32).sqrt().recip() * 0.5;
         Self {
-            gate_proj: param(d, f, scale),
-            up_proj: param(d, f, scale),
-            down_proj: param(f, d, (f as f32).sqrt().recip() * 0.5),
+            gate_proj: init(d, f, scale),
+            up_proj: init(d, f, scale),
+            down_proj: init(f, d, (f as f32).sqrt().recip() * 0.5),
         }
     }
 
@@ -754,11 +777,15 @@ pub struct Qwen3Block {
 
 impl Qwen3Block {
     pub fn new(cfg: &Qwen3Config) -> Self {
+        Self::new_with(cfg, param)
+    }
+
+    fn new_with(cfg: &Qwen3Config, init: fn(usize, usize, f32) -> Tensor) -> Self {
         Self {
             input_layernorm: ones(cfg.hidden_size),
             post_attention_layernorm: ones(cfg.hidden_size),
-            self_attn: Qwen3Attention::new(cfg),
-            mlp: Qwen3MLP::new(cfg),
+            self_attn: Qwen3Attention::new_with(cfg, init),
+            mlp: Qwen3MLP::new_with(cfg, init),
         }
     }
 
@@ -770,9 +797,17 @@ impl Qwen3Block {
     }
 
     pub fn forward(&self, x: &Tensor) -> Tensor {
+        self.forward_with_attention(x, Qwen3Attention::forward)
+    }
+
+    pub(crate) fn forward_with_attention(
+        &self,
+        x: &Tensor,
+        attend: impl FnOnce(&Qwen3Attention, &Tensor) -> Tensor,
+    ) -> Tensor {
         // Pre-norm self-attention.
         let h = norm::rms_norm(x, &self.input_layernorm, "input_layernorm");
-        let a = self.self_attn.forward(&h);
+        let a = attend(&self.self_attn, &h);
         let x = basic::add(x, &a, "attn_residual");
 
         // Pre-norm SwiGLU MLP.
@@ -795,23 +830,34 @@ pub struct Qwen3Model {
     pub embed_tokens: Tensor, // [V, D]
     pub layers: Vec<Qwen3Block>,
     pub final_norm: Tensor, // [D]
-    /// LM head `[D, V]`.  When `tie_word_embeddings` is true this stores the
-    /// untied head transposed from `embed_tokens` at construction; callers
-    /// that want true weight sharing should pass `&embed_tokens.T` into
-    /// `cross_entropy` themselves.
+    /// Untied heads store [D,V]. A tied head is a second handle to the
+    /// [V,D] embedding leaf and uses its transpose in the output projection.
     pub lm_head: Tensor,
 }
 
 impl Qwen3Model {
     pub fn new(cfg: Qwen3Config) -> Self {
+        Self::new_with(cfg, param)
+    }
+
+    // Only checkpoint readers call this; every leaf is overwritten before publication.
+    pub(crate) fn for_loading(cfg: Qwen3Config) -> Self {
+        Self::new_with(cfg, zero_param)
+    }
+
+    fn new_with(cfg: Qwen3Config, init: fn(usize, usize, f32) -> Tensor) -> Self {
         let v = cfg.vocab_size;
         let d = cfg.hidden_size;
         let embed_scale = (d as f32).sqrt().recip() * 0.5;
-        let embed_tokens = param(v, d, embed_scale);
+        let embed_tokens = init(v, d, embed_scale);
         let final_norm = ones(d);
-        let lm_head = param(d, v, embed_scale);
+        let lm_head = if cfg.tie_word_embeddings {
+            embed_tokens.clone()
+        } else {
+            init(d, v, embed_scale)
+        };
         let layers = (0..cfg.num_hidden_layers)
-            .map(|_| Qwen3Block::new(&cfg))
+            .map(|_| Qwen3Block::new_with(&cfg, init))
             .collect();
         Self {
             cfg,
@@ -823,7 +869,10 @@ impl Qwen3Model {
     }
 
     pub fn parameters(&self) -> Vec<&Tensor> {
-        let mut p = vec![&self.embed_tokens, &self.final_norm, &self.lm_head];
+        let mut p = vec![&self.embed_tokens, &self.final_norm];
+        if !self.lm_head.shares_storage_with(&self.embed_tokens) {
+            p.push(&self.lm_head);
+        }
         for layer in &self.layers {
             p.extend(layer.parameters());
         }
@@ -839,7 +888,78 @@ impl Qwen3Model {
             let _ = li;
             h = layer.forward(&h);
         }
-        let h = norm::rms_norm(&h, &self.final_norm, "final_norm");
-        linear::linear(&h, &self.lm_head, "lm_head")
+        self.project_logits(&h)
+    }
+
+    pub(crate) fn project_logits(&self, hidden: &Tensor) -> Tensor {
+        let h = norm::rms_norm(hidden, &self.final_norm, "final_norm");
+        if self.lm_head.shares_storage_with(&self.embed_tokens) {
+            linear::linear_transposed_weight(&h, &self.lm_head, "lm_head")
+        } else {
+            linear::linear(&h, &self.lm_head, "lm_head")
+        }
+    }
+}
+
+#[cfg(test)]
+mod tied_weight_tests {
+    use super::*;
+    use crate::autograd::Engine;
+    use crate::ops::loss::cross_entropy;
+
+    #[test]
+    fn tied_embedding_accumulates_input_and_output_gradients_in_one_sgd_update() {
+        let cfg = Qwen3Config {
+            vocab_size: 3,
+            hidden_size: 2,
+            num_hidden_layers: 0,
+            ..Qwen3Config::tiny()
+        };
+        let tied = Qwen3Model::new(cfg.clone());
+        let untied = Qwen3Model::new(Qwen3Config {
+            tie_word_embeddings: false,
+            ..cfg
+        });
+        assert!(tied.embed_tokens.shares_storage_with(&tied.lm_head));
+        assert!(!untied.embed_tokens.shares_storage_with(&untied.lm_head));
+        assert_eq!(tied.parameters().len(), 2);
+        assert_eq!(untied.parameters().len(), 3);
+
+        let embedding = TensorValue::from_vec(Shape(vec![3, 2]), vec![1., 0.5, -1., 2., 0.3, -0.8]);
+        tied.embed_tokens.inner.borrow_mut().value = embedding.clone();
+        untied.embed_tokens.inner.borrow_mut().value = embedding.clone();
+        untied.lm_head.inner.borrow_mut().value =
+            TensorValue::from_vec(Shape(vec![2, 3]), vec![1., -1., 0.3, 0.5, 2., -0.8]);
+
+        let tied_logits = tied.forward(&[1, 1], 1, 2);
+        let untied_logits = untied.forward(&[1, 1], 1, 2);
+        for (a, b) in tied_logits
+            .value()
+            .data
+            .iter()
+            .zip(untied_logits.value().data.iter())
+        {
+            assert!((a - b).abs() < 1e-5);
+        }
+        for logits in [&tied_logits, &untied_logits] {
+            Engine::new().backward(&cross_entropy(logits, &[2, 0], "ce"));
+        }
+
+        let input_grad = untied.embed_tokens.grad().unwrap();
+        let output_grad = untied.lm_head.grad().unwrap();
+        let combined = tied.embed_tokens.grad().unwrap();
+        assert!(input_grad.data.iter().any(|g| g.abs() > 1e-4));
+        assert!(output_grad.data.iter().any(|g| g.abs() > 1e-4));
+        crate::optim::sgd_step(&tied.parameters(), 0.05).unwrap();
+        let updated = tied.lm_head.value();
+        for v in 0..3 {
+            for d in 0..2 {
+                let i = v * 2 + d;
+                let expected = input_grad.data[i] + output_grad.data[d * 3 + v];
+                assert!((combined.data[i] - expected).abs() < 1e-5);
+                assert!((updated.data[i] - (embedding.data[i] - 0.05 * expected)).abs() < 1e-5);
+            }
+        }
+        assert_eq!(tied.lm_head.inner.borrow().version, 1);
     }
 }

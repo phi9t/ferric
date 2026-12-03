@@ -1,20 +1,27 @@
-# Mission: Use `tnsr` to Research Foundation-Model Parallelism
+# Ferric’s research goal
 
-## Why
-Use the small, readable `tnsr` stack as a research vehicle for understanding and experimenting with foundation-model parallelism across both training and inference. The aim is to connect model math, CUDA execution, memory movement, and distributed communication rather than treating parallelism as a framework black box.
+Own enough of model inference and training to inspect a complete online policy update. A researcher should be able to follow a token from a Qwen3 K/V cache, through its sampling probability and reward, to a gradient in the same parameter store and the next checkpoint.
 
-## Success looks like
-- Trace a Qwen3 forward or backward operation from the Rust model API to its CPU or CUDA implementation.
-- Explain which `tnsr` paths execute real work and which only estimate or simulate parallel execution.
-- Measure compute, memory, and communication costs and use them to choose among data, sharded-data, tensor, and pipeline parallelism.
-- Extend `tnsr` with a small, validated parallel training or inference experiment whose limitations are explicit.
+## Design decisions
 
-## Constraints
-- Begin with repository-grounded experiments that remain small enough to inspect end to end.
-- Treat correctness and measured data movement as prerequisites for performance conclusions.
-- Lessons and references must be readable as Markdown on a remote machine, without a browser.
-- Current CUDA, Rust, C++, Bazel, and distributed-systems proficiency has not yet been established; lesson depth should adapt from demonstrated work.
+- Start with one dense model family and one Rust process. Full-sequence reference execution, cached generation and replay share model parameters. Train tied embedding/output weights as one leaf.
+- Keep the first optimizer stateless and the sampler checkpointable. SGD and REINFORCE with a leave-one-out baseline make the update and continuation easy to verify.
+- Keep token IDs at the learning boundary. The model loader adapts HF projection and rotary layouts once. Model files hold weights and resumable state. Datasets and reward functions belong to the experiment.
+- Retain the CPU FP32 path as the numerical reference when accelerating model execution. Keep the existing full models, operation tracing, distributed simulations and analytical scaling models as first-class research tools. Prefer readable executable derivations over compact code: retain explicit per-activation forward/backward implementations and distinct attention implementations, even where some mathematics is repeated. Remove accidental duplication and infrastructure overhead, not observable behavior, independent verification, or explanatory structure.
 
-## Out of scope
-- Turning `tnsr` immediately into a production-scale distributed framework.
-- Unrelated `hello`, `foundation`, and Muon optimizer modules unless they unblock the mission.
+## Performance discipline
+
+Use the same model revision, precision, token IDs, hardware and benchmark seam when comparing versions. Report cold and warm prefill separately; measure decode, forward, backward, optimizer and loading individually. Count all source, including new native backend code. Do not report moving a module behind a feature flag as a line-count reduction. Source size is a diagnostic, not an optimization constraint that overrides clarity.
+
+The optional cuBLAS GEMM backend caches immutable FP32 weights, including the tied output embedding. Activations and gradients remain host-resident. This is a transitional acceleration path, not the device-resident learning release gate.
+
+## Release gates
+
+| Milestone | Evidence required |
+| --- | --- |
+| Native learning loop | On tiny dense Qwen3, show decreasing causal loss, growing held-out expected reward, cached/full-prefix logit parity, and exact checkpoint resume. Check the RLOO gradient by enumerating a small policy. |
+| Real-checkpoint inference | Pin an upstream Qwen3-0.6B revision and compare the full vocabulary at identical prompt IDs to an independent reference. Record maximum error, argmax and runtime environment. |
+| Device-resident learning | First compare repeated resident matmul, MSE backward and SGD to a CPU reference on physical hardware. Then port an entire Qwen3 block including backward and optimizer, and compare intermediate values, gradients, updates and device-copy counts. |
+| Device-resident online RL | Run rollouts and updates from one device-resident policy with versioned caches. Report tokens/s for prefill and decode separately, learning tokens/s, peak bytes and bytes crossing the host boundary per step. |
+
+Promote a new model, optimizer, parallelism mechanism or serving feature when an experiment needs it and the preceding reference can verify it.

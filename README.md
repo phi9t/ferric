@@ -1,43 +1,78 @@
-# Ferric Continuum
+# Ferric
 
-[![CI](https://github.com/phi9t/ferric_continuum/actions/workflows/ci.yml/badge.svg?branch=ultron/mainline)](https://github.com/phi9t/ferric_continuum/actions/workflows/ci.yml)
+Ferric is a small native stack for training a dense Qwen3 language model, generating from its weights, and updating those weights from sampled rewards. The Rust `tnsr` crate owns the model, reverse-mode autodiff, optimizer, sampler, and token log-probabilities. One process alternates between inference and learning.
 
-*Forging performance through parallelism and precision — in C++ and Rust.*
+## Run the learning loop
 
-Ferric Continuum is a multi-language systems playground built with Bazel. It focuses on side-by-side C++/Rust examples, clear teaching artifacts, and a Python/C++ optimizer prototype.
+From the repository root, build the CPU reference and create a small token corpus. A fresh run initializes the two-layer, 16-wide Qwen3 fixture with an 11-token vocabulary. Use a local, single-file Hugging Face dense Qwen3 model directory as `--model` to start from compatible weights.
 
-The repo name nods to a line in *Use of Weapons* about Minds blurring the boundary between tactics and strategy:
+```sh
+cargo build --release -p tnsr --bin ferric
+f=./target/release/ferric
+work=$(mktemp -d)
+printf '1 4 7\n2 4 7\n3 4 7\n' > "$work/corpus"
+printf '0 4 | 7\n5 4 | 7\n6 4 | 7\n' > "$work/rewards"
+printf '8 4 | 7\n9 4 | 7\n' > "$work/heldout"
 
-> “The Minds did not assume such distinctions; to them, there was no cut-off between the two. Tactics cohered into strategy, strategy disintegrated into tactics, in the sliding scale of their dialectical moral algebra.”
-
-In that spirit, this codebase blends C++, Rust, and Python so tensor work can flow across the stack without hard cutoffs between systems-level kernels, safe concurrency, and high-level orchestration.
-
----
-
-## What Lives Here
-
-- **Collocated C++ and Rust examples** in `ferric_continuum/hello` and `ferric_continuum/foundation`.
-- **Foundation modules** covering value semantics, move semantics, parameter passing, smart pointers/RAII, and constructor rules.
-- **`tnsr` Rust tensor/transformer library** in `ferric_continuum/tnsr`: reverse-mode
-  autograd, transformer blocks, and a HuggingFace-verified inference path for
-  Qwen3 and DeepSeek-V4.1-Flash (text, multimodal, and DSpark speculative waves).
-- **Muon optimizer prototype** in `ferric_continuum/optimizers/muon` using a C++ backend exposed to Python via pybind11.
-- **CUDA gym** in `ferric_continuum/cuda_gym` (lessons + challenges) and shared kernels in `ferric_continuum/cuda_kernels`, with an opt-in GPU forward path for `tnsr`.
-- **Bazel-first workflows** for builds, tests, and demos.
-
----
-
-## Quick Start
-
-```bash
-# Build everything
-bazel build //...
-
-# Run all tests
-bazel test //...
+"$f" pretrain --data "$work/corpus" --steps 5 --lr 0.04 --seed 42 --out "$work/base.st"
+"$f" rl --model "$work/base.st" --data "$work/rewards" --eval "$work/heldout" \
+  --steps 10 --group-size 12 --lr 0.06 --out "$work/policy.st"
+"$f" generate --model "$work/policy.st" --prompt 8,4 --tokens 6 --seed 4721
 ```
 
----
+Each command writes one JSON result. Pretraining reports per-token negative log-likelihood. RL reports both sampled training reward and the exact expected reward of the model on the evaluation prompts. In this example, the latter is the probability of producing token 7 averaged over two unseen prefixes ending in token 4. This is a learning-loop fixture.
+
+For Bazel, build `//ferric_continuum/tnsr:ferric` and use `bazel-bin/ferric_continuum/tnsr/ferric` for the same commands. Both training commands accept a native checkpoint file as `--model` and `--out`. The file contains the config, weights, number of completed updates, and sampler state. Resuming with identical data and hyperparameters continues the row schedule and random stream. An explicit `--seed` starts a new sampling stream.
+
+## How the loop works
+
+| Path | Execution contract |
+| --- | --- |
+| Pretrain | Read one whitespace-separated token sequence per line, select rows cyclically by update count, predict shifted targets, average cross-entropy over the row, and apply SGD. |
+| Generate | Prefill a causal prompt, then append to each layer’s K/V cache. Sample at temperature 1 over the full vocabulary. Optional EOS is included in the completion. |
+| Online RL | For each `prompt IDs &#124; answer IDs` row, sample a group at a fixed horizon equal to the supplied answer length. Give one terminal reward for an exact match. Replay sampled tokens under the same policy version and differentiate their summed log-probabilities with a leave-one-out reward baseline. |
+| Custom rewards | Use `tnsr::rl::rollout` and `rloo_loss` with your own scalar verifier. Each group shares a prompt and policy version. The loss excludes prompt tokens, includes a sampled EOS, and supports different completion lengths. |
+| CUDA | The separate `cuda_kernels/resident` test holds inputs, weights, gradients and a loss history on one device across 40 linear-regression updates. It is a device-execution milestone. The default learning loop runs on CPU; the optional cuBLAS path below accelerates its forward and backward matrix products. |
+
+## Accelerated learning and research traces
+
+On Linux with a CUDA-capable GPU and a CUDA toolkit containing cuBLAS:
+
+```sh
+export CUDA_HOME=/path/to/cuda
+ferric_continuum/tnsr/native/build_cuda_gemm.sh "$PWD/libferric_cuda_gemm.so"
+export LD_LIBRARY_PATH="$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}"
+export FERRIC_GEMM_LIBRARY="$PWD/libferric_cuda_gemm.so"
+export FERRIC_GEMM_STATS=1
+cargo run --release -p tnsr --example learning_bench -- /path/to/Qwen3-0.6B
+```
+
+The benchmark expects the Qwen3-0.6B vocabulary and uses fixed token IDs. The backend shares one row-major GEMM implementation across forward and both VJPs, caches immutable large weight buffers and invalidates them on mutation. It does not keep all activations or optimizer state resident. CUDA backend initialization/execution errors are explicit. Unset `FERRIC_GEMM_LIBRARY` to use the default CPU implementation.
+
+The model and distributed tracing entry points remain unchanged:
+
+```sh
+cargo run --release -p tnsr --bin qwen3_op_trace
+cargo run --release -p tnsr --bin dtensor_trace_dump
+cargo run --release -p tnsr --bin dtensor_trace_dump -- --inject-failure
+```
+
+## Verification
+
+```sh
+cargo test -p tnsr
+python3 ferric_continuum/tnsr/tests/ferric_cli_test.py ./target/release/ferric
+bazel test //ferric_continuum/tnsr:lib_tests //ferric_continuum/tnsr:qwen3_decode_tests \
+  //ferric_continuum/tnsr:rl_tests //ferric_continuum/tnsr:ferric_cli_test
+```
+
+The CLI regression compares every saved tensor byte after split and uninterrupted runs. The numerical reference builds tiny Hugging Face checkpoints and checks next-token logits, cached action log-probabilities and an optimizer update against independent NumPy math. Run `tools/verify_qwen3_numpy.py --help` from `ferric_continuum/tnsr` for its inputs.
+
+See [MISSION.md](MISSION.md) for the release gates and [the tensor crate](ferric_continuum/tnsr/README.md) for the existing model and autograd internals.
+
+## Other work in this repository
+
+The monorepo also contains the C++/Rust foundation examples, a Muon optimizer prototype, CUDA lessons, DeepSeek experiments, and distributed-training simulations. Their original entry points follow.
 
 ## Examples
 

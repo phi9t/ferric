@@ -1,0 +1,30 @@
+#+TITLE: Ferric capability-preserving simplification and acceleration
+#+STATUS: open
+* Intent
+Retain full model implementations (including DeepSeek), typed and raw executable derivations, graph tracing, cost and distributed simulators, public entry points, and all correctness tests. No source relocation or feature-gating may count as reduction. Seek actual deletion of redundant implementation and duplication. Measure code scope honestly and compare identical workloads and precision. 50% and 100x are targets, not permission to delete useful research.
+* Slice
+Share mechanical activation autograd plumbing; share parameter schema across native and HF Qwen3 checkpoint I/O; preserve independent typed/raw attention derivations while factoring repeated typed projection and repeated raw projection; deduplicate byte-identical reference files only. Accelerate via one row-major GEMM with optional cached FP32 cuBLAS; no implicit GPU failure fallback. No claim of full GPU-resident execution. Existing user-approved design plus latest explicit constraint; no commit or publication. Named skills/reviewer not available in this tool environment.
+* Verification
+All preexisting Rust tests, CLI resume and heldout reward, tiny reference gradients, HF full-vocabulary logits, cached/uncached parity, performance evidence and actual physical source LOC. Keep independent oracle.
+
+* Clarification from maintainer (2026-12-02 Pacific)
+Clarity takes precedence over line count. Restore standalone activation
+implementations and separate ordinary/context-parallel attention derivations
+(including typed and untyped variants); keep independent verification.
+Retain GPU GEMM acceleration and loading optimizations. Preserve public APIs
+and verify full CPU regression, CLI and tracing; requalify the accelerated
+path on the real model. This supersedes earlier activation/attention
+consolidation intent.
+
+* Host SGD memory
+Short path, one internal optimizer change. Preserve the SGD equation,
+whole-step validation, immutable snapshots, tied weights and cache
+invalidation. Reuse the value buffer when ownership permits. Compare
+real-model process peak RSS and training times with the preceding revision,
+and verify a real online RL checkpoint against the old implementation.
+
+Measured on Canary with FP32 Qwen3-0.6B, an i5-7600K and one GTX 1070 Ti.
+Median of three runs per revision, fixed five-token learning_bench:
+SGD 1832.426 to 801.731 ms, full training step 3848.524 to 2816.531 ms,
+peak process RSS 7.00 to 5.94 GiB. The old and new online RLOO binaries
+produced byte-identical checkpoints after one eight-completion group.

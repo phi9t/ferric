@@ -23,6 +23,15 @@ path = "src/bin/qwen3_generate.rs"
 name = "qwen3_infer"
 path = "src/bin/qwen3_infer.rs"
 
+# Cargo mirrors the GPU tags on these Bazel-only CUDA tests.
+[[test]]
+name = "cuda_forward_test"
+required-features = ["cuda"]
+
+[[test]]
+name = "deepseek_v41_cuda_forward_test"
+required-features = ["cuda"]
+
 [lib]
 name = "tnsr"
 path = "src/lib.rs"
@@ -31,7 +40,8 @@ path = "src/lib.rs"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 serde_json = "1.0"
-safetensors = "0.8"
+safetensors = "0.4.5"
+serde = { version = "1", features = ["derive"] }
 half = "2.4"
 memmap2 = "0.9"
 
