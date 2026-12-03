@@ -77,6 +77,7 @@ pub enum OpKind {
     AttentionMix,
     Dropout,
     CrossEntropy,
+    SelectedLogProbs,
     Reshape,
     Split,
     Rope,

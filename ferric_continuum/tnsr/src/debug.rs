@@ -649,6 +649,7 @@ fn op_kind_name(kind: OpKind) -> &'static str {
         OpKind::Softmax => "Softmax",
         OpKind::AttentionMix => "AttentionMix",
         OpKind::Dropout => "Dropout",
+        OpKind::SelectedLogProbs => "SelectedLogProbs",
         OpKind::CrossEntropy => "CrossEntropy",
         OpKind::Reshape => "Reshape",
         OpKind::Split => "Split",

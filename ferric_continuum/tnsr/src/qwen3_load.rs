@@ -67,7 +67,32 @@ impl Qwen3Config {
             json.get(k).and_then(|v| v.as_bool()).unwrap_or(default)
         };
 
-        Ok(Qwen3Config {
+        if json
+            .get("model_type")
+            .and_then(|v| v.as_str())
+            .is_some_and(|t| t != "qwen3")
+            || json
+                .get("hidden_act")
+                .and_then(|v| v.as_str())
+                .is_some_and(|a| a != "silu")
+            || json
+                .get("rms_norm_eps")
+                .and_then(|v| v.as_f64())
+                .is_some_and(|eps| eps as f32 != 1e-6)
+            || json.get("rope_scaling").is_some_and(|v| !v.is_null())
+            || json
+                .get("layer_types")
+                .and_then(|v| v.as_array())
+                .is_some_and(|layers| layers.iter().any(|v| v.as_str() != Some("full_attention")))
+            || b("use_sliding_window", false)
+        {
+            return Err(
+                "unsupported Qwen3 architecture, normalization, RoPE, or attention configuration"
+                    .into(),
+            );
+        }
+
+        let config = Qwen3Config {
             vocab_size: u("vocab_size")?,
             num_hidden_layers: u("num_hidden_layers")?,
             hidden_size: u("hidden_size")?,
@@ -78,7 +103,27 @@ impl Qwen3Config {
             rope_theta: f("rope_theta")?,
             attention_bias: b("attention_bias", false),
             tie_word_embeddings: b("tie_word_embeddings", false),
-        })
+        };
+        if config.attention_bias {
+            return Err("attention_bias=true is unsupported for Qwen3".into());
+        }
+        if [
+            config.vocab_size,
+            config.hidden_size,
+            config.intermediate_size,
+            config.num_attention_heads,
+            config.num_key_value_heads,
+            config.head_dim,
+        ]
+        .contains(&0)
+            || config.num_attention_heads % config.num_key_value_heads != 0
+            || config.head_dim % 2 != 0
+            || !config.rope_theta.is_finite()
+            || config.rope_theta <= 0.0
+        {
+            return Err("invalid dense Qwen3 dimensions or rope_theta".into());
+        }
+        Ok(config)
     }
 }
 
@@ -210,8 +255,161 @@ fn set_param(dst: &Tensor, name: &str, shape: &[usize], data: Vec<f32>) -> Resul
         ));
     }
     expect_numel(name, data.len(), shape.iter().product::<usize>())?;
+    if data.iter().any(|value| !value.is_finite()) {
+        return Err(format!("nonfinite value in checkpoint tensor `{name}`"));
+    }
     dst.inner.borrow_mut().value = TensorValue::from_vec(Shape(shape.to_vec()), data);
     Ok(())
+}
+
+// The checkpoint schema is independent of the current live leaf shapes.
+// Both native save/load and HF adaptation enumerate exactly these parameters.
+#[derive(Clone, Copy)]
+enum HfLayout {
+    Identity,
+    Transpose,
+    RotatedProjection(usize),
+    RotatedScale,
+}
+
+pub(crate) struct ParameterSpec<'a> {
+    pub native_name: String,
+    hf_name: String,
+    pub tensor: &'a Tensor,
+    pub shape: Vec<usize>,
+    layout: HfLayout,
+}
+
+pub(crate) fn parameter_specs(model: &Qwen3Model) -> Vec<ParameterSpec<'_>> {
+    use HfLayout::*;
+    let c = &model.cfg;
+    let (d, f, v, dh) = (c.hidden_size, c.intermediate_size, c.vocab_size, c.head_dim);
+    let (q, kv) = (c.q_total(), c.kv_total());
+    let mut result = vec![];
+    let mut add = |native_name: String, hf_name: String, tensor, shape, layout| {
+        result.push(ParameterSpec {
+            native_name,
+            hf_name,
+            tensor,
+            shape,
+            layout,
+        });
+    };
+    add(
+        "embed_tokens".into(),
+        "model.embed_tokens.weight".into(),
+        &model.embed_tokens,
+        vec![v, d],
+        Identity,
+    );
+    add(
+        "final_norm".into(),
+        "model.norm.weight".into(),
+        &model.final_norm,
+        vec![d],
+        Identity,
+    );
+    if !c.tie_word_embeddings {
+        add(
+            "lm_head".into(),
+            "lm_head.weight".into(),
+            &model.lm_head,
+            vec![d, v],
+            Transpose,
+        );
+    }
+    for (i, l) in model.layers.iter().enumerate() {
+        let a = &l.self_attn;
+        let m = &l.mlp;
+        for (native, hf, tensor, shape, layout) in [
+            (
+                "input_layernorm",
+                "input_layernorm",
+                &l.input_layernorm,
+                vec![d],
+                Identity,
+            ),
+            (
+                "post_attention_layernorm",
+                "post_attention_layernorm",
+                &l.post_attention_layernorm,
+                vec![d],
+                Identity,
+            ),
+            (
+                "self_attn.wq",
+                "self_attn.q_proj",
+                &a.wq,
+                vec![d, q],
+                RotatedProjection(c.num_attention_heads),
+            ),
+            (
+                "self_attn.wk",
+                "self_attn.k_proj",
+                &a.wk,
+                vec![d, kv],
+                RotatedProjection(c.num_key_value_heads),
+            ),
+            (
+                "self_attn.wv",
+                "self_attn.v_proj",
+                &a.wv,
+                vec![d, kv],
+                Transpose,
+            ),
+            (
+                "self_attn.wo",
+                "self_attn.o_proj",
+                &a.wo,
+                vec![q, d],
+                Transpose,
+            ),
+            (
+                "self_attn.q_norm",
+                "self_attn.q_norm",
+                &a.q_norm,
+                vec![dh],
+                RotatedScale,
+            ),
+            (
+                "self_attn.k_norm",
+                "self_attn.k_norm",
+                &a.k_norm,
+                vec![dh],
+                RotatedScale,
+            ),
+            (
+                "mlp.gate_proj",
+                "mlp.gate_proj",
+                &m.gate_proj,
+                vec![d, f],
+                Transpose,
+            ),
+            (
+                "mlp.up_proj",
+                "mlp.up_proj",
+                &m.up_proj,
+                vec![d, f],
+                Transpose,
+            ),
+            (
+                "mlp.down_proj",
+                "mlp.down_proj",
+                &m.down_proj,
+                vec![f, d],
+                Transpose,
+            ),
+        ] {
+            add(
+                format!("layers.{i}.{native}"),
+                format!("model.layers.{i}.{hf}.weight"),
+                tensor,
+                shape,
+                layout,
+            );
+        }
+    }
+    result
 }
 
 /// Load a Hugging Face Qwen3 checkpoint directory into a [`Qwen3Model`].
@@ -222,7 +420,6 @@ fn set_param(dst: &Tensor, name: &str, shape: &[usize], data: Vec<f32>) -> Resul
 /// [`grad_mode::NoGradGuard`](crate::grad_mode::NoGradGuard)).
 pub fn load_qwen3(model_dir: &Path) -> Result<Qwen3Model, String> {
     let cfg = Qwen3Config::from_hf_json(&model_dir.join("config.json"))?;
-    let model = Qwen3Model::new(cfg.clone());
 
     let st_path = model_dir.join("model.safetensors");
     let raw = fs::read(&st_path).map_err(|e| format!("read {}: {e}", st_path.display()))?;
@@ -235,146 +432,60 @@ pub fn load_qwen3(model_dir: &Path) -> Result<Qwen3Model, String> {
     let dh = cfg.head_dim;
     let v = cfg.vocab_size;
 
-    let get_shaped = |name: &str| -> Result<(Vec<f32>, Vec<usize>), String> {
+    // Bound allocation by checkpoint contents. Supported dtypes require at
+    // least two bytes per scalar. Saturation handles oversized config fields.
+    let heads = hq.saturating_add(hk).saturating_mul(dh);
+    let per_layer = d
+        .saturating_mul(heads)
+        .saturating_mul(2)
+        .saturating_add(d.saturating_mul(f).saturating_mul(3))
+        .saturating_add(d.saturating_add(dh).saturating_mul(2));
+    let total = v
+        .saturating_mul(d)
+        .saturating_mul(if cfg.tie_word_embeddings { 1 } else { 2 })
+        .saturating_add(d)
+        .saturating_add(per_layer.saturating_mul(cfg.num_hidden_layers));
+    if total > raw.len() / 2 {
+        return Err("HF Qwen3 dimensions exceed checkpoint payload".into());
+    }
+    if !cfg.tie_word_embeddings && st.tensor("lm_head.weight").is_err() {
+        return Err("untied Qwen3 checkpoint is missing lm_head.weight".into());
+    }
+    let model = Qwen3Model::for_loading(cfg.clone());
+
+    let get_exact = |name: &str, expected: &[usize]| -> Result<Vec<f32>, String> {
         let view = st
             .tensor(name)
             .map_err(|e| format!("tensor `{name}`: {e}"))?;
-        let shape = view.shape().to_vec();
-        Ok((view_to_f32(&view)?, shape))
+        expect_shape(name, view.shape(), expected)?;
+        view_to_f32(&view)
     };
-    let get_exact = |name: &str, expected: &[usize]| -> Result<Vec<f32>, String> {
-        let (data, shape) = get_shaped(name)?;
-        expect_shape(name, &shape, expected)?;
-        Ok(data)
-    };
-
-    // embed_tokens [V, D] — copy as-is.
-    set_param(
-        &model.embed_tokens,
-        "model.embed_tokens.weight",
-        &[v, d],
-        get_exact("model.embed_tokens.weight", &[v, d])?,
-    )?;
-
-    // lm_head [D, V] — transpose of HF lm_head.weight [V, D] (tied fallback to
-    // transpose of embed_tokens).
-    let lm_head = if st.tensor("lm_head.weight").is_ok() {
-        let (w, sh) = get_shaped("lm_head.weight")?; // [V, D]
-        expect_shape("lm_head.weight", &sh, &[v, d])?;
-        transpose_2d("lm_head.weight", &w, v, d)?
-    } else {
-        let emb = get_exact("model.embed_tokens.weight", &[v, d])?; // [V, D]
-        transpose_2d("model.embed_tokens.weight", &emb, v, d)?
-    };
-    set_param(&model.lm_head, "lm_head.weight", &[d, v], lm_head)?;
-
-    // final norm [D].
-    set_param(
-        &model.final_norm,
-        "model.norm.weight",
-        &[d],
-        get_exact("model.norm.weight", &[d])?,
-    )?;
-
-    for (li, layer) in model.layers.iter().enumerate() {
-        let p = |s: &str| format!("model.layers.{li}.{s}");
-
-        // RMSNorm gammas [D] — copy as-is.
-        let input_norm_name = p("input_layernorm.weight");
-        set_param(
-            &layer.input_layernorm,
-            &input_norm_name,
-            &[d],
-            get_exact(&input_norm_name, &[d])?,
-        )?;
-        let post_attn_norm_name = p("post_attention_layernorm.weight");
-        set_param(
-            &layer.post_attention_layernorm,
-            &post_attn_norm_name,
-            &[d],
-            get_exact(&post_attn_norm_name, &[d])?,
-        )?;
-
-        // q_proj: HF [Hq*Dh, D] -> transpose [D, Hq*Dh] -> interleave head cols.
-        let q_proj_name = p("self_attn.q_proj.weight");
-        let (wq, sq) = get_shaped(&q_proj_name)?;
-        expect_shape(&q_proj_name, &sq, &[hq * dh, d])?;
-        let wq_t = transpose_2d(&q_proj_name, &wq, hq * dh, d)?; // [D, Hq*Dh]
-        let wq_i = interleave_headdim(&q_proj_name, &wq_t, d, hq, dh)?;
-        set_param(&layer.self_attn.wq, &q_proj_name, &[d, hq * dh], wq_i)?;
-
-        // k_proj: HF [Hk*Dh, D] -> transpose [D, Hk*Dh] -> interleave head cols.
-        let k_proj_name = p("self_attn.k_proj.weight");
-        let (wk, sk) = get_shaped(&k_proj_name)?;
-        expect_shape(&k_proj_name, &sk, &[hk * dh, d])?;
-        let wk_t = transpose_2d(&k_proj_name, &wk, hk * dh, d)?; // [D, Hk*Dh]
-        let wk_i = interleave_headdim(&k_proj_name, &wk_t, d, hk, dh)?;
-        set_param(&layer.self_attn.wk, &k_proj_name, &[d, hk * dh], wk_i)?;
-
-        // v_proj: HF [Hk*Dh, D] -> transpose [D, Hk*Dh]; NO permute (V unroped).
-        let v_proj_name = p("self_attn.v_proj.weight");
-        let (wv, sv) = get_shaped(&v_proj_name)?;
-        expect_shape(&v_proj_name, &sv, &[hk * dh, d])?;
-        let wv_t = transpose_2d(&v_proj_name, &wv, hk * dh, d)?;
-        set_param(&layer.self_attn.wv, &v_proj_name, &[d, hk * dh], wv_t)?;
-
-        // o_proj: HF [D, Hq*Dh] -> transpose [Hq*Dh, D]; NO permute.
-        let o_proj_name = p("self_attn.o_proj.weight");
-        let (wo, so) = get_shaped(&o_proj_name)?;
-        expect_shape(&o_proj_name, &so, &[d, hq * dh])?;
-        let wo_t = transpose_2d(&o_proj_name, &wo, d, hq * dh)?;
-        set_param(&layer.self_attn.wo, &o_proj_name, &[hq * dh, d], wo_t)?;
-
-        // q_norm / k_norm [Dh] — interleave to match the permuted Q/K axis.
-        let q_norm_name = p("self_attn.q_norm.weight");
-        let qn = get_exact(&q_norm_name, &[dh])?;
-        set_param(
-            &layer.self_attn.q_norm,
-            &q_norm_name,
-            &[dh],
-            interleave_gamma(&q_norm_name, &qn, dh)?,
-        )?;
-        let k_norm_name = p("self_attn.k_norm.weight");
-        let kn = get_exact(&k_norm_name, &[dh])?;
-        set_param(
-            &layer.self_attn.k_norm,
-            &k_norm_name,
-            &[dh],
-            interleave_gamma(&k_norm_name, &kn, dh)?,
-        )?;
-
-        // gate_proj / up_proj: HF [F, D] -> transpose [D, F].
-        let gate_proj_name = p("mlp.gate_proj.weight");
-        let (gate, sg) = get_shaped(&gate_proj_name)?;
-        expect_shape(&gate_proj_name, &sg, &[f, d])?;
-        set_param(
-            &layer.mlp.gate_proj,
-            &gate_proj_name,
-            &[d, f],
-            transpose_2d(&gate_proj_name, &gate, f, d)?,
-        )?;
-        let up_proj_name = p("mlp.up_proj.weight");
-        let (up, su) = get_shaped(&up_proj_name)?;
-        expect_shape(&up_proj_name, &su, &[f, d])?;
-        set_param(
-            &layer.mlp.up_proj,
-            &up_proj_name,
-            &[d, f],
-            transpose_2d(&up_proj_name, &up, f, d)?,
-        )?;
-
-        // down_proj: HF [D, F] -> transpose [F, D].
-        let down_proj_name = p("mlp.down_proj.weight");
-        let (down, sd) = get_shaped(&down_proj_name)?;
-        expect_shape(&down_proj_name, &sd, &[d, f])?;
-        set_param(
-            &layer.mlp.down_proj,
-            &down_proj_name,
-            &[f, d],
-            transpose_2d(&down_proj_name, &down, d, f)?,
-        )?;
+    for spec in parameter_specs(&model) {
+        let name = spec.hf_name.as_str();
+        let shape = spec.shape.as_slice();
+        let values = match spec.layout {
+            HfLayout::Identity => get_exact(name, shape)?,
+            HfLayout::RotatedScale => interleave_gamma(name, &get_exact(name, shape)?, dh)?,
+            HfLayout::Transpose | HfLayout::RotatedProjection(_) => {
+                let (rows, cols) = (shape[1], shape[0]);
+                let transposed = transpose_2d(name, &get_exact(name, &[rows, cols])?, rows, cols)?;
+                match spec.layout {
+                    HfLayout::RotatedProjection(heads) => {
+                        interleave_headdim(name, &transposed, cols, heads, dh)?
+                    }
+                    _ => transposed,
+                }
+            }
+        };
+        set_param(spec.tensor, name, shape, values)?;
     }
-
+    // Tied checkpoints may include a redundant explicit output head.
+    if cfg.tie_word_embeddings && st.tensor("lm_head.weight").is_ok() {
+        let head = get_exact("lm_head.weight", &[v, d])?;
+        if head.as_slice() != model.embed_tokens.value().data.as_slice() {
+            return Err("tied lm_head.weight differs from model.embed_tokens.weight".into());
+        }
+    }
     Ok(model)
 }
 
@@ -552,6 +663,63 @@ mod tests {
             interleave_gamma("test", &g, 4).unwrap(),
             vec![1.0, 3.0, 2.0, 4.0]
         );
+    }
+
+    #[test]
+    fn load_tied_checkpoint_with_implicit_embedding_head() {
+        let dir = unique_tmp_model_dir("implicit-tied-head");
+        write_tiny_config(&dir);
+        let mut tensors = tiny_tensor_map();
+        tensors.retain(|(name, _)| name != "lm_head.weight");
+        write_safetensors(&dir, tensors);
+        let model = load_qwen3(&dir).unwrap();
+        assert!(model.embed_tokens.shares_storage_with(&model.lm_head));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn load_tied_checkpoint_rejects_conflicting_explicit_head() {
+        let dir = unique_tmp_model_dir("conflicting-tied-head");
+        write_tiny_config(&dir);
+        let mut tensors = tiny_tensor_map();
+        let (_, head) = tensors
+            .iter_mut()
+            .find(|(name, _)| name == "lm_head.weight")
+            .unwrap();
+        head.bytes[..4].copy_from_slice(&1.0f32.to_le_bytes());
+        write_safetensors(&dir, tensors);
+        let error = load_qwen3(&dir)
+            .err()
+            .expect("conflicting head should fail to load");
+        assert!(error.contains("tied lm_head.weight differs"));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn load_rejects_missing_untied_head_and_unsupported_hf_config() {
+        let dir = unique_tmp_model_dir("untied-missing-head");
+        write_tiny_config(&dir);
+        let path = dir.join("config.json");
+        let mut config: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        config["tie_word_embeddings"] = false.into();
+        std::fs::write(&path, config.to_string()).unwrap();
+        let mut tensors = tiny_tensor_map();
+        tensors.retain(|(name, _)| name != "lm_head.weight");
+        write_safetensors(&dir, tensors);
+        let error = load_qwen3(&dir).err().expect("missing untied head");
+        assert!(error.contains("missing lm_head.weight"));
+        config["attention_bias"] = true.into();
+        std::fs::write(&path, config.to_string()).unwrap();
+        assert!(load_qwen3(&dir).err().unwrap().contains("attention_bias"));
+        config["attention_bias"] = false.into();
+        config["vocab_size"] = (1_u64 << 40).into();
+        std::fs::write(&path, config.to_string()).unwrap();
+        assert!(load_qwen3(&dir)
+            .err()
+            .unwrap()
+            .contains("dimensions exceed"));
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

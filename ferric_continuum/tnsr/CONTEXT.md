@@ -26,7 +26,10 @@ _Avoid_: local attention, rank attention
 **Executable derivation**:
 A transformer computation whose code follows the mathematical derivation in
 order, keeping shapes, ownership, intermediate quantities, and gradients visible
-where they are used.
+where they are used. Prefer an explicit derivation for each operation variant
+over a compressed shared abstraction when it makes the math easier to read,
+verify, trace, or modify. In particular keep individual activation forward and
+backward implementations and ordinary/context-parallel attention derivations.
 _Avoid_: generic math pipeline, strategy machinery
 
 **Named dimension**:

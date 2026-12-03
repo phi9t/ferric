@@ -21,136 +21,133 @@ use crate::typed::{
 // Raw matmul helpers: x [B,T,Din] @ w [Din,Dout] -> out [B,T,Dout]
 // ---------------------------------------------------------------------------
 
-/// CPU matmul used by the default path, CUDA fallback, and agreement tests.
-pub fn raw_linear_forward_cpu(x: &TensorValue, w: &TensorValue) -> TensorValue {
-    let xd = &x.shape.0;
-    let wd = &w.shape.0;
+/// Shared row-major matrix multiplication and its two transposed VJPs.
+fn product(
+    a: &TensorValue,
+    b: &TensorValue,
+    m: usize,
+    n: usize,
+    k: usize,
+    ta: bool,
+    tb: bool,
+    cache: bool,
+    accel: bool,
+    shape: Shape,
+) -> TensorValue {
+    assert_eq!(a.data.len(), m * k);
+    assert_eq!(b.data.len(), n * k);
+    let out = if accel {
+        crate::gemm::accelerated(m, n, k, ta, tb, &a.data, &b.data, cache)
+    } else {
+        None
+    };
+    let out = out.unwrap_or_else(|| crate::gemm::reference(m, n, k, ta, tb, &a.data, &b.data));
+    TensorValue::from_vec(shape, out)
+}
 
-    // x can be 2D [T, Din] or 3D [B, T, Din]
-    // w is 2D [Din, Dout]
-    assert!(xd.len() >= 2, "linear: x must be at least 2D");
-    assert_eq!(wd.len(), 2, "linear: w must be 2D [Din, Dout]");
-
-    let din = *xd.last().unwrap();
-    let dout = wd[1];
+fn forward_geometry(x: &TensorValue, w: &TensorValue) -> (usize, usize, usize, Shape) {
+    assert!(x.shape.0.len() >= 2);
+    assert_eq!(w.shape.0.len(), 2);
+    let (din, leading) = x.shape.0.split_last().unwrap();
     assert_eq!(
-        wd[0], din,
+        w.shape.0[0], *din,
         "linear: Din mismatch: x has {} but w has {}",
-        din, wd[0]
+        din, w.shape.0[0]
     );
+    let dout = w.shape.0[1];
+    let mut shape = leading.to_vec();
+    shape.push(dout);
+    (leading.iter().product(), dout, *din, Shape(shape))
+}
 
-    let batch: usize = xd[..xd.len() - 1].iter().product();
-    let mut out_shape = xd[..xd.len() - 1].to_vec();
-    out_shape.push(dout);
-
-    let xd_ref = x.data.as_ref();
-    let wd_ref = w.data.as_ref();
-    let mut out_data = vec![0.0f32; batch * dout];
-    for b in 0..batch {
-        for j in 0..dout {
-            let mut acc = 0.0f32;
-            for k in 0..din {
-                acc += xd_ref[b * din + k] * wd_ref[k * dout + j];
-            }
-            out_data[b * dout + j] = acc;
-        }
-    }
-
-    TensorValue::from_vec(Shape(out_shape), out_data)
+pub fn raw_linear_forward_cpu(x: &TensorValue, w: &TensorValue) -> TensorValue {
+    let (m, n, k, shape) = forward_geometry(x, w);
+    product(x, w, m, n, k, false, false, false, false, shape)
 }
 
 pub fn raw_linear_forward(x: &TensorValue, w: &TensorValue) -> TensorValue {
-    let xd = &x.shape.0;
-    let wd = &w.shape.0;
-    assert!(xd.len() >= 2, "linear: x must be at least 2D");
-    assert_eq!(wd.len(), 2, "linear: w must be 2D [Din, Dout]");
-    let din = *xd.last().unwrap();
-    let dout = wd[1];
-    assert_eq!(
-        wd[0], din,
-        "linear: Din mismatch: x has {} but w has {}",
-        din, wd[0]
-    );
-    let batch: usize = xd[..xd.len() - 1].iter().product();
-    let mut out_shape = xd[..xd.len() - 1].to_vec();
-    out_shape.push(dout);
-
-    // Optional GPU forward via cuda_kernels (host in / host out). Backward stays CPU.
-    if crate::cuda_ffi::use_cuda() {
-        match crate::cuda_ffi::gemm_f32(batch, dout, din, x.data.as_ref(), w.data.as_ref()) {
-            Some(out_data) => {
-                return TensorValue::from_vec(Shape(out_shape), out_data);
-            }
-            None => {
-                eprintln!(
-                    "tnsr: CUDA gemm failed (batch={batch}, dout={dout}, din={din}); \
-                     falling back to CPU"
-                );
-            }
+    let (m, n, k, shape) = forward_geometry(x, w);
+    // The old host-buffer ABI remains available for research comparisons.
+    if std::env::var_os("FERRIC_GEMM_LIBRARY").is_none() && crate::cuda_ffi::use_cuda() {
+        if let Some(out) = crate::cuda_ffi::gemm_f32(m, n, k, &x.data, &w.data) {
+            return TensorValue::from_vec(shape, out);
         }
     }
-
-    raw_linear_forward_cpu(x, w)
+    product(x, w, m, n, k, false, false, true, true, shape)
 }
 
-// dy [B,T,Dout], w [Din,Dout] -> dx [B,T,Din]
 pub fn raw_linear_dx(dy: &TensorValue, w: &TensorValue) -> TensorValue {
-    let dyd = &dy.shape.0;
-    let wd = &w.shape.0;
-    let dout = *dyd.last().unwrap();
-    let din = wd[0];
-    assert_eq!(wd[1], dout);
-
-    let batch: usize = dyd[..dyd.len() - 1].iter().product();
-    let mut dx_shape = dyd[..dyd.len() - 1].to_vec();
-    dx_shape.push(din);
-
-    let mut dx = vec![0.0f32; batch * din];
-    let dyr = dy.data.as_ref();
-    let wr = w.data.as_ref();
-
-    for b in 0..batch {
-        for k in 0..din {
-            let mut acc = 0.0f32;
-            for j in 0..dout {
-                acc += dyr[b * dout + j] * wr[k * dout + j];
-            }
-            dx[b * din + k] = acc;
-        }
-    }
-
-    TensorValue::from_vec(Shape(dx_shape), dx)
+    let (k, leading) = dy.shape.0.split_last().unwrap();
+    let n = w.shape.0[0];
+    assert_eq!(w.shape.0[1], *k);
+    let mut shape = leading.to_vec();
+    shape.push(n);
+    product(
+        dy,
+        w,
+        leading.iter().product(),
+        n,
+        *k,
+        false,
+        true,
+        true,
+        true,
+        Shape(shape),
+    )
 }
 
-// x [B,T,Din], dy [B,T,Dout] -> dw [Din,Dout]
-pub fn raw_linear_dw(x: &TensorValue, dy: &TensorValue) -> TensorValue {
-    let xd = &x.shape.0;
-    let dyd = &dy.shape.0;
-    let din = *xd.last().unwrap();
-    let dout = *dyd.last().unwrap();
-
-    let batch: usize = xd[..xd.len() - 1].iter().product();
-
-    let mut dw = vec![0.0f32; din * dout];
-    let xr = x.data.as_ref();
-    let dyr = dy.data.as_ref();
-
-    for b in 0..batch {
-        for k in 0..din {
-            for j in 0..dout {
-                dw[k * dout + j] += xr[b * din + k] * dyr[b * dout + j];
-            }
+fn raw_linear_transposed_weight(x: &TensorValue, w: &TensorValue) -> TensorValue {
+    if std::env::var_os("FERRIC_GEMM_LIBRARY").is_none() && crate::cuda_ffi::use_cuda() {
+        let (k, leading) = x.shape.0.split_last().unwrap();
+        let m: usize = leading.iter().product();
+        let n = w.shape.0[0];
+        assert_eq!(w.shape.0[1], *k);
+        let xt: Vec<f32> = (0..*k)
+            .flat_map(|i| (0..m).map(move |j| x.data[j * k + i]))
+            .collect();
+        if let Some(out) = crate::cuda_ffi::gemm_f32(n, m, *k, &w.data, &xt) {
+            let y = (0..m)
+                .flat_map(|i| {
+                    (0..n).map({
+                        let out = &out;
+                        move |j| out[j * m + i]
+                    })
+                })
+                .collect();
+            let mut shape = leading.to_vec();
+            shape.push(n);
+            return TensorValue::from_vec(Shape(shape), y);
         }
     }
+    raw_linear_dx(x, w)
+}
 
-    TensorValue::from_vec(Shape(vec![din, dout]), dw)
+pub fn raw_linear_dw(x: &TensorValue, dy: &TensorValue) -> TensorValue {
+    let (m, leading) = x.shape.0.split_last().unwrap();
+    let (n, dy_leading) = dy.shape.0.split_last().unwrap();
+    assert_eq!(leading, dy_leading);
+    product(
+        x,
+        dy,
+        *m,
+        *n,
+        leading.iter().product(),
+        true,
+        false,
+        false,
+        true,
+        Shape(vec![*m, *n]),
+    )
 }
 
 // ---------------------------------------------------------------------------
 // linear op
 // ---------------------------------------------------------------------------
 
+type LinearGradients = fn(&TensorValue, &TensorValue, &TensorValue) -> (TensorValue, TensorValue);
+
 struct LinearBackward {
+    gradients: LinearGradients,
     x: SavedTensor,
     w: SavedTensor,
     x_target: GradTarget,
@@ -163,8 +160,7 @@ impl BackwardRecipe for LinearBackward {
         let x = ctx.unpack(&self.x);
         let w = ctx.unpack(&self.w);
 
-        let dx = raw_linear_dx(dy, &w);
-        let dw = raw_linear_dw(&x, dy);
+        let (dx, dw) = (self.gradients)(&x, &w, dy);
 
         vec![
             GradEdge {
@@ -180,8 +176,37 @@ impl BackwardRecipe for LinearBackward {
 }
 
 pub fn linear(x: &Tensor, w: &Tensor, name: &str) -> Tensor {
-    let out_value = raw_linear_forward(&x.inner.borrow().value, &w.inner.borrow().value);
+    let out = raw_linear_forward(&x.value(), &w.value());
+    finish_linear(x, w, name, out, |x, w, dy| {
+        (raw_linear_dx(dy, w), raw_linear_dw(x, dy))
+    })
+}
 
+/// Apply Y = X Wᵀ directly with W stored in [Dout,Din] layout. A tied
+/// vocabulary projection and its input embedding can then use the same leaf.
+pub fn linear_transposed_weight(x: &Tensor, w: &Tensor, name: &str) -> Tensor {
+    assert!(
+        x.rank() >= 2,
+        "linear_transposed_weight: x must be at least 2D"
+    );
+    assert_eq!(
+        w.rank(),
+        2,
+        "linear_transposed_weight: w must be [Dout,Din]"
+    );
+    let out = raw_linear_transposed_weight(&x.value(), &w.value());
+    finish_linear(x, w, name, out, |x, w, dy| {
+        (raw_linear_forward(dy, w), raw_linear_dw(dy, x))
+    })
+}
+
+fn finish_linear(
+    x: &Tensor,
+    w: &Tensor,
+    name: &str,
+    out_value: TensorValue,
+    gradients: LinearGradients,
+) -> Tensor {
     let need = crate::grad_mode::is_enabled_and_any_requires_grad(&[x, w])
         || crate::checkpoint::is_recording_recompute_saves();
 
@@ -202,6 +227,7 @@ pub fn linear(x: &Tensor, w: &Tensor, name: &str) -> Tensor {
         let saved_w = SavedTensor::save(w, w_site.clone());
 
         let recipe: Box<dyn BackwardRecipe> = Box::new(LinearBackward {
+            gradients,
             x: saved_x,
             w: saved_w,
             x_target: x.grad_target(),

@@ -1,129 +1,221 @@
-//! Softmax cross-entropy loss (unembedding direction).
+//! Token log-probabilities and mean softmax cross-entropy over the last axis.
 //!
-//! Book reference: Ch.4 "Embedding and Unembedding",
-//! <https://jax-ml.github.io/scaling-book/transformers/>
-//!
-//! `cross_entropy(logits [B,T,V], targets [B·T]) → scalar`
-//!
-//! The logit computation `hidden [B,T,D] @ W_out [D,V] → logits [B,T,V]` is
-//! the "unembedding" matmul; its FLOPs are 2·B·T·D·V fwd and 4·B·T·D·V bwd.
-//! This function receives already-computed logits and applies fused
-//! softmax + cross-entropy, costing O(B·T·V) arithmetic ops.
+//! The same max-shifted normalization scores actions during generation,
+//! differentiates sampled actions during replay, and trains on labeled tokens.
 
 use crate::autograd::{BackwardCtx, BackwardRecipe, GradEdge, GradTarget, OpKind};
 use crate::tensor::{Shape, Tensor, TensorValue};
 
-// ---------------------------------------------------------------------------
-// Cross-entropy: logits [B,T,V] or [N,V], targets [N] -> scalar
-// loss = -mean_n log(softmax(logits_n)[target_n])
-// ---------------------------------------------------------------------------
-
-fn softmax_row(logits: &[f32]) -> Vec<f32> {
-    let max_v = logits.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
-    let exps: Vec<f32> = logits.iter().map(|&v| (v - max_v).exp()).collect();
-    let sum: f32 = exps.iter().sum();
-    exps.iter().map(|&v| v / sum).collect()
+struct RowNormalizer {
+    max: f64,
+    log_sum: f64,
 }
 
-fn raw_cross_entropy_forward(logits: &TensorValue, targets: &[usize]) -> (TensorValue, Vec<f32>) {
-    let ld = &logits.shape.0;
-    let v = *ld.last().unwrap();
-    let n: usize = ld[..ld.len() - 1].iter().product();
-    assert_eq!(
-        n,
-        targets.len(),
-        "cross_entropy: n={} but targets.len()={}",
-        n,
-        targets.len()
-    );
-
-    let lr = logits.data.as_ref();
-    let mut loss_sum = 0.0f32;
-    let mut softmax_cache: Vec<f32> = vec![0.0f32; n * v];
-
-    for i in 0..n {
-        let row = &lr[i * v..(i + 1) * v];
-        let sm = softmax_row(row);
-        let target = targets[i];
-        loss_sum -= sm[target].max(1e-10).ln();
-        softmax_cache[i * v..(i + 1) * v].copy_from_slice(&sm);
-    }
-
-    let loss = loss_sum / n as f32;
-    (
-        TensorValue::from_vec(Shape(vec![1]), vec![loss]),
-        softmax_cache,
-    )
-}
-
-fn raw_cross_entropy_backward(
-    dloss: f32,
-    softmax_cache: &[f32],
-    targets: &[usize],
-    logits_shape: &Shape,
-) -> TensorValue {
-    let ld = &logits_shape.0;
-    let v = *ld.last().unwrap();
-    let n: usize = ld[..ld.len() - 1].iter().product();
-    let scale = dloss / n as f32;
-
-    let mut dlogits = vec![0.0f32; logits_shape.numel()];
-    for i in 0..n {
-        for j in 0..v {
-            dlogits[i * v + j] = scale * softmax_cache[i * v + j];
+impl RowNormalizer {
+    fn new(row: &[f32]) -> Self {
+        let max = row.iter().copied().fold(f32::NEG_INFINITY, f32::max) as f64;
+        assert!(max.is_finite(), "logits need a finite maximum");
+        let pivot = row.iter().position(|&x| f64::from(x) == max).unwrap();
+        // Keep the leading 1 separate to retain tiny tails in log(1 + tail).
+        let tail: f64 = row[..pivot]
+            .iter()
+            .chain(&row[pivot + 1..])
+            .map(|&x| (f64::from(x) - max).exp())
+            .sum();
+        assert!(tail.is_finite(), "logits contain NaN");
+        Self {
+            max,
+            log_sum: tail.ln_1p(),
         }
-        dlogits[i * v + targets[i]] -= scale;
     }
 
-    TensorValue::from_vec(logits_shape.clone(), dlogits)
+    fn log_prob(&self, logit: f32) -> f64 {
+        (f64::from(logit) - self.max) - self.log_sum
+    }
 }
 
-struct CrossEntropyBackward {
-    softmax_cache: Vec<f32>,
+/// Score one selected token in a vocabulary row. Individual masked logits
+/// may be negative infinity. At least one token must have positive mass.
+pub fn selected_log_prob(row: &[f32], token: usize) -> f32 {
+    RowNormalizer::new(row).log_prob(row[token]) as f32
+}
+
+/// Score several actions drawn from a single row using one normalization.
+pub(crate) fn selected_log_probs_in_row(row: &[f32], actions: &[usize]) -> Vec<f32> {
+    let normalizer = RowNormalizer::new(row);
+    actions
+        .iter()
+        .map(|&i| normalizer.log_prob(row[i]) as f32)
+        .collect()
+}
+
+#[derive(Clone, Copy)]
+enum Reduction {
+    Tokenwise,
+    MeanNegative,
+}
+
+struct LogProbabilityBackward {
+    reduction: Reduction,
+    probabilities: Vec<f32>,
     targets: Vec<usize>,
-    logits_shape: Shape,
-    logits_target: GradTarget,
+    logits: GradTarget,
 }
 
-impl BackwardRecipe for CrossEntropyBackward {
+impl BackwardRecipe for LogProbabilityBackward {
     fn backward(&self, grad_outputs: &[TensorValue], _ctx: &mut BackwardCtx) -> Vec<GradEdge> {
-        let dloss = grad_outputs[0].data[0];
-        let dlogits = raw_cross_entropy_backward(
-            dloss,
-            &self.softmax_cache,
-            &self.targets,
-            &self.logits_shape,
-        );
+        let upstream = &grad_outputs[0].data;
+        let shape = &self.logits.shape;
+        let vocab = *shape.0.last().unwrap();
+        let mut grad = vec![0.0; self.probabilities.len()];
+        for (i, &token) in self.targets.iter().enumerate() {
+            let scale = match self.reduction {
+                Reduction::Tokenwise => upstream[i],
+                Reduction::MeanNegative => -upstream[0] / self.targets.len() as f32,
+            };
+            let start = i * vocab;
+            // Sum other probabilities directly so 1-p(token) is accurate
+            // even when p(token) rounds to exactly 1 in f32.
+            let mut other_mass = 0.0_f64;
+            for (j, &p) in self.probabilities[start..start + vocab].iter().enumerate() {
+                if j != token {
+                    grad[start + j] = -scale * p;
+                    other_mass += f64::from(p);
+                }
+            }
+            grad[start + token] = (f64::from(scale) * other_mass) as f32;
+        }
         vec![GradEdge {
-            target: self.logits_target.clone(),
-            grad: dlogits,
+            target: self.logits.clone(),
+            grad: TensorValue::from_vec(shape.clone(), grad),
         }]
     }
 }
 
+fn score(logits: &Tensor, targets: &[usize], name: &str, reduction: Reduction) -> Tensor {
+    let value = logits.value();
+    let (vocab, leading) = value
+        .shape
+        .0
+        .split_last()
+        .expect("logits need a vocabulary axis");
+    let vocab = *vocab;
+    assert!(vocab > 0, "empty logits vocabulary");
+    assert_eq!(
+        value.data.len() / vocab,
+        targets.len(),
+        "one target per logits row"
+    );
+
+    let track = crate::grad_mode::is_enabled_and_any_requires_grad(&[logits]);
+    let mut probabilities = track.then(|| Vec::with_capacity(value.data.len()));
+    let mut scores = Vec::with_capacity(targets.len());
+    for (row, &token) in value.data.chunks_exact(vocab).zip(targets) {
+        let normalizer = RowNormalizer::new(row);
+        scores.push(normalizer.log_prob(row[token]));
+        if let Some(cache) = &mut probabilities {
+            cache.extend(row.iter().map(|&x| normalizer.log_prob(x).exp() as f32));
+        }
+    }
+
+    let (kind, output) = match reduction {
+        Reduction::MeanNegative => {
+            assert!(
+                !scores.is_empty(),
+                "cross_entropy needs at least one target"
+            );
+            let mean = -scores.iter().sum::<f64>() / scores.len() as f64;
+            (
+                OpKind::CrossEntropy,
+                TensorValue::from_vec(Shape(vec![1]), vec![mean as f32]),
+            )
+        }
+        Reduction::Tokenwise => {
+            let values = scores.into_iter().map(|x| x as f32).collect();
+            (
+                OpKind::SelectedLogProbs,
+                TensorValue::from_vec(Shape(leading.to_vec()), values),
+            )
+        }
+    };
+
+    let recipe = probabilities.map(|probabilities| {
+        Box::new(LogProbabilityBackward {
+            reduction,
+            probabilities,
+            targets: targets.to_vec(),
+            logits: logits.grad_target(),
+        }) as Box<dyn BackwardRecipe>
+    });
+    crate::ops::finish_op(kind, name, &[logits], output, recipe, vec![])
+}
+
+/// One selected-token log-probability per row. The output preserves the leading
+/// dimensions, e.g. [B,T,V] logits produce [B,T] scores.
+pub fn selected_log_probs(logits: &Tensor, targets: &[usize], name: &str) -> Tensor {
+    score(logits, targets, name, Reduction::Tokenwise)
+}
+
+/// Mean negative log-probability of the target tokens, returned as shape [1].
 pub fn cross_entropy(logits: &Tensor, targets: &[usize], name: &str) -> Tensor {
-    let logits_shape = logits.inner.borrow().value.shape.clone();
-    let (out_value, softmax_cache) =
-        raw_cross_entropy_forward(&logits.inner.borrow().value, targets);
+    score(logits, targets, name, Reduction::MeanNegative)
+}
 
-    let recipe: Option<Box<dyn BackwardRecipe>> =
-        if crate::grad_mode::is_enabled_and_any_requires_grad(&[logits]) {
-            Some(Box::new(CrossEntropyBackward {
-                softmax_cache,
-                targets: targets.to_vec(),
-                logits_shape,
-                logits_target: logits.grad_target(),
-            }))
-        } else {
-            None
-        };
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::autograd::Engine;
+    use crate::ops::basic;
 
-    crate::ops::finish_op(
-        OpKind::CrossEntropy,
-        name,
-        &[logits],
-        out_value,
-        recipe,
-        vec![],
-    )
+    #[test]
+    fn rare_targets_have_finite_loss_and_the_corresponding_derivative() {
+        let logits = Tensor::from_value(
+            TensorValue::from_vec(Shape(vec![1, 2]), vec![1000.0, -1000.0]),
+            true,
+        );
+        let loss = cross_entropy(&logits, &[1], "ce");
+        assert_eq!(loss.value().data[0], 2000.0);
+        Engine::new().backward(&loss);
+        assert_eq!(logits.grad().unwrap().data.as_slice(), &[1.0, -1.0]);
+    }
+
+    #[test]
+    fn tokenwise_vjp_masks_a_row_and_accepts_signed_advantages() {
+        let logits = Tensor::from_value(
+            TensorValue::from_vec(Shape(vec![1, 3, 2]), vec![0.0; 6]),
+            true,
+        );
+        let scores = selected_log_probs(&logits, &[0, 1, 0], "chosen");
+        assert_eq!(scores.shape(), Shape(vec![1, 3]));
+        let weights =
+            Tensor::from_value_no_grad(TensorValue::from_vec(scores.shape(), vec![0.0, -3.0, 2.0]));
+        let loss = basic::sum(&basic::mul(&scores, &weights, "weight"), "sum");
+        Engine::new().backward(&loss);
+        assert_eq!(
+            logits.grad().unwrap().data.as_slice(),
+            &[0.0, 0.0, 1.5, -1.5, 1.0, -1.0],
+        );
+    }
+
+    #[test]
+    fn near_certain_action_retains_the_small_loss_and_gradient() {
+        let logits = Tensor::from_value(
+            TensorValue::from_vec(Shape(vec![1, 2]), vec![50.0, 0.0]),
+            true,
+        );
+        let loss = cross_entropy(&logits, &[0], "ce");
+        let tail = (-50.0_f64).exp() as f32;
+        assert!((loss.value().data[0] / tail - 1.0).abs() < 1e-6);
+        Engine::new().backward(&loss);
+        let grad = logits.grad().unwrap();
+        assert!((grad.data[0] / -tail - 1.0).abs() < 1e-6);
+        assert!((grad.data[1] / tail - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn equal_large_logits_keep_log_two_with_a_masked_token() {
+        let row = [1e20, f32::NEG_INFINITY, 1e20];
+        assert_eq!(selected_log_prob(&row, 2), -std::f32::consts::LN_2);
+        assert_eq!(selected_log_prob(&row, 1), f32::NEG_INFINITY);
+    }
 }

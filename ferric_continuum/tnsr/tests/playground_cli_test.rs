@@ -33,8 +33,7 @@ fn rejects_unknown_cli_flag() {
 
 #[test]
 fn writes_requested_dot_and_trace_json_artifacts() {
-    let out_dir = PathBuf::from(std::env::var("TEST_TMPDIR").expect("TEST_TMPDIR"))
-        .join("tnsr-playground-artifacts");
+    let out_dir = test_tmpdir().join("tnsr-playground-artifacts");
     std::fs::create_dir_all(&out_dir).expect("create output dir");
     let dot_path = out_dir.join("block.dot");
     let trace_path = out_dir.join("trace.json");
@@ -70,8 +69,7 @@ fn writes_requested_dot_and_trace_json_artifacts() {
 
 #[test]
 fn dot_output_path_that_is_directory_exits_nonzero() {
-    let bad_dot_path = PathBuf::from(std::env::var("TEST_TMPDIR").expect("TEST_TMPDIR"))
-        .join("dot-output-is-directory");
+    let bad_dot_path = test_tmpdir().join("dot-output-is-directory");
     std::fs::create_dir_all(&bad_dot_path).expect("create bad dot output dir");
 
     let output = Command::new(tnsr_demo_runfile())
@@ -94,7 +92,17 @@ fn dot_output_path_that_is_directory_exits_nonzero() {
     assert!(!combined.contains(&format!("Written {}", bad_dot_path.display())));
 }
 
+fn test_tmpdir() -> PathBuf {
+    std::env::var_os("TEST_TMPDIR").map_or_else(
+        || std::env::temp_dir().join(format!("ferric-playground-{}", std::process::id())),
+        PathBuf::from,
+    )
+}
+
 fn tnsr_demo_runfile() -> PathBuf {
+    if let Some(path) = option_env!("CARGO_BIN_EXE_tnsr_demo") {
+        return PathBuf::from(path);
+    }
     let runfiles = PathBuf::from(std::env::var("TEST_SRCDIR").expect("TEST_SRCDIR"));
     let workspace = std::env::var("TEST_WORKSPACE").expect("TEST_WORKSPACE");
     runfiles

@@ -1,0 +1,27 @@
+load("@rules_cuda//cuda:defs.bzl", "cuda_library", "cuda_test")
+
+package(default_visibility = ["//visibility:public"])
+
+cuda_library(
+    name = "train",
+    srcs = ["train.cu"],
+    hdrs = ["train.h"],
+    tags = ["cuda"],
+    deps = [
+        "//ferric_continuum/cuda_kernels:common",
+        "//ferric_continuum/cuda_kernels:headers",
+    ],
+)
+
+cuda_test(
+    name = "train_test",
+    srcs = ["train_test.cu"],
+    tags = [
+        "cuda",
+        "requires-gpu",
+    ],
+    deps = [
+        ":train",
+        "//ferric_continuum/cuda_kernels:common",
+    ],
+)

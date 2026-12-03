@@ -140,6 +140,11 @@ impl KvCache {
         seq.len += len;
     }
 
+    pub(crate) fn prefix_slices(&self, sequence_id: u64) -> Option<(&[f32], &[f32])> {
+        let seq = self.sequences.get(&sequence_id)?;
+        Some((&seq.keys, &seq.values))
+    }
+
     pub fn prefix(&self, sequence_id: u64) -> Option<KvCacheView> {
         let seq = self.sequences.get(&sequence_id)?;
         Some(KvCacheView {

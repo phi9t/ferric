@@ -327,11 +327,24 @@ pub fn tensor_value_stats(v: &TensorValue) -> TensorStats {
     }
 }
 
+thread_local! {
+    static RNG: std::cell::Cell<u64> = const { std::cell::Cell::new(0x_dead_beef_cafe_1234) };
+}
+
+/// Start the current thread's parameter initialization stream. The zero seed
+/// maps to the original nonzero state because xorshift has a fixed point at zero.
+pub fn seed_initialization(seed: u64) {
+    RNG.with(|rng| {
+        rng.set(if seed == 0 {
+            0x_dead_beef_cafe_1234
+        } else {
+            seed
+        })
+    });
+}
+
 fn xorshift_normal(n: usize) -> Vec<f32> {
     use std::cell::Cell;
-    thread_local! {
-        static RNG: Cell<u64> = const { Cell::new(0x_dead_beef_cafe_1234) };
-    }
 
     fn next(rng: &Cell<u64>) -> u64 {
         let mut x = rng.get();
