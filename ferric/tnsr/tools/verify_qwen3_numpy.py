@@ -18,6 +18,8 @@ CONFIG = dict(vocab_size=9, num_hidden_layers=1, hidden_size=8, intermediate_siz
               num_attention_heads=4, num_key_value_heads=2, head_dim=4, rope_theta=10000.0,
               attention_bias=False)
 SEQUENCE = [4, 2, 4, 6, 1, 5]
+PROMPT = [4, 2, 4]
+SEED = 42
 LR = 0.125
 LAYER = "model.layers.0."
 
@@ -157,6 +159,80 @@ def invoke(args):
     return done.stdout
 
 
+def gradient_error(weights, checkpoint, objective):
+    trained = native_as_hf(read_archive(checkpoint))
+    assert trained.keys() == weights.keys()
+    errors = []
+    for name, expected in numerical_gradients(weights, objective):
+        observed = (weights[name] - trained[name]) / LR
+        error = float(np.max(np.abs(observed - expected)))
+        assert error < 1e-5, (name, error)
+        errors.append(error)
+    return max(errors)
+
+
+def verify_rloo(ferric, directory, weights, answer, group_size, device):
+    rewards_file = directory / "reward.txt"
+    rewards_file.write_text(" ".join(map(str, PROMPT)) + " | " + " ".join(map(str, answer)) + "\n")
+    updated = directory / "rl.safetensors"
+
+    def update(count):
+        args = [ferric, "rl", "--device", device, "--model", directory, "--data", rewards_file,
+                "--out", updated, "--group-size", str(count), "--seed", str(SEED), "--lr", str(LR),
+                "--trace", "jsonl"]
+        run = subprocess.run(args, capture_output=True, text=True, check=True)
+        return json.loads(run.stdout), json.loads(run.stderr)
+
+    result, record = update(group_size)
+    samples = record["trajectories"]
+    assert len(samples) == group_size
+    assert all(tr["policy_version"] == 0 and tr["prompt"] == PROMPT for tr in samples)
+    assert all(len(tr["completion"]) == len(tr["behavior_logprobs"]) == len(answer) for tr in samples)
+    rewards = np.array([float(tr["completion"] == answer) for tr in samples])
+    assert list(rewards) == record["rewards"] and 0 < sum(rewards) < group_size
+    assert record["policy_version_after"] == 1 and record["device"] == device
+    assert record["max_replay_logp_error"] <= 1e-4
+
+    # Differentiate the individual selected log-probabilities with frozen draws
+    # and leave-one-out rewards, even when several draws select the same action.
+    factors = [(np.delete(rewards, i).mean() - r) / group_size for i, r in enumerate(rewards)]
+
+    def sample_scores(candidate):
+        rows = {}
+        for tr in samples:
+            history = tuple(PROMPT)
+            scores = []
+            for action in tr["completion"]:
+                if history not in rows:
+                    rows[history] = logits(candidate, list(history))[-1]
+                scores.append(selected(rows[history], action))
+                history += (action,)
+            yield scores
+
+    for expected, tr in zip(sample_scores(weights), samples):
+        np.testing.assert_allclose(expected, tr["behavior_logprobs"], atol=2e-5, rtol=0)
+
+    def objective(candidate):
+        return sum(factor * sum(scores) for factor, scores in zip(factors, sample_scores(candidate)))
+
+    error = gradient_error(weights, updated, objective)
+    launches = {}
+    if len(answer) == 1:
+        actions = [tr["completion"][0] for tr in samples]
+        assert actions.count(answer[0]) > 1, actions
+        if device == "cuda":
+            # A second public update measures how replay work scales at fixed
+            # model and prompt. The phase counts actual kernel launches.
+            small, _ = update(2)
+            assert small["groups_with_reward_variation"] == 1, small
+            small_phase = small["resident_metrics"]["phases"]["replay_backward"]
+            large_phase = result["resident_metrics"]["phases"]["replay_backward"]
+            assert (small_phase["tokens"], large_phase["tokens"]) == (2, group_size)
+            launches = {2: small_phase["kernel_launches"], group_size: large_phase["kernel_launches"]}
+            assert 0 < launches[2] == launches[group_size], launches
+    return error, launches
+
+
 def verify(ferric, infer, directory, tied, device):
     directory.mkdir()
     weights = make_weights(tied)
@@ -175,11 +251,12 @@ def verify(ferric, infer, directory, tied, device):
     logits_error = np.max(np.abs(np.asarray(actual["logits"]) - logits(weights, SEQUENCE)[-1]))
     assert logits_error < 3e-5, logits_error
 
-    result = json.loads(invoke([ferric, "generate", "--device", device, "--model", directory, "--prompt", "4,2,4",
-                                "--tokens", 6, "--seed", 21]))
+    result = json.loads(invoke([ferric, "generate", "--device", device, "--model", directory,
+                                "--prompt", ",".join(map(str, PROMPT)), "--tokens", 6, "--seed", SEED]))
     assert result["device"] == device
-    answer = result["completion"][:2]
-    history = result["prompt"][:]
+    sampled = result["completion"]
+    assert result["prompt"] == PROMPT
+    history = PROMPT[:]
     logp_errors = []
     assert len(result["completion"]) == len(result["logprobs"]) == 6
     for token, behavior in zip(result["completion"], result["logprobs"]):
@@ -192,56 +269,15 @@ def verify(ferric, infer, directory, tied, device):
     result = json.loads(invoke([ferric, "pretrain", "--device", device, "--model", directory, "--data", train,
                                 "--out", checkpoint, "--steps", 1, "--lr", LR]))
     assert abs(nll(weights) - result["train_nll_before"]) < 2e-5
-    trained = native_as_hf(read_archive(checkpoint))
-    assert trained.keys() == weights.keys()
-    errors = {}
-    for name, expected in numerical_gradients(weights):
-        observed = (weights[name] - trained[name]) / LR
-        errors[name] = float(np.max(np.abs(observed - expected)))
-    assert max(errors.values()) < 1e-5, errors
-    # Reward the initial sampled two-token action, then score every action under
-    # a fixed behavior policy. Finite differences hold both samples and rewards
-    # constant: only the replayed log-probabilities are differentiated.
-    rewards_file = directory / "reward.txt"
-    rewards_file.write_text("4 2 4 | " + " ".join(map(str, answer)) + "\n")
-    updated = directory / "rl.safetensors"
-    completed = subprocess.run([str(ferric), "rl", "--device", device, "--model", str(directory),
-                                "--data", str(rewards_file), "--out", str(updated), "--group-size", "4",
-                                "--seed", "21", "--lr", str(LR), "--trace", "jsonl"],
-                               capture_output=True, text=True, check=True)
-    record = json.loads(completed.stderr)
-    samples = record["trajectories"]
-    assert all(tr["policy_version"] == 0 and tr["prompt"] == [4, 2, 4] for tr in samples)
-    rewards = np.array([float(tr["completion"] == answer) for tr in samples])
-    assert list(rewards) == record["rewards"] and 0 < sum(rewards) < len(samples)
-    assert record["policy_version_after"] == 1 and record["device"] == device
-    assert record["max_replay_logp_error"] <= 1e-4
-    # Negative REINFORCE gradient averaged over samples. Use an explicit
-    # leave-one-out baseline for each completion.
-    weights_per_sample = [
-        (np.delete(rewards, i).mean() - reward) / len(rewards)
-        for i, reward in enumerate(rewards)
-    ]
-
-    def rloo_objective(candidate):
-        total = 0.0
-        for tr, factor in zip(samples, weights_per_sample):
-            ids = tr["prompt"] + tr["completion"]
-            rows = logits(candidate, ids[:-1])[len(tr["prompt"]) - 1:]
-            total += factor * sum(selected(row, token) for row, token in zip(rows, tr["completion"]))
-        return total
-
-    trained = native_as_hf(read_archive(updated))
-    assert trained.keys() == weights.keys()
-    rl_errors = {}
-    for name, expected in numerical_gradients(weights, rloo_objective):
-        observed = (weights[name] - trained[name]) / LR
-        rl_errors[name] = float(np.max(np.abs(observed - expected)))
-    assert max(rl_errors.values()) < 1e-5, rl_errors
+    error = gradient_error(weights, checkpoint, nll)
+    multi_error, _ = verify_rloo(ferric, directory, weights, sampled[:2], 4, device)
+    one_error, launches = verify_rloo(ferric, directory, weights, sampled[:1], 16, device)
     print(json.dumps(dict(tied=tied, device=device, parameter_count=sum(x.size for x in weights.values()),
                           max_cpu_infer_logit_error=float(logits_error),
-                          max_sampled_logp_error=float(logp_error), max_gradient_error=max(errors.values()),
-                          max_rloo_gradient_error=max(rl_errors.values())), sort_keys=True))
+                          max_sampled_logp_error=float(logp_error), max_gradient_error=error,
+                          max_rloo_gradient_error=multi_error, max_one_token_rloo_gradient_error=one_error,
+                          one_token_replay_launches_by_group_size=launches),
+                     sort_keys=True))
 
 
 def main():

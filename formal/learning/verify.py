@@ -80,7 +80,7 @@ def comparable(event):
     )}
 
 
-def exercise(binary, device, directory):
+def exercise(binary, device, directory, horizon):
     corpus = directory / "corpus"
     reward = directory / "reward"
     initial, middle, resumed, together = (directory / f"{key}.st" for key in
@@ -91,7 +91,7 @@ def exercise(binary, device, directory):
     require(start["policy_version"] == pretrain["policy_version"] == 1 and start["rng_state"] == 42,
             "pretraining boundary differs from checkpoint")
     prompt = "1,2"
-    generate = {"prompt": prompt, "tokens": 2}
+    generate = {"prompt": prompt, "tokens": horizon}
     first, _ = execute(binary, device, "generate", model=initial, **generate)
     target = first["completion"]
     reward.write_text("1 2 | " + " ".join(map(str, target)) + "\n")
@@ -118,9 +118,9 @@ def exercise(binary, device, directory):
             standalone, _ = execute(binary, device, "generate", model=src, seed=rng, **generate)
             require(tr["prompt"] == standalone["prompt"] == [1, 2] and
                     tr["termination"] == standalone["termination"] == "Length" and
-                    tr["completion"] == standalone["completion"] and len(tr["completion"]) == 2,
+                    tr["completion"] == standalone["completion"] and len(tr["completion"]) == horizon,
                     "standalone generation and grouped rollout disagree")
-            require(len(tr["behavior_logprobs"]) == len(standalone["logprobs"]) == 2 and
+            require(len(tr["behavior_logprobs"]) == len(standalone["logprobs"]) == horizon and
                     all(math.isfinite(x) and abs(x-y) <= 1e-5
                         for x,y in zip(tr["behavior_logprobs"], standalone["logprobs"])),
                     "sampled action log-probabilities differ from standalone generation")
@@ -216,23 +216,26 @@ def run(java, jar, model, binary, device):
             needle = "No error has been found" if fault == "none" else "Action property Safety is violated"
             check(java, jar, stage, "LearningLoop", cfg, expected, needle)
 
-        events, checkpoints = exercise(binary, device, root)
-        for corrupt in ("none", "rollout", "checkpoint"):
-            # JSON copy keeps mutations local to this negative control.
-            observed = json.loads(json.dumps(events))
-            images = json.loads(json.dumps(checkpoints))
-            if corrupt == "rollout":
-                observed[1]["trajectories"][0]["policy_version"] -= 1
-            if corrupt == "checkpoint":
-                images[1]["rng_state"] ^= 1
-            stage = root / f"{device}-trace-{corrupt}"
-            stage.mkdir()
-            shutil.copy(model, stage)
-            module, config = bridge(observed, images)
-            (stage / "Observation.tla").write_text(module)
-            expected = 0 if corrupt == "none" else 12
-            needle = "No error has been found" if corrupt == "none" else "Invariant TraceConsumed is violated"
-            check(java, jar, stage, "Observation", config, expected, needle)
+        for horizon in (1, 2):
+            observed_dir = root / f"{device}-h{horizon}"
+            observed_dir.mkdir()
+            events, checkpoints = exercise(binary, device, observed_dir, horizon)
+            for corrupt in ("none", "rollout", "checkpoint"):
+                # JSON copy keeps mutations local to this negative control.
+                observed = json.loads(json.dumps(events))
+                images = json.loads(json.dumps(checkpoints))
+                if corrupt == "rollout":
+                    observed[1]["trajectories"][0]["policy_version"] -= 1
+                if corrupt == "checkpoint":
+                    images[1]["rng_state"] ^= 1
+                stage = root / f"{device}-h{horizon}-trace-{corrupt}"
+                stage.mkdir()
+                shutil.copy(model, stage)
+                module, config = bridge(observed, images)
+                (stage / "Observation.tla").write_text(module)
+                expected = 0 if corrupt == "none" else 12
+                needle = "No error has been found" if corrupt == "none" else "Invariant TraceConsumed is violated"
+                check(java, jar, stage, "Observation", config, expected, needle)
 
 
 if __name__ == "__main__":

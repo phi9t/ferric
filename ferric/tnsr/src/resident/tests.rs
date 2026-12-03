@@ -159,3 +159,96 @@ fn rejected_cache_operations_and_nonfinite_update_preserve_policy() {
     left.sgd(0.1).unwrap();
     assert!(left.sample(&cache, 0.5).is_err());
 }
+
+#[test]
+fn one_token_rloo_matches_cpu_and_independent_resident_gradients() {
+    use crate::rl::{one_token_weights, rloo_loss, Termination, Trajectory};
+
+    let prompt = [2, 4, 2, 1];
+    let actions = [8, 3, 8, 2, 3];
+    let rewards = [0.5, -1.0, 0.0, 2.0, -0.75];
+    for tied in [true, false] {
+        seed_initialization(607);
+        let host = Qwen3Model::new(Qwen3Config {
+            tie_word_embeddings: tied,
+            ..Qwen3Config::tiny()
+        });
+        let mut grouped = ResidentQwen3::new(&host, 3).unwrap();
+        let mut serial = ResidentQwen3::new(&host, 3).unwrap();
+        let logits = host.forward(&prompt, 1, prompt.len()).value();
+        let last_row = &logits.data[logits.data.len() - host.cfg.vocab_size..];
+        let trajectories: Vec<_> = actions
+            .iter()
+            .map(|&action| Trajectory {
+                prompt: prompt.to_vec(),
+                completion: vec![action],
+                behavior_logprobs: vec![loss::selected_log_prob(last_row, action)],
+                termination: Termination::Length,
+                policy_version: 3,
+            })
+            .collect();
+        let (objective, _) = rloo_loss(&host, &trajectories, &rewards, 3).unwrap();
+        Engine::new().backward(&objective);
+        let weights = one_token_weights(&actions, &rewards);
+        let before = grouped.stats();
+        let scores = grouped
+            .backward_one_token_rloo(&prompt, actions[0], &weights)
+            .unwrap();
+        let after = grouped.stats();
+        // Prompt IDs, unique action IDs and FP64 weights enter the device.
+        // Only distinct log-probabilities and a single scalar objective leave.
+        assert_eq!(
+            after.h2d_bytes - before.h2d_bytes,
+            (4 * prompt.len() + 12 * weights.len()) as u64
+        );
+        assert_eq!(
+            after.d2h_bytes - before.d2h_bytes,
+            (4 * (weights.len() + 1)) as u64
+        );
+
+        let total: f64 = rewards.iter().map(|&r| f64::from(r)).sum();
+        let k = rewards.len() as f64;
+        let serial_before = serial.stats();
+        for (tr, &reward) in trajectories.iter().zip(&rewards) {
+            let a = tr.completion[0];
+            let baseline = (total - f64::from(reward)) / (k - 1.0);
+            let c = ((baseline - f64::from(reward)) / k) as f32;
+            let mut targets = prompt[1..].to_vec();
+            targets.push(a);
+            let replay = serial
+                .backward(&prompt, &targets, prompt.len() - 1, c)
+                .unwrap();
+            assert_eq!(scores[&a], replay[0]);
+            assert!((scores[&a] - tr.behavior_logprobs[0]).abs() < 1e-5);
+        }
+        let grouped_launches = after.kernel_launches - before.kernel_launches;
+        let serial_launches = serial.stats().kernel_launches - serial_before.kernel_launches;
+        assert_eq!(serial_launches, actions.len() as u64 * grouped_launches);
+
+        let mut cpu_error = 0.0_f32;
+        let mut serial_error = 0.0_f32;
+        for ((shared, separate), cpu) in grouped
+            .parameters()
+            .zip(serial.parameters())
+            .zip(host.parameters())
+        {
+            let grad = shared.grad.read().unwrap();
+            cpu_error = cpu_error.max(max_difference(&grad, &cpu.grad().unwrap().data));
+            serial_error = serial_error.max(max_difference(&grad, &separate.grad.read().unwrap()));
+        }
+        eprintln!("one-token RLOO tied={tied} CPU gradient error={cpu_error:.8e} serial GPU gradient error={serial_error:.8e} grouped/serial launches={grouped_launches}/{serial_launches}");
+        assert!(cpu_error < 2e-5 && serial_error < 2e-5);
+
+        // Equal rewards or identical actions make the entire gradient exactly zero.
+        for (ids, rewards) in [(actions, [f32::MAX; 5]), ([8; 5], rewards)] {
+            grouped.zero_grad().unwrap();
+            let weights = one_token_weights(&ids, &rewards);
+            grouped
+                .backward_one_token_rloo(&prompt, ids[0], &weights)
+                .unwrap();
+            for p in grouped.parameters() {
+                assert!(p.grad.read().unwrap().iter().all(|&g| g == 0.0));
+            }
+        }
+    }
+}

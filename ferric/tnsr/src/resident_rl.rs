@@ -138,12 +138,55 @@ pub fn rloo_step(
     let group = batch.samples();
     validate_rloo_group(model.vocab_size(), group, rewards, model.version())?;
     let started = (Instant::now(), model.stats());
+    model.zero_grad()?;
+    let (error, actions) =
+        checked_backward(model, group, rewards).inspect_err(|_| model.invalidate_gradients())?;
+    timings
+        .replay_backward
+        .record(started, model.stats(), actions);
+    let started = (Instant::now(), model.stats());
+    model.sgd(lr)?;
+    model.synchronize()?;
+    timings.optimizer.record(started, model.stats(), 0);
+    Ok(error)
+}
+
+/// A rejected group can have written some or all leaf gradients. The caller
+/// invalidates that batch on any error before another SGD step can publish it.
+fn checked_backward(
+    model: &mut ResidentQwen3,
+    group: &[Trajectory],
+    rewards: &[f32],
+) -> Result<(f32, usize), String> {
+    let (error, actions) = if group.iter().all(|tr| tr.completion.len() == 1) {
+        let actions: Vec<_> = group.iter().map(|tr| tr.completion[0]).collect();
+        let weights = super::one_token_weights(&actions, rewards);
+        let scores = model.backward_one_token_rloo(&group[0].prompt, actions[0], &weights)?;
+        // Check every recorded draw, even when multiple draws have the same ID.
+        let mut error = 0.0_f32;
+        for (tr, action) in group.iter().zip(&actions) {
+            error = error.max((scores[action] - tr.behavior_logprobs[0]).abs());
+        }
+        (error, actions.len())
+    } else {
+        sequence_backward(model, group, rewards)?
+    };
+    crate::rl::check_replay_error(error)?;
+    model.synchronize()?;
+    Ok((error, actions))
+}
+
+/// Multi-token completions have different replay prefixes after the first action.
+fn sequence_backward(
+    model: &mut ResidentQwen3,
+    group: &[Trajectory],
+    rewards: &[f32],
+) -> Result<(f32, usize), String> {
     let mut error = 0.0_f32;
     let total_reward: f64 = rewards.iter().copied().map(f64::from).sum();
     let count = rewards.len() as f64;
     let mut actions = 0;
     let mut objective = 0.0_f64;
-    model.zero_grad()?;
     for (tr, &reward) in group.iter().zip(rewards) {
         let reward = f64::from(reward);
         let baseline = (total_reward - reward) / (count - 1.0);
@@ -171,16 +214,7 @@ pub fn rloo_step(
     if !(objective as f32).is_finite() {
         return Err("nonfinite RLOO objective".into());
     }
-    crate::rl::check_replay_error(error)?;
-    model.synchronize()?;
-    timings
-        .replay_backward
-        .record(started, model.stats(), actions);
-    let started = (Instant::now(), model.stats());
-    model.sgd(lr)?;
-    model.synchronize()?;
-    timings.optimizer.record(started, model.stats(), 0);
-    Ok(error)
+    Ok((error, actions))
 }
 
 #[cfg(test)]
@@ -189,13 +223,54 @@ mod tests {
     use crate::qwen3::{Qwen3Config, Qwen3Model};
 
     #[test]
+    fn grouped_replay_checks_each_duplicate_before_publishing() {
+        let host = Qwen3Model::new(Qwen3Config::tiny());
+        let mut model = ResidentQwen3::new(&host, 9).unwrap();
+        let mut clock = LearningTimings::default();
+        let mut group = rollout_group(
+            &mut model,
+            &[1, 4],
+            1,
+            2,
+            None,
+            &mut Sampler::new(42),
+            &mut clock,
+        )
+        .unwrap();
+        group.samples[1] = group.samples[0].clone();
+        group.samples[1].behavior_logprobs[0] -= 0.25;
+        let before = model.snapshot().unwrap();
+        let error = rloo_step(&mut model, &group, &[1., 0.], 0.1, &mut clock).unwrap_err();
+        assert!(error.contains("log-probability mismatch"), "{error}");
+        assert!(model.sgd(0.1).is_err());
+        assert_eq!(model.version(), 9);
+        assert_eq!(clock.optimizer.kernel_launches, 0);
+        for (prior, actual) in before
+            .parameters()
+            .into_iter()
+            .zip(model.snapshot().unwrap().parameters())
+        {
+            assert_eq!(prior.value().data, actual.value().data);
+        }
+        group.samples[1] = group.samples[0].clone();
+        rloo_step(&mut model, &group, &[1., 0.], 0.1, &mut clock).unwrap();
+        assert_eq!(model.version(), 10);
+    }
+
+    #[test]
     fn resident_replay_checks_owner_and_generation_before_backward() {
         let host = Qwen3Model::new(Qwen3Config::tiny());
         let mut first = ResidentQwen3::new(&host, 13).unwrap();
         let mut second = ResidentQwen3::new(&host, 13).unwrap();
         let mut rng = Sampler::new(42);
         let mut clock = LearningTimings::default();
-        let group = rollout_group(&mut first, &[1, 4], 2, 2, None, &mut rng, &mut clock).unwrap();
+        let mut group =
+            rollout_group(&mut first, &[1, 4], 2, 2, None, &mut rng, &mut clock).unwrap();
+        // The first response stops at its first token, the second continues.
+        // Selecting the one-token path from the first draw alone would drop an action.
+        group.samples[0].completion.truncate(1);
+        group.samples[0].behavior_logprobs.truncate(1);
+        group.samples[0].termination = Termination::Eos;
         let state = rng.state();
         let rewards = [1.0, 0.0];
         let snapshot = second.snapshot().unwrap();
@@ -213,6 +288,7 @@ mod tests {
         assert_eq!(first.version(), 13);
         rloo_step(&mut first, &group, &rewards, 0.01, &mut clock).unwrap();
         assert_eq!(first.version(), 14);
+        assert_eq!(clock.replay_backward.tokens, 3);
         assert!(rloo_step(&mut first, &group, &rewards, 0.01, &mut clock).is_err());
         assert_eq!(first.version(), 14);
         assert_eq!(rng.state(), state);

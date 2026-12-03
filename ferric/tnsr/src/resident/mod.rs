@@ -5,6 +5,8 @@ mod device;
 #[cfg(test)]
 mod tests;
 
+use std::collections::BTreeMap;
+
 use crate::qwen3::{Qwen3Config, Qwen3Model};
 use block::*;
 pub use device::ResidentStats;
@@ -308,30 +310,88 @@ impl ResidentQwen3 {
             return Err("nonfinite resident replay log-probability".into());
         }
         if let Some(dz) = grad {
-            let dy = project_grad(
-                &replay.norm.y,
-                self.head(),
-                &dz,
-                t,
-                self.cfg.tie_word_embeddings,
-            )?;
-            let mut dh = normalize_grad(&replay.hidden, &self.final_norm, &replay.norm, &dy)?;
-            for (block, tape) in self.layers.iter().zip(replay.tapes).rev() {
-                dh = block.backward(&self.cfg, tape, &dh, t)?;
-            }
-            self.dev.launch(unsafe {
-                fr_gather_grad(
-                    self.cfg.vocab_size as i32,
-                    self.cfg.hidden_size as i32,
-                    t as i32,
-                    replay.ids.p(),
-                    dh.p(),
-                    self.embedding.grad.p(),
-                )
-            })?;
+            self.replay_backward(replay, &dz)?;
         }
         Ok(logp)
     }
+    fn replay_backward(&self, replay: Replay, dz: &Buffer) -> Fallible<()> {
+        let t = replay.ids.len();
+        let dy = project_grad(
+            &replay.norm.y,
+            self.head(),
+            dz,
+            t,
+            self.cfg.tie_word_embeddings,
+        )?;
+        let mut dh = normalize_grad(&replay.hidden, &self.final_norm, &replay.norm, &dy)?;
+        for (block, tape) in self.layers.iter().zip(replay.tapes).rev() {
+            dh = block.backward(&self.cfg, tape, &dh, t)?;
+        }
+        self.dev.launch(unsafe {
+            fr_gather_grad(
+                self.cfg.vocab_size as i32,
+                self.cfg.hidden_size as i32,
+                t as i32,
+                replay.ids.p(),
+                dh.p(),
+                self.embedding.grad.p(),
+            )
+        })?;
+        Ok(())
+    }
+
+    /// Backpropagate the zero-sum RLOO logit adjoint through one common prompt.
+    /// Return one normalized log-probability for each distinct sampled action.
+    pub(crate) fn backward_one_token_rloo(
+        &mut self,
+        prompt: &[usize],
+        anchor: usize,
+        weights: &BTreeMap<usize, f64>,
+    ) -> Fallible<BTreeMap<usize, f32>> {
+        self.ready()?;
+        if !self.gradients_complete {
+            return Err("clear the incomplete resident gradient batch before replay".into());
+        }
+        if !weights.contains_key(&anchor) || weights.values().any(|c| !c.is_finite()) {
+            return Err("invalid one-token RLOO weights".into());
+        }
+        let vocab = self.cfg.vocab_size;
+        let actions = self
+            .dev
+            .ids(&weights.keys().copied().collect::<Vec<_>>(), vocab)?;
+        let coefficients = self
+            .dev
+            .data_f64(&weights.values().copied().collect::<Vec<_>>())?;
+        let replay = self.replay(prompt, true)?;
+        let dz = replay.logits.like()?;
+        dz.clear()?;
+        let scores = self.dev.alloc(&[weights.len() + 1])?;
+        let last_row = replay.logits.len() - vocab;
+        self.dev.launch(unsafe {
+            fr_one_token_rloo(
+                vocab as i32,
+                actions.n(),
+                anchor as i32,
+                actions.p(),
+                coefficients.p().cast(),
+                replay.logits.p().add(last_row),
+                scores.p(),
+                dz.p().add(last_row),
+            )
+        })?;
+        let mut log_probs = scores.read()?;
+        let objective = log_probs
+            .pop()
+            .expect("scores include the scalar objective");
+        if !objective.is_finite() || log_probs.iter().any(|x| !x.is_finite()) {
+            return Err("nonfinite resident one-token RLOO log-probability or objective".into());
+        }
+        self.gradients_complete = false;
+        self.replay_backward(replay, &dz)?;
+        self.gradients_complete = true;
+        Ok(weights.keys().copied().zip(log_probs).collect())
+    }
+
     /// Score the targets from 'first' onward. IDs and targets have the same length.
     pub fn score(&mut self, ids: &[usize], targets: &[usize], first: usize) -> Fallible<Vec<f32>> {
         self.selected(ids, targets, first, None)
@@ -353,6 +413,9 @@ impl ResidentQwen3 {
         let logp = self.selected(ids, targets, first, Some(coefficient))?;
         self.gradients_complete = true;
         Ok(logp)
+    }
+    pub(crate) fn invalidate_gradients(&mut self) {
+        self.gradients_complete = false;
     }
     pub fn zero_grad(&mut self) -> Fallible<()> {
         self.ready()?;

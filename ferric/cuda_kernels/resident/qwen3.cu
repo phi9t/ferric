@@ -221,6 +221,34 @@ __global__ void selected(int time, int vocab, int first, float coefficient, cons
       grad[j] = coefficient * (double(j == target) - exp(double(z[j]) - largest) / sum);
 }
 
+// All one-token actions share this last prompt row. The RLOO weights sum
+// to zero, so dL/dz[j] is the sum of the weights for action j. The host
+// has combined duplicate IDs. dz starts at zero, including all prompt rows.
+__global__ void one_token_rloo(int vocab, int count, int anchor, const int* actions,
+                               const double* weights, const float* z, float* scores, float* dz) {
+  double largest = -INFINITY;
+  for (int j = 0; j < vocab; ++j) {
+    if (!isfinite(z[j])) {
+      largest = NAN;
+      break;
+    }
+    largest = fmax(largest, double(z[j]));
+  }
+  double sum = 0;
+  for (int j = 0; j < vocab; ++j)
+    sum += exp(double(z[j]) - largest);
+  const double log_sum = log(sum);
+
+  double objective = 0;
+  for (int i = 0; i < count; ++i) {
+    const int a = actions[i];
+    scores[i] = (double(z[a]) - largest) - log_sum;
+    objective += weights[i] * (double(z[a]) - double(z[anchor]));
+    dz[a] = float(weights[i]);
+  }
+  scores[count] = float(objective);
+}
+
 __global__ void sample(int vocab, const float* logits, double u, uint32_t* result) {
   double largest = -INFINITY;
   for (int j = 0; j < vocab; ++j)
@@ -309,6 +337,11 @@ int fr_swiglu_grad(int n, const float* g, const float* u, const float* dy, float
 int fr_selected(int t, int v, int first, float coeff, const int* targets, const float* z, float* lp,
                 float* dz) {
   LAUNCH(selected, t, t, v, first, coeff, targets, z, lp, dz);
+}
+int fr_one_token_rloo(int vocab, int count, int anchor, const int* actions, const double* weights,
+                      const float* z, float* scores, float* dz) {
+  one_token_rloo<<<1, 1>>>(vocab, count, anchor, actions, weights, z, scores, dz);
+  return cudaGetLastError();
 }
 int fr_sample(int v, const float* z, double u, uint32_t* result) {
   sample<<<1, 1>>>(v, z, u, result);

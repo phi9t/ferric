@@ -34,6 +34,8 @@ For Bazel, build `//ferric/tnsr:ferric` and use `bazel-bin/ferric/tnsr/ferric` f
 | Custom rewards | Use the on-policy group collection and replay API in `tnsr::rl` with your own scalar reward function. Each group shares a prompt and policy version. The loss excludes prompt tokens, includes a sampled EOS, and supports different completion lengths. |
 | Resident CUDA | With `--device cuda`, Qwen3 uses device-owned FP32 parameters, K/V caches, activations, gradients and SGD for the entire run. Token IDs enter the device and sampled actions and selected log-probabilities return to the experiment. Weights return to the host when exporting a checkpoint. |
 
+When every response in a group has one token, the same prompt determines every action probability. Ferric combines the leave-one-out weights for repeated token IDs and runs one backward pass for the group. It still checks the recorded log-probability of every draw. Groups with longer responses replay each sampled sequence.
+
 ## Accelerated learning and research traces
 
 Build the resident model with the CUDA toolkit. The following commands continue the quick-start experiment on one GPU. Set `FERRIC_CUDA_ARCH` to an nvcc architecture such as `sm_61` for a GTX 1070 Ti when building away from the target card.
@@ -80,6 +82,7 @@ The TLC learning model checks cache ownership, policy versions, replay, update a
 kani formal/host_view/proof.rs
 kani --solver z3 formal/learning/sampler_proof.rs
 bash formal/tools/verify_formal_mesh_plan.sh
+z3 formal/learning/grouped_rloo.smt2  # Four unsat results
 ```
 
 ```sh

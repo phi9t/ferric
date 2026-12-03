@@ -270,6 +270,32 @@ impl BackwardRecipe for OneTokenBackward {
     }
 }
 
+/// The sparse logit adjoint of a validated one-token RLOO group.
+pub(crate) fn one_token_weights(actions: &[usize], rewards: &[f32]) -> BTreeMap<usize, f64> {
+    // For K samples, c_i = (mean_reward - reward_i)/(K-1). Their sum
+    // is zero, so sum_i c_i log softmax(z)[action_i] = sum_i c_i z[action_i].
+    // Centering both the rewards and logits avoids cancellation for large common
+    // offsets. Set the anchor's derivative to minus the sum of the others.
+    let count = rewards.len() as f64;
+    let first_reward = f64::from(rewards[0]);
+    let mean_delta = rewards
+        .iter()
+        .map(|&r| f64::from(r) - first_reward)
+        .sum::<f64>()
+        / count;
+    let anchor = actions[0];
+    let mut weights = BTreeMap::<usize, f64>::new();
+    for (&action, &reward) in actions.iter().zip(rewards) {
+        if action != anchor {
+            *weights.entry(action).or_default() +=
+                (mean_delta - (f64::from(reward) - first_reward)) / (count - 1.0);
+        }
+    }
+    let anchor_weight = -weights.values().sum::<f64>();
+    weights.insert(anchor, anchor_weight);
+    weights
+}
+
 fn shared_one_token_loss(
     model: &Qwen3Model,
     trajectories: &[Trajectory],
@@ -293,25 +319,8 @@ fn shared_one_token_loss(
         max_error = max_error.max((logp - tr.behavior_logprobs[0]).abs());
     }
 
-    // For K samples, c_i = (mean_reward - reward_i)/(K-1). Their sum
-    // is zero, so sum_i c_i log softmax(z)[action_i] = sum_i c_i z[action_i].
-    // Centering both the rewards and logits avoids cancellation for large common
-    // offsets. Set the anchor's derivative to minus the sum of the others.
-    let count = rewards.len() as f64;
-    let first_reward = f64::from(rewards[0]);
-    let mean_delta = rewards
-        .iter()
-        .map(|&r| f64::from(r) - first_reward)
-        .sum::<f64>()
-        / count;
     let anchor = actions[0];
-    let mut weights = BTreeMap::<usize, f64>::new();
-    for (&action, &reward) in actions.iter().zip(rewards) {
-        if action != anchor {
-            *weights.entry(action).or_default() +=
-                (mean_delta - (f64::from(reward) - first_reward)) / (count - 1.0);
-        }
-    }
+    let weights = one_token_weights(&actions, rewards);
     let objective = weights
         .iter()
         .map(|(&action, &weight)| weight * (f64::from(row[action]) - f64::from(row[anchor])))
@@ -319,8 +328,6 @@ fn shared_one_token_loss(
     if !objective.is_finite() {
         return Err("nonfinite RLOO objective".into());
     }
-    let anchor_weight = -weights.values().sum::<f64>();
-    weights.insert(anchor, anchor_weight);
     let backward = crate::grad_mode::is_enabled_and_any_requires_grad(&[&logits]).then(|| {
         Box::new(OneTokenBackward {
             logits: logits.grad_target(),

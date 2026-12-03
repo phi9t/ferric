@@ -17,7 +17,8 @@ arrive at the current version. Restore opens a fresh policy and discards scratch
 state. Seven injected faults must violate the action safety property.
 
 The executable check starts with an ordinary pretraining checkpoint. It runs
-two online updates in one process and as two separate commands. For every
+two online updates in one process and as two separate commands for both
+one-token and two-token completions. For every
 trajectory, it launches a standalone generation from the supplying checkpoint
 and the exact SplitMix64 stream offset. It checks completed token IDs, selected
 log-probabilities, reward, replay error, the full 64-bit RNG transition, and
@@ -35,3 +36,10 @@ counterexample. The numerical checks and payload comparison run on concrete
 values outside TLC. The finite protocol check leaves kernel arithmetic,
 arbitrary program executions, filesystem crash semantics, and performance
 outside its proof scope.
+
+For a group of one-token actions sharing a prompt, run
+`z3 formal/learning/grouped_rloo.smt2` from the repository root. Four
+`unsat` results establish the centered leave-one-out coefficient, the prefix
+sum invariant, its zero sum at the full group, and the coordinate-wise
+gradient reduction with repeated actions. This proof uses exact real
+arithmetic. The NumPy oracle checks the implemented FP32 parameter updates.

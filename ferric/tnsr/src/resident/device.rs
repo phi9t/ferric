@@ -90,6 +90,16 @@ extern "C" {
         lp: Ptr,
         dz: Ptr,
     ) -> i32;
+    pub(super) fn fr_one_token_rloo(
+        vocab: i32,
+        count: i32,
+        anchor: i32,
+        actions: Ptr,
+        weights: *const f64,
+        logits: Ptr,
+        scores: Ptr,
+        dz: Ptr,
+    ) -> i32;
     pub(super) fn fr_sample(v: i32, z: Ptr, u: f64, result: Ptr) -> i32;
     pub(super) fn fr_check_update(n: i32, lr: f32, w: Ptr, g: Ptr, invalid: Ptr) -> i32;
     pub(super) fn fr_update(n: i32, lr: f32, w: Ptr, g: Ptr) -> i32;
@@ -159,6 +169,12 @@ impl Device {
     }
     pub fn data(&self, data: &[f32]) -> Fallible<Buffer> {
         let b = self.alloc(&[data.len()])?;
+        b.upload(data.as_ptr().cast())?;
+        Ok(b)
+    }
+    // Buffer lengths are counted in four-byte words throughout the device API.
+    pub fn data_f64(&self, data: &[f64]) -> Fallible<Buffer> {
+        let b = self.alloc(&[data.len(), 2])?;
         b.upload(data.as_ptr().cast())?;
         Ok(b)
     }
