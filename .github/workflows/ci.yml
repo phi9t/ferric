@@ -112,7 +112,7 @@ jobs:
       run: |
         bazel build --config=hardened \
           --action_env=LD_LIBRARY_PATH \
-          //ferric_continuum/optimizers/muon:_muon_cc
+          //ferric/optimizers/muon:_muon_cc
 
     - name: Run all tests
       run: |
@@ -150,7 +150,7 @@ jobs:
 
     - name: Check C++ formatting
       run: |
-        find ferric_continuum \( -name "*.cc" -o -name "*.hh" \) -print0 \
+        find ferric \( -name "*.cc" -o -name "*.hh" \) -print0 \
           | xargs -0 clang-format-18 --dry-run --Werror
 
     - name: Check Rust formatting (stable rustfmt, no warnings)
@@ -162,7 +162,7 @@ jobs:
           if ! rustfmt +stable --edition 2021 --check "$file"; then
             fail=1
           fi
-        done < <(find ferric_continuum -name "*.rs" -not -path "*/target/*" -print0)
+        done < <(find ferric -name "*.rs" -not -path "*/target/*" -print0)
         exit "$fail"
 
   lint:
@@ -183,7 +183,7 @@ jobs:
 
     - name: Run Rust clippy
       run: |
-        find ferric_continuum -name "*.rs" -not -path "*/target/*" | while read file; do
+        find ferric -name "*.rs" -not -path "*/target/*" | while read file; do
           cargo clippy --manifest-path=/dev/null -- --check "$file" || true
         done
 
