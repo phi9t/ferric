@@ -1,7 +1,6 @@
 # Shared production CUDA kernels with a C ABI surface.
 #
-# These kernels power the advanced gym lessons (06_gemm / 07_softmax /
-# 08_attention) and tnsr's opt-in GPU forward path. The public headers under
+# These kernels support tnsr's opt-in GPU forward path. The public headers under
 # include/ferric/cuda/ are pure C so both C++ and Rust FFI can link them.
 #
 # CUDA is disabled by default (see `--@rules_cuda//cuda:enable=False` in
@@ -69,7 +68,7 @@ cuda_library(
     ],
 )
 
-# Convenience aggregate for consumers (tnsr, gym lessons) that want every
+# Convenience aggregate for consumers that want every
 # kernel behind the C ABI.
 cuda_library(
     name = "cuda_kernels",

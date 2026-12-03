@@ -28,15 +28,15 @@ fn runfile(path: &str) -> PathBuf {
 }
 
 fn hf_config_path() -> PathBuf {
-    runfile("ferric_continuum/tnsr/testdata/deepseek_v41/upstream/config.json")
+    runfile("ferric_continuum/tnsr/third_party/deepseek_v41/upstream/config.json")
 }
 
 fn inference_config_path() -> PathBuf {
-    runfile("ferric_continuum/tnsr/testdata/deepseek_v41/upstream/inference/config.json")
+    runfile("ferric_continuum/tnsr/third_party/deepseek_v41/upstream/inference/config.json")
 }
 
 fn index_path() -> PathBuf {
-    runfile("ferric_continuum/tnsr/testdata/deepseek_v41/upstream/model.safetensors.index.json")
+    runfile("ferric_continuum/tnsr/third_party/deepseek_v41/upstream/model.safetensors.index.json")
 }
 
 fn assert_release_text_config(config: &DeepSeekV41TextConfig) {

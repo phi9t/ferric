@@ -381,9 +381,9 @@ rust_test(
     srcs = ["tests/deepseek_v41_config_test.rs"],
     crate_name = "deepseek_v41_config_test",
     data = [
-        "testdata/deepseek_v41/upstream/config.json",
-        "testdata/deepseek_v41/upstream/inference/config.json",
-        "testdata/deepseek_v41/upstream/model.safetensors.index.json",
+        "third_party/deepseek_v41/upstream/config.json",
+        "third_party/deepseek_v41/upstream/inference/config.json",
+        "third_party/deepseek_v41/upstream/model.safetensors.index.json",
     ],
     edition = "2021",
     deps = [

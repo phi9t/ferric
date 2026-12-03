@@ -66,16 +66,12 @@
   - '**/requirements*.txt'
   - '**/Cargo.toml'
 
-# Foundation libraries
-'Foundation':
-  - 'ferric_continuum/foundation/**'
-
-# Agents
-'Agents':
-  - 'agents/**'
-
-# Examples
-'Examples':
-  - 'examples/**'
-  - 'ferric_continuum/hello/**'
-
+# Model research components
+'Tensors and Models':
+  - 'ferric_continuum/tnsr/**'
+'CUDA':
+  - 'ferric_continuum/cuda_kernels/**'
+'Optimizers':
+  - 'ferric_continuum/optimizers/**'
+'Formal':
+  - 'formal/**'

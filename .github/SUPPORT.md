@@ -7,7 +7,7 @@ Thank you for using Ferric Continuum! This document provides information on how 
 Before asking for help, please check our documentation:
 
 - **[README.md](../README.md)** - Project overview, quick start, and examples
-- **[AGENTS.md](../AGENTS.md)** - Agent architecture and 10-week curriculum
+- **[AGENTS.md](../AGENTS.md)** - Research and engineering constraints
 - **[ENGINEERING.md](../ENGINEERING.md)** - Coding standards and best practices
 - **[CONTRIBUTING.md](../CONTRIBUTING.md)** - How to contribute
 
@@ -110,7 +110,7 @@ bazel --version  # Should be 8.4.2+
 bazel test //... --test_output=all
 
 # Run specific test
-bazel test //ferric_continuum/foundation:value_semantics_test_cc --test_output=all
+bazel test //ferric_continuum/tnsr:lib_tests --test_output=all
 ```
 
 ### Dependency Issues
@@ -136,7 +136,6 @@ bazel mod tidy
 ## 📖 Additional Resources
 
 - **Bazel Documentation**: https://bazel.build/docs
-- **Abseil Documentation**: https://abseil.io/docs/
 - **Rust Documentation**: https://doc.rust-lang.org/
 - **Google C++ Style Guide**: https://google.github.io/styleguide/cppguide.html
 - **Rust API Guidelines**: https://rust-lang.github.io/api-guidelines/

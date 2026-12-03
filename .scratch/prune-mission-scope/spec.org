@@ -1,0 +1,41 @@
+#+TITLE: Prune Ferric to its model-research mission
+#+TYPE: spec
+#+STATUS: approved
+* Intent
+Maintainer approved removal of unrelated teaching examples and the obsolete
+sandbox runner, and explicitly retained the C++ Muon reference. Keep all
+tensor/model mathematics, explicit derivations, CUDA execution, tracing,
+simulation, numerical oracles, and formal verification. Insula owns execution
+and sandbox projection. No migration or deletion of externally generated data.
+* Acceptance
+- Remove hello, foundation, CUDA gym, obsolete runner and runner-specific tests,
+  retired runner/gym plans, and standalone Colima setup.
+- Keep the Muon C++ reference and its Python/Eigen/pybind11 build dependencies.
+- Remove unused declared Rust and direct Python dependencies; preserve pinned
+  versions for retained dependencies. Regenerate Bazel dependency metadata.
+- Preserve canonical DeepSeek upstream assets and checksums. Remove only
+  byte-identical copies; bind config tests to canonical assets.
+- Update current documentation, CI targets, and workspace membership.
+- Run retained Cargo and Bazel behavior suites, CLI and trace parity,
+  source verification and repository hygiene. Report unavailable checks.
+* Path
+Gated due to workspace/build graph and publication changes. The user approved
+the candidate inventory; no additional architectural abstraction is needed.
+Use the isolated Ferric checkout on a dedicated branch, keep the previous
+mainline intact, and review the exact diff. Named independent reviewer/skills
+are not available through this execution surface. Do not claim independent
+review or publish without authorization.
+
+* Verification evidence
+- All 370 retained Cargo tests passed; rebuilt learning and trace binaries.
+- CLI fixture: held-out expected reward 0.222342 to 0.839523, NLL 3.037190
+  to 1.256343, bitwise-identical checkpoint resume.
+- Normal and fault-injected mesh traces byte-identical to prior revision.
+- Regenerated crate universe through its pinned generator (194 to 41 entries,
+  including hub); ordinary generator settings restored and checked.
+- All 24 CPU Bazel test targets passed using the GCC toolchain. The retained
+  Muon test entry point now actually invokes pytest; all three cases passed.
+  The hardened C++ Muon extension also built.
+- Exact duplicate upstream assets replaced by canonical files or relative
+  symlinks; no model source was removed.
+- Actual CUDA hardware and TLC model checker not rerun for this pruning change.

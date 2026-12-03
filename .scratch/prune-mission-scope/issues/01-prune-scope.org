@@ -1,0 +1,7 @@
+#+TITLE: Remove unrelated subsystems and close retained build graph
+#+TYPE: task
+#+STATUS: needs-review
+#+BLOCKED_BY:
+#+PARENT: ../spec.org
+Remove only approved mission-external packages, prune unused dependencies,
+redirect identical fixtures and verify retained model capabilities.

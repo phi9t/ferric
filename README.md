@@ -70,77 +70,19 @@ The CLI regression compares every saved tensor byte after split and uninterrupte
 
 See [MISSION.md](MISSION.md) for the release gates and [the tensor crate](ferric_continuum/tnsr/README.md) for the existing model and autograd internals.
 
-## Other work in this repository
+## Native kernels and optimizer reference
 
-The monorepo also contains the C++/Rust foundation examples, a Muon optimizer prototype, CUDA lessons, DeepSeek experiments, and distributed-training simulations. Their original entry points follow.
+The repository retains its production CUDA kernels and independent C++/FP64
+Muon reference. Sandbox and machine acquisition belong to Insula and Pelagos,
+not to Ferric.
 
-## Examples
-
-### Hello World
-
-```bash
-bazel run //ferric_continuum/hello:hello_cc
-bazel run //ferric_continuum/hello:hello_rs
-```
-
-### Foundation Demos
-
-```bash
-bazel run //ferric_continuum/foundation:value_semantics_demo_cc
-bazel run //ferric_continuum/foundation:value_semantics_demo_rs
-
-bazel run //ferric_continuum/foundation:move_semantics_demo_cc
-bazel run //ferric_continuum/foundation:move_semantics_demo_rs
-
-bazel run //ferric_continuum/foundation:parameter_passing_demo_cc
-bazel run //ferric_continuum/foundation:parameter_passing_demo_rs
-
-bazel run //ferric_continuum/foundation:smart_pointers_demo_cc
-bazel run //ferric_continuum/foundation:smart_pointers_demo_rs
-
-bazel run //ferric_continuum/foundation:constructor_rules_demo_cc
-```
-
-### Muon Optimizer (Python + C++)
-
-```bash
-# Run the demo
-bazel run //ferric_continuum/optimizers/muon:muon_demo
-
-# Run the Python test
+```sh
 bazel test //ferric_continuum/optimizers/muon:muon_py_test
-```
-
-### CUDA Gym (opt-in, GPU)
-
-CUDA is disabled by default so CPU-only builds and CI stay hermetic. Enable it
-with `--config=cuda` on a machine with a CUDA toolkit and GPU.
-
-**Prerequisites:** a locally-installed CUDA toolkit (auto-detected via
-`CUDA_PATH` or `/usr/local/cuda`) and a CUDA-capable GPU to *run* tests/demos.
-The default arch list covers Ampere→Blackwell including **sm_100 (B200)**; note
-CUDA 13.x dropped Volta (`compute_70`). Trim to your GPU for faster builds, e.g.
-`--config=cuda --cuda_archs=compute_100:sm_100`.
-
-```bash
-# Shared production kernels / lessons (wildcards work under --config=cuda)
+bazel run //ferric_continuum/optimizers/muon:muon_demo
+# Requires a CUDA toolkit and GPU. Override CUDA architectures for the device.
 bazel test --config=cuda //ferric_continuum/cuda_kernels/...
-bazel test --config=cuda //ferric_continuum/cuda_gym/lessons/...
-
-# Lesson 01 demo
-bazel run  --config=cuda //ferric_continuum/cuda_gym/lessons/01_hello_gpu:hello_gpu_demo
-
-# Challenge self-check (green). Student :grade fails until stubs are filled.
-bazel test --config=cuda //ferric_continuum/cuda_gym/challenges/vector_add:grade_reference
-
-# tnsr GPU forward (matmul + softmax)
 bazel test --config=cuda //ferric_continuum/tnsr:cuda_forward_tests
 ```
-
-See `ferric_continuum/cuda_gym/README.md` for the full lesson order, challenge
-workflow, and architecture flags (`--cuda_archs=...`).
-
----
 
 ## `tnsr`: Rust transformer inference
 
@@ -190,9 +132,6 @@ See `ferric_continuum/tnsr/README.md` for the full module tour and
 
 ```
 ferric_continuum/
-├── hello/                 # C++/Rust hello world example
-├── foundation/            # Core C++/Rust concepts with demos and tests
-├── cuda_gym/              # CUDA lessons + graded challenges
 ├── cuda_kernels/          # Shared production GEMM / softmax / attention kernels
 ├── tnsr/                  # Rust tensor/transformer lib + Qwen3/DeepSeek inference
 └── optimizers/muon/       # Muon optimizer (pybind11 + numpy)
@@ -204,13 +143,11 @@ ferric_continuum/
 
 - `CONSTITUTION.md` - Engineering principles (read before changing code)
 - `docs/agents/agentic-engineering.md` - Agentic engineering workflow
-- `AGENTS.md` - Agent roadmap and design notes (planned system)
-- `CXX_ENGINEERING.md` - C++ engineering fundamentals (short guide)
+- `AGENTS.md` - Research and engineering constraints
+- `CXX_ENGINEERING.md` - Native CUDA and C++ reference conventions
 - `ENGINEERING.md` - Coding standards and tooling guidance
 - `ferric_continuum/tnsr/README.md` - `tnsr` module tour (autograd → inference)
 - `ferric_continuum/tnsr/docs/deepseek_v41/spec.org` - DeepSeek-V4.1-Flash wave spec
-- `ferric_continuum/hello/README.md` - Hello world walkthrough
-- `ferric_continuum/foundation/README.md` - Foundation module deep dive
 
 ---
 

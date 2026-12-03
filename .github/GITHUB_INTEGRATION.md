@@ -206,7 +206,7 @@ Automatically labels PRs based on changed files.
 
 **Function:**
 - Adds language labels (C++, Rust, Python)
-- Adds component labels (Foundation, Agents)
+- Adds component labels (Tensors and Models, CUDA, Optimizers, Formal)
 - Adds type labels (Documentation, Tests, CI/CD)
 
 **Triggers:** PR opened/reopened/synchronized
