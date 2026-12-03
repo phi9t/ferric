@@ -112,7 +112,7 @@ jobs:
       run: |
         bazel build --config=hardened \
           --action_env=LD_LIBRARY_PATH \
-          //ferric_continuum/hello/... //ferric_continuum/foundation/...
+          //ferric_continuum/optimizers/muon:_muon_cc
 
     - name: Run all tests
       run: |
