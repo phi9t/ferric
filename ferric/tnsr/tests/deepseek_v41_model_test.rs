@@ -44,9 +44,7 @@ fn runfile(path: &str) -> PathBuf {
 }
 
 fn fixture(name: &str) -> Value {
-    let path = runfile(&format!(
-        "ferric/tnsr/testdata/deepseek_v41/{name}"
-    ));
+    let path = runfile(&format!("ferric/tnsr/testdata/deepseek_v41/{name}"));
     let text = std::fs::read_to_string(&path)
         .unwrap_or_else(|err| panic!("read fixture {}: {err}", path.display()));
     serde_json::from_str(&text)

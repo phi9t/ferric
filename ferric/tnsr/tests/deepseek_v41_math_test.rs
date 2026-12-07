@@ -45,9 +45,7 @@ fn runfile(path: &str) -> PathBuf {
 }
 
 fn fixture(name: &str) -> Value {
-    let path = runfile(&format!(
-        "ferric/tnsr/testdata/deepseek_v41/{name}"
-    ));
+    let path = runfile(&format!("ferric/tnsr/testdata/deepseek_v41/{name}"));
     let text = std::fs::read_to_string(&path)
         .unwrap_or_else(|err| panic!("read fixture {}: {err}", path.display()));
     serde_json::from_str(&text)
@@ -128,8 +126,7 @@ fn assert_fixture_meta(fixture: &Value, upstream_function: &str) {
         .expect("source_file should be string");
     assert!(
         source_file == "ferric/tnsr/third_party/deepseek_v41/upstream/inference/model.py"
-            || source_file
-                == "ferric/tnsr/third_party/deepseek_v41/upstream/inference/engram.py",
+            || source_file == "ferric/tnsr/third_party/deepseek_v41/upstream/inference/engram.py",
         "unexpected source_file {source_file:?}"
     );
 

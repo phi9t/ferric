@@ -105,7 +105,5 @@ fn tnsr_demo_runfile() -> PathBuf {
     }
     let runfiles = PathBuf::from(std::env::var("TEST_SRCDIR").expect("TEST_SRCDIR"));
     let workspace = std::env::var("TEST_WORKSPACE").expect("TEST_WORKSPACE");
-    runfiles
-        .join(workspace)
-        .join("ferric/tnsr/tnsr_demo")
+    runfiles.join(workspace).join("ferric/tnsr/tnsr_demo")
 }
