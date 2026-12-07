@@ -11,5 +11,6 @@ py_test(
     name = "contract_test",
     srcs = ["contract.py", "test_contract.py"],
     data = ["deadline.py", "report.py", "workload.py"],
+    imports = ["."],
     main = "test_contract.py",
 )
