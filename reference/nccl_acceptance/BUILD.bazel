@@ -1,0 +1,15 @@
+load("@rules_python//python:defs.bzl", "py_test")
+
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "artifact",
+    srcs = ["contract.py", "deadline.py", "report.py", "workload.py", "README.md", "runtime-requirements.txt"],
+)
+
+py_test(
+    name = "contract_test",
+    srcs = ["contract.py", "test_contract.py"],
+    data = ["deadline.py", "report.py", "workload.py"],
+    main = "test_contract.py",
+)

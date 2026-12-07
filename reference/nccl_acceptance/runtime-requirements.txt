@@ -1,0 +1,2 @@
+# API floor; the bundle owner must supply a uv lock or verified offline wheels.
+torch>=2.7.1
