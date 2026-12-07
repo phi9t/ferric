@@ -171,6 +171,7 @@ ferric/
 - `ENGINEERING.md` - Coding standards and tooling guidance
 - `ferric/tnsr/README.md` - `tnsr` module tour (autograd → inference)
 - `ferric/tnsr/docs/deepseek_v41/spec.org` - DeepSeek-V4.1-Flash wave spec
+- `docs/research/low-precision-numerics-2026-12-06/README.md` - Low-precision numerical experiments (FP8/FP4/BF16)
 
 ---
 
