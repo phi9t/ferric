@@ -9,11 +9,11 @@ trap 'rm -rf "${TMP_REPO}"' EXIT
 
 git -C "${TMP_REPO}" init -q
 git -C "${TMP_REPO}" config user.name "Ferric Automation"
-git -C "${TMP_REPO}" config user.email "noreply@bytedance.com"
+git -C "${TMP_REPO}" config user.email "noreply@github.com"
 export GIT_AUTHOR_NAME="Ferric Automation"
-export GIT_AUTHOR_EMAIL="noreply@bytedance.com"
+export GIT_AUTHOR_EMAIL="noreply@github.com"
 export GIT_COMMITTER_NAME="Ferric Automation"
-export GIT_COMMITTER_EMAIL="noreply@bytedance.com"
+export GIT_COMMITTER_EMAIL="noreply@github.com"
 bad_path="/""home/local.user/model"
 
 printf 'ok\n' > "${TMP_REPO}/file.txt"

@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main, develop, ultron/mainline ]
+    branches: [ main ]
   pull_request:
-    branches: [ main, develop, ultron/mainline ]
+    branches: [ main ]
 
 # Cancel superseded runs on the same ref to save runner minutes.
 concurrency:

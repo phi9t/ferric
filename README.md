@@ -99,8 +99,7 @@ See [MISSION.md](MISSION.md) for the release gates and [the tensor crate](ferric
 ## Native kernels and optimizer reference
 
 The repository retains its production CUDA kernels and independent C++/FP64
-Muon reference. Sandbox and machine acquisition belong to Insula and Pelagos,
-not to Ferric.
+Muon reference. Sandbox isolation and machine orchestration live outside Ferric.
 
 ```sh
 bazel test //ferric/optimizers/muon:muon_py_test
@@ -167,8 +166,6 @@ ferric/
 
 ## Documentation
 
-- `CONSTITUTION.md` - Engineering principles (read before changing code)
-- `docs/agents/agentic-engineering.md` - Agentic engineering workflow
 - `AGENTS.md` - Research and engineering constraints
 - `CXX_ENGINEERING.md` - Native CUDA and C++ reference conventions
 - `ENGINEERING.md` - Coding standards and tooling guidance

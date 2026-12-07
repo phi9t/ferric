@@ -1,9 +1,0 @@
-#+TITLE: Explicit model equations and contiguous host views
-#+TYPE: task
-#+STATUS: resolved
-#+PARENT: ../spec.org
-
-Preserve the dense and cached operators, allocation identity, gradient versions and immutable snapshots. Compare dense/cached and independent logits; exhaustively exercise small nested views and invalid sizes.
-
-* Answer
-Implemented. See the Canary acceptance evidence in ../spec.org.

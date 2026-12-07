@@ -1,5 +1,5 @@
-#ifndef FERRIC_CONTINUUM_CUDA_KERNELS_COMMON_STATUS_HH_
-#define FERRIC_CONTINUUM_CUDA_KERNELS_COMMON_STATUS_HH_
+#ifndef FERRIC_CUDA_KERNELS_COMMON_STATUS_HH_
+#define FERRIC_CUDA_KERNELS_COMMON_STATUS_HH_
 
 // Shared status enum for the Ferric CUDA kernel C ABI.
 //
@@ -26,4 +26,4 @@ inline const char* StatusName(FerricCudaStatus status) {
 
 }  // namespace ferric::cuda_kernels
 
-#endif  // FERRIC_CONTINUUM_CUDA_KERNELS_COMMON_STATUS_HH_
+#endif  // FERRIC_CUDA_KERNELS_COMMON_STATUS_HH_

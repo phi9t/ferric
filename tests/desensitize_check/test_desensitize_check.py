@@ -21,7 +21,7 @@ class DetectorTests(unittest.TestCase):
         return sorted({f.category for f in self.find(text)})
 
     # -- home abspaths -------------------------------------------------------
-    def test_home_abspath_data02_fires(self):
+    def test_home_abspath_prefixed_fires(self):
         self.assertIn("home_abspath", self.cats("cd /mnt/home/local.user/workspace"))
 
     def test_home_abspath_plain_home_fires(self):
@@ -76,7 +76,6 @@ class DetectorTests(unittest.TestCase):
         self.assertEqual(
             [],
             self.find(
-                "Co-authored-by: TRAE CLI <noreply@bytedance.com> "
                 "git@github.com noreply@github.com support@github.com"
             ),
         )
@@ -141,7 +140,6 @@ class SelfExemptionTests(unittest.TestCase):
 
         self.assertTrue(dc._skip(Path("tools/desensitize_check.py")))
         self.assertTrue(dc._skip(Path("tests/desensitize_check/test_desensitize_check.py")))
-        self.assertTrue(dc._skip(Path(".scratch/desensitize-repo/spec.org")))
 
     def test_ordinary_files_are_not_skipped(self):
         from pathlib import Path

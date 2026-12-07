@@ -17,7 +17,7 @@ If you've found a bug, please:
 
 1. **Search existing issues** to see if it's already reported
 2. **Check if it's fixed** in the latest version
-3. **Create a bug report** using our [bug report template](https://github.com/USERNAME/ferric/issues/new?template=bug_report.md)
+3. **Create a bug report** using our [bug report template](https://github.com/phi9t/ferric/issues/new?template=bug_report.md)
 
 Include:
 - Steps to reproduce
@@ -30,7 +30,7 @@ Include:
 We welcome feature requests! Please:
 
 1. **Search existing issues** to avoid duplicates
-2. **Create a feature request** using our [feature request template](https://github.com/USERNAME/ferric/issues/new?template=feature_request.md)
+2. **Create a feature request** using our [feature request template](https://github.com/phi9t/ferric/issues/new?template=feature_request.md)
 
 Include:
 - Clear description of the feature
@@ -52,13 +52,13 @@ Most questions are answered in our docs:
 ### 2. Search Existing Issues and Discussions
 
 Someone may have already asked your question:
-- [GitHub Issues](https://github.com/USERNAME/ferric/issues)
-- [GitHub Discussions](https://github.com/USERNAME/ferric/discussions)
+- [GitHub Issues](https://github.com/phi9t/ferric/issues)
+- [GitHub Discussions](https://github.com/phi9t/ferric/discussions)
 
 ### 3. Ask in GitHub Discussions
 
 For questions, ideas, and general discussion:
-- [GitHub Discussions](https://github.com/USERNAME/ferric/discussions)
+- [GitHub Discussions](https://github.com/phi9t/ferric/discussions)
 
 Use the appropriate category:
 - **Q&A** - General questions
@@ -83,8 +83,8 @@ See [SECURITY.md](../SECURITY.md) for details.
 
 Join our community:
 
-- **GitHub Discussions**: [Discussions](https://github.com/USERNAME/ferric/discussions)
-- **Issues**: [Issues](https://github.com/USERNAME/ferric/issues)
+- **GitHub Discussions**: [Discussions](https://github.com/phi9t/ferric/discussions)
+- **Issues**: [Issues](https://github.com/phi9t/ferric/issues)
 
 (Add links to Discord, Slack, or other community platforms if available)
 

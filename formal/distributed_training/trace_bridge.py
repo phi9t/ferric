@@ -2,8 +2,8 @@
 """Translate a Ferric ``tnsr.mesh_sim_trace.v0`` trace into a TLA+ behavior that
 is checked to *refine* the abstract step-transaction contract ``StepTxn.tla``.
 
-This is the first runtime trace bridge for the distributed-training TLA+ track
-(``.scratch/distributed-training-tla/issues/08``). The framing is inherited from
+This is the runtime trace bridge for the distributed-training TLA+ track.
+The framing is inherited from
 arXiv:2602.22631 (TorchLean): a recorded runtime artifact is only trustworthy if
 it *refines* a checked abstract spec. A trace linter with no spec is out of
 scope. Here the abstract spec is ``StepTxn.tla`` and the runtime artifact is a

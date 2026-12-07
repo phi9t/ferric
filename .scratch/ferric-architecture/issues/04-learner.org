@@ -1,9 +1,0 @@
-#+TITLE: Versioned online learner through the normal CLI
-#+TYPE: task
-#+STATUS: resolved
-#+PARENT: ../spec.org
-
-Exercise generation, pretrain and grouped online RL on the same device parameters. Check continuation, cache lineage and sample/replay semantics.
-
-* Answer
-Implemented. See the Canary acceptance evidence in ../spec.org.

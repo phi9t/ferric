@@ -1,7 +1,0 @@
-#+TITLE: Adopt the Ferric package identity and explicit-model contract
-#+TYPE: task
-#+STATUS: needs-review
-#+BLOCKED_BY:
-#+PARENT: ../spec.org
-Rename the source package and all active build references; retain tnsr and
-public executable names, math, reference bytes, and test behavior.

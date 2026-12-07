@@ -2,37 +2,37 @@
 # Learn more: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
 # Default owners for everything in the repo
-* @USERNAME
+* @phi9t
 
 # Bazel build configuration
-*.bazel @USERNAME
-*.bzl @USERNAME
-MODULE.bazel @USERNAME
-BUILD.bazel @USERNAME
-WORKSPACE @USERNAME
+*.bazel @phi9t
+*.bzl @phi9t
+MODULE.bazel @phi9t
+BUILD.bazel @phi9t
+WORKSPACE @phi9t
 
 # C++ code
-*.cc @USERNAME
-*.hh @USERNAME
+*.cc @phi9t
+*.hh @phi9t
 
 # Rust code
-*.rs @USERNAME
-Cargo.toml @USERNAME
+*.rs @phi9t
+Cargo.toml @phi9t
 
 # Python code
-*.py @USERNAME
-requirements*.txt @USERNAME
+*.py @phi9t
+requirements*.txt @phi9t
 
 # Documentation
-*.md @USERNAME
-/docs/ @USERNAME
+*.md @phi9t
+/docs/ @phi9t
 
 # CI/CD
-/.github/ @USERNAME
-/.github/workflows/ @USERNAME
+/.github/ @phi9t
+/.github/workflows/ @phi9t
 
 # Configuration files
-/.clang-format @USERNAME
-/rustfmt.toml @USERNAME
-/clippy.toml @USERNAME
+/.clang-format @phi9t
+/rustfmt.toml @phi9t
+/clippy.toml @phi9t
 

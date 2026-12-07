@@ -7,7 +7,7 @@ Ferric’s primary path is the dense Qwen3 learning loop in `ferric/tnsr`. Use t
 - Favor clarity over compactness. Preserve separate, directly readable mathematical implementations (including activation functions and attention mechanisms) when sharing would obscure the derivation, shapes, or gradients. Do not consolidate merely to meet a line-count target. Share mechanical infrastructure only where it simplifies the reader's job.
 - Eliminate accidental duplication and unnecessary machinery, not research capabilities. Full model implementations, typed axes, operation tracing, distributed and cost simulation, and independent verification remain first-class; moving code behind feature flags is not a source reduction.
 - Preserve existing module entry points. Keep GPU, CPU and simulated results identified by their actual execution paths.
-- Keep general-purpose teaching examples and sandbox runners out of Ferric. Insula/Pelagos own execution infrastructure. The C++ Muon numerical reference is retained.
+- Keep general-purpose teaching examples and sandbox runners out of Ferric. Execution infrastructure belongs in external runners. The C++ Muon numerical reference is retained.
 - Follow the repository’s Bazel conventions and mirror Rust source dependencies in Cargo.
 
 ## Model-code design contract
@@ -29,28 +29,3 @@ Ferric’s primary path is the dense Qwen3 learning loop in `ferric/tnsr`. Use t
   concrete use case makes the resulting model code easier to understand.
 - Use independent CPU/numerical references to verify accelerated execution.
   Record actual operations and distinguish measurements from simulation.
-
-## Agent skills
-
-### Issue tracker
-
-Issues and specs are tracked as local org-mode files under `.scratch/`. See `docs/agents/issue-tracker.org`.
-
-### Triage labels
-
-The repo uses the default five Matt Pocock skill triage roles as file-backed status values. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Ferric is treated as a multi-context repo with a root context map and context-local docs. See `docs/agents/domain.md`.
-
----
-
-<!-- ultron-agentic-workflow:start -->
-## Agentic engineering workflow
-
-**Mandatory:** Read and follow `CONSTITUTION.md` before acting. Before planning,
-building, fixing, or changing code, read and follow
-`docs/agents/agentic-engineering.md`. Direct user instructions and more specific
-repository guidance take precedence.
-<!-- ultron-agentic-workflow:end -->

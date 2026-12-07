@@ -39,11 +39,11 @@ Defines who owns which parts of the codebase and who should review PRs.
 **Configuration:**
 ```
 # C++ code
-*.cc @USERNAME
-*.hh @USERNAME
+*.cc @phi9t
+*.hh @phi9t
 
 # Rust code
-*.rs @USERNAME
+*.rs @phi9t
 ```
 
 ### FUNDING.yml
@@ -228,7 +228,7 @@ Recommended settings for `main` branch:
 ## 📊 Monitoring
 
 ### Actions Tab
-View workflow runs: `https://github.com/USERNAME/ferric/actions`
+View workflow runs: `https://github.com/phi9t/ferric/actions`
 
 **Metrics:**
 - Success rate
@@ -237,7 +237,7 @@ View workflow runs: `https://github.com/USERNAME/ferric/actions`
 - Cache hit rate
 
 ### Insights Tab
-View repository insights: `https://github.com/USERNAME/ferric/pulse`
+View repository insights: `https://github.com/phi9t/ferric/pulse`
 
 **Metrics:**
 - Contributors

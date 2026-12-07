@@ -5,6 +5,6 @@
 # Blank lines and `#` comments are ignored.
 #
 # The default allowlist (intended-public project identity) is baked into
-# tools/desensitize_check.py: phi9t, noreply@bytedance.com, git@github.com, and
-# the sandbox user /home/ferric. Add reviewed false positives below.
-phissenschaft@gamil.com
+# tools/desensitize_check.py: phi9t, git@github.com, noreply@github.com,
+# support@github.com, and the sandbox user /home/ferric. Add reviewed false
+# positives below.

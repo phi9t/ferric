@@ -1,6 +1,6 @@
 # Engineering Ferric
 
-See AGENTS.md for mission and CONSTITUTION.md for repository-wide principles.
+See AGENTS.md for mission and repository-wide principles.
 See CXX_ENGINEERING.md for native code.
 
 ## Mathematical implementation
@@ -39,5 +39,5 @@ See CXX_ENGINEERING.md for native code.
 - Use scripts/format.sh, scripts/lint.sh and scripts/desensitize.sh before
   publication. Do not publish local paths, credentials, or machine metadata.
 
-Insula owns isolation and device projection. Pelagos owns compute portability.
+Sandbox isolation, device projection, and host compute orchestration live outside Ferric.
 Ferric owns tensor mathematics, model execution, learning, tracing and simulation.

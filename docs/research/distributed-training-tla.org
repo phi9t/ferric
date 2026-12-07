@@ -10,17 +10,13 @@ formal-methods track for N-D distributed training: topology, layout movement,
 collective ordering, buffer ownership, version management, failure recovery,
 and persistent commit.
 
-This document is the seed thesis for that track. It is not an implementation
-spec. Buildable requirements and blocker-linked tickets live under
-~.scratch/distributed-training-tla/~.
+This document is the seed thesis for that track. Formal specifications live
+under ~formal/distributed_training/~.
 
 This track is sequenced after the DTensor mesh simulation architecture
 experiment. The first TLA+ models should inherit the selected Ferric mesh and
-layout vocabulary rather than defining a competing one. The DTensor dependency
-is not satisfied by the comparison report alone: the selected simulator path
-must first be graduated and handed off through
-~.scratch/dtensor-mesh-simulation/reports/10-tla-handoff.org~ so the TLA+
-track inherits stable names, event shapes, and schedule components.
+layout vocabulary rather than defining a competing one. The TLA+ models inherit stable names, event shapes, and schedule components
+from the graduated DTensor mesh simulator.
 
 The canonical simulator entrypoint inherited by this track is:
 

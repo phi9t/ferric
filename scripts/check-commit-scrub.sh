@@ -3,7 +3,7 @@
 #
 # Usage:
 #   scripts/check-commit-scrub.sh --message-file .git/COMMIT_EDITMSG
-#   scripts/check-commit-scrub.sh --range origin/ultron/mainline..HEAD
+#   scripts/check-commit-scrub.sh --range origin/main..HEAD
 #
 # The file-content scrubber lives in tools/desensitize_check.py. This wrapper
 # feeds commit metadata through the same detectors so hooks and PR CI cover the

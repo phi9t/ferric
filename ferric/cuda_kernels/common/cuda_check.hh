@@ -1,5 +1,5 @@
-#ifndef FERRIC_CONTINUUM_CUDA_KERNELS_COMMON_CUDA_CHECK_HH_
-#define FERRIC_CONTINUUM_CUDA_KERNELS_COMMON_CUDA_CHECK_HH_
+#ifndef FERRIC_CUDA_KERNELS_COMMON_CUDA_CHECK_HH_
+#define FERRIC_CUDA_KERNELS_COMMON_CUDA_CHECK_HH_
 
 // Error-handling helpers for CUDA runtime calls inside kernel implementations.
 //
@@ -34,4 +34,4 @@
     FERRIC_CUDA_CHECK(cudaDeviceSynchronize()); \
   } while (0)
 
-#endif  // FERRIC_CONTINUUM_CUDA_KERNELS_COMMON_CUDA_CHECK_HH_
+#endif  // FERRIC_CUDA_KERNELS_COMMON_CUDA_CHECK_HH_

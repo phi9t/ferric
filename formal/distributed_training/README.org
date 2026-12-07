@@ -31,8 +31,8 @@ This slice inherits vocabulary from the DTensor mesh simulation handoff:
   aborting/aborted} phase machine; the group takes exactly one global
   commit/abort decision (commit iff no rank observed an AMP/loss-scale
   overflow); committed model versions increase monotonically; and no optimizer
-  state mutates on the abort path. This is the refinement target for the first
-  runtime trace bridge (~.scratch/distributed-training-tla/issues/08~).
+  state mutates on the abort path. This is the refinement target for the
+  runtime trace bridge (~trace_bridge.py~).
 - ~StepTxnGood.tla~ and ~StepTxnGood.cfg~: a legal two-rank instance; satisfies
   ~Inv~ and the ~StepResolves~ liveness property.
 - ~StepTxnBad.tla~ and ~StepTxnBad.cfg~: a buggy variant whose ~AbortMutating~

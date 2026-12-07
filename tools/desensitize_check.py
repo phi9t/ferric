@@ -20,7 +20,7 @@ Exit codes: 0 clean, 1 findings, 2 harness/self-test error.
 
 The allowlist lives in tools/desensitize_allowlist.txt (one token per line;
 lines beginning `re:` are treated as regexes; `#` comments and blanks ignored).
-Tokens keep intended-public identity (phi9t, noreply@bytedance.com, ...) from
+Tokens keep intended-public identity (phi9t, noreply@github.com, ...) from
 tripping the scan.
 """
 
@@ -39,7 +39,7 @@ HERE = Path(__file__).resolve().parent
 ALLOWLIST_PATH = HERE / "desensitize_allowlist.txt"
 
 # --- detector patterns ------------------------------------------------------
-# Home abspaths: an optional storage prefix (e.g. /data02) then /home/<user>.
+# Home abspaths: an optional storage prefix (e.g. /mnt) then /home/<user>.
 # <user> is a login-name token; we capture it so the sandbox user can be spared.
 HOME_ABSPATH_RE = re.compile(r"(?:/[a-zA-Z0-9_.-]+)?/home/([a-zA-Z0-9][a-zA-Z0-9._-]*)")
 # The pinned Bazel launcher path -> plain `bazel` (version pinned by .bazelversion).
@@ -77,7 +77,6 @@ SELF_EXEMPT_SUFFIXES = (
     "tools/desensitize_check.py",
     "tools/desensitize_allowlist.txt",
     "tests/desensitize_check/test_desensitize_check.py",
-    ".scratch/desensitize-repo/spec.org",
 )
 
 # Vendored upstream artifacts are imported verbatim; their contents (including
@@ -99,7 +98,6 @@ class Allowlist:
         # Intended-public identity + benign values, always allowlisted.
         for tok in (
             "phi9t",
-            "noreply@bytedance.com",
             "git@github.com",
             "noreply@github.com",
             "support@github.com",
@@ -314,7 +312,7 @@ def run_self_test() -> int:
         ("bind 127.0.0.1", "ipv4", "loopback spared"),
         ("10.0.0.1 192.168.0.1", "ipv4", "private spared"),
         ("bazel 9.2.0.0", "ipv4", "version-like spared"),
-        ("noreply@bytedance.com", "email", "project email spared"),
+        ("noreply@github.com", "email", "project email spared"),
         ("${HOME}/workspace/x", "home_abspath", "home var spared"),
     ]
     ok = True
