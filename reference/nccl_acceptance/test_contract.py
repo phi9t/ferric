@@ -4,6 +4,7 @@ import copy
 import json
 import os
 import select
+import signal
 import subprocess
 import sys
 import tempfile
@@ -282,7 +283,12 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
             self.assertEqual(json.loads(failed.stdout)["status"], "failed")
 
-    @unittest.skipUnless(sys.platform == "linux", "Linux pidfd deadline")
+    @unittest.skipUnless(
+        sys.platform == "linux"
+        and hasattr(os, "pidfd_open")
+        and hasattr(signal, "pidfd_send_signal"),
+        "Linux pidfd deadline",
+    )
     def test_deadline_kills_only_its_bound_child_and_writes_failure(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "rank.json"
