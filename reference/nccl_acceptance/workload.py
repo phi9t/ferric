@@ -20,6 +20,10 @@ from pathlib import Path
 import torch
 import torch.distributed as dist
 
+_SELF_DIR = str(Path(__file__).resolve().parent)
+if _SELF_DIR not in sys.path:
+    sys.path.insert(0, _SELF_DIR)
+
 from contract import (
     DEFAULT_GPUS_PER_NODE,
     MATRIX_SIZE,
