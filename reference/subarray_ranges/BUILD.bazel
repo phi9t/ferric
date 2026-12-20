@@ -5,7 +5,13 @@ filegroup(
     name = "artifact",
     srcs = [
         "README.md",
+        "PMU.md",
+        "pmu-summary.csv",
+        "//reference/cpu_data_kernels:pmu_header",
         "bench.cc",
+        "candidates.rs",
+        "pmu_bench.cc",
+        "run_pmu.sh",
         "kernel.cc",
         "kernel.h",
         "kernel.rs",

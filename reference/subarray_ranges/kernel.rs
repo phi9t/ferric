@@ -1,6 +1,6 @@
 // Shared-top O(n) subarray range sum, with only the stack-access mode varied.
-// Valid domain: n <= 1000, i32 inputs, exact i64 result.
-#[repr(C)]
+// Valid domain: n <= 65536, i32 inputs, exact i64 result.
+#[repr(C, align(8))]
 #[derive(Clone, Copy)]
 pub struct Entry {
     value: i32,
@@ -97,3 +97,5 @@ macro_rules! export {
 }
 export!(rust_safe, checked_core);
 export!(rust_unsafe, unchecked_core);
+
+mod candidates;

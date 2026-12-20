@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "artifact",
+    srcs = ["README.md", "clang-packages.tsv", "bench.cc", "kernels.cc", "kernels.h", "kernels.rs", "pmu.h", "run.sh", "summary.csv"],
+)
+
+filegroup(
+    name = "pmu_header",
+    srcs = ["pmu.h"],
+)
