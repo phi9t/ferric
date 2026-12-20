@@ -92,6 +92,12 @@ def test_workflow(binary, tmp, device="cpu"):
     pretrain = run("pretrain", **settings, out=base, steps=5, seed=42)
     run("pretrain", **settings, out=split, steps=2, seed=42)
     run("pretrain", **settings, model=split, out=split, steps=3)
+    summary = run("eval", model=base, data=corpus, window=1)
+    assert summary["rows"] == 3 and summary["tokens"] == 6
+    assert summary["target_counts"] == {"4": 3, "7": 3}
+    assert math.isclose(summary["mean_nll"], pretrain["train_nll_after"], abs_tol=1e-6)
+    assert summary["mean_rolling_max_nll"] == summary["mean_nll"]
+    run("eval", model=base, data=corpus, window=0, error="window must be positive")
     assert pretrain["train_nll_after"] < pretrain["train_nll_before"], pretrain
     pre_state = compare_checkpoints(base, split, expected_version=5)
     assert pre_state["rng_state"] == 42, pre_state

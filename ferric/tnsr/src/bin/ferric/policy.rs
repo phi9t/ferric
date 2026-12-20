@@ -4,7 +4,7 @@ use std::path::Path;
 use serde_json::Value;
 use tnsr::autograd::Engine;
 use tnsr::grad_mode::NoGradGuard;
-use tnsr::ops::loss::selected_log_prob;
+use tnsr::ops::loss::row_log_probs;
 use tnsr::optim::{sgd_step, zero_grad};
 use tnsr::qwen3::{Qwen3Config, Qwen3Model};
 use tnsr::qwen3_load::load_qwen3;
@@ -152,11 +152,15 @@ impl Policy {
                 if raw.data.iter().any(|x| !x.is_finite()) {
                     return Err("nonfinite evaluation logits".into());
                 }
-                raw.data
-                    .chunks_exact(self.vocab)
-                    .zip(targets)
-                    .skip(first)
-                    .map(|(row, &target)| selected_log_prob(row, target))
+                let data = &raw.data[first * self.vocab..];
+                let workers = std::thread::available_parallelism()
+                    .map_or(1, usize::from)
+                    .min(8)
+                    .min(data.len() / 262144)
+                    .max(1);
+                row_log_probs(data, self.vocab, &targets[first..], workers)
+                    .into_iter()
+                    .map(|x| x as f32)
                     .collect()
             }
             #[cfg(feature = "resident-cuda")]

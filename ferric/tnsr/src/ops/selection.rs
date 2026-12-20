@@ -66,3 +66,81 @@ mod tests {
         }
     }
 }
+
+/// Find the kth descending float key with byte histograms. The transformed
+/// bit pattern preserves total_cmp including signed zero and NaN payloads.
+fn rank_key(x: f32) -> u32 {
+    let b = x.to_bits();
+    if b >> 31 == 1 {
+        !b
+    } else {
+        b ^ 0x80000000
+    }
+}
+pub fn radix_top_k_rows(scores: &[f32], width: usize, k: usize, workers: usize) -> Vec<usize> {
+    assert!(width > 0 && scores.len() % width == 0 && k <= width && workers > 0);
+    if k == 0 {
+        return vec![];
+    }
+    let mut result = vec![0; scores.len() / width * k];
+    chunks_mut(&mut result, k, workers, |start, out| {
+        let mut active = Vec::new();
+        for (r, dst) in out.chunks_exact_mut(k).enumerate() {
+            let row = &scores[(start + r) * width..(start + r + 1) * width];
+            let mut needed = k;
+            let mut used = 0;
+            active.clear();
+            for shift in [24, 16, 8, 0] {
+                let digit = |i: usize| ((rank_key(row[i]) >> shift) & 255) as usize;
+                let mut hist = [0usize; 256];
+                if shift == 24 {
+                    for i in 0..width {
+                        hist[digit(i)] += 1
+                    }
+                } else {
+                    for &i in &active {
+                        hist[digit(i)] += 1
+                    }
+                }
+                let mut cut = 255;
+                while needed > hist[cut] {
+                    needed -= hist[cut];
+                    cut -= 1
+                }
+                let mut keep = |i: usize| {
+                    let d = digit(i);
+                    if d > cut {
+                        dst[used] = i;
+                        used += 1
+                    }
+                    d == cut
+                };
+                if shift == 24 {
+                    active.extend((0..width).filter(|&i| keep(i)))
+                } else {
+                    active.retain(|&i| keep(i))
+                }
+                if active.len() == needed {
+                    break;
+                }
+            }
+            dst[used..].copy_from_slice(&active[..needed]);
+            dst.sort_unstable_by(|&a, &b| row[b].total_cmp(&row[a]).then(a.cmp(&b)));
+        }
+    });
+    result
+}
+#[test]
+fn radix_agrees_with_total_order() {
+    let mut x: Vec<_> = (0..1024u32)
+        .map(|i| f32::from_bits(i.wrapping_mul(2654435761)))
+        .collect();
+    x.extend([0., -0., f32::NAN, -f32::NAN, 1., 1., 1., 1.]);
+    for k in [0, 1, 32, 512, x.len()] {
+        assert_eq!(
+            radix_top_k_rows(&x.repeat(2), x.len(), k, 2),
+            top_k_rows(&x.repeat(2), x.len(), k, 1)
+        );
+    }
+    assert_eq!(radix_top_k_rows(&[2.; 99], 99, 3, 1), [0, 1, 2]);
+}

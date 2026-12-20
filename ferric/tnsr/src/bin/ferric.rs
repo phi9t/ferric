@@ -12,7 +12,7 @@ use tnsr::tensor::Tensor;
 mod policy;
 use policy::Policy;
 
-const USAGE: &str = "ferric pretrain --data FILE --out FILE [--model CHECKPOINT_OR_HF_DIR] [--steps N --lr RATE --seed N]
+const USAGE: &str = "ferric eval --model CHECKPOINT_OR_HF_DIR --data FILE [--window N]\nferric pretrain --data FILE --out FILE [--model CHECKPOINT_OR_HF_DIR] [--steps N --lr RATE --seed N]
 ferric generate --model CHECKPOINT_OR_HF_DIR --prompt ID,ID [--tokens N --eos ID --seed N]
 ferric rl --model CHECKPOINT_OR_HF_DIR --data FILE --out FILE [--eval FILE --steps N --lr RATE --group-size K --seed N]
 Pretraining data: whitespace-separated token IDs, one sequence per line.
@@ -293,6 +293,7 @@ fn run() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
     let cmd = args.next().unwrap_or_default();
     let result = match cmd.as_str() {
+        "eval" => evaluate(Args::parse(args, &["model", "data", "window", "device"])?)?,
         "pretrain" => pretrain(Args::parse(
             args,
             &["model", "out", "data", "steps", "lr", "seed", "device"],
@@ -331,4 +332,62 @@ fn main() {
         eprintln!("ferric: {e}");
         std::process::exit(2);
     }
+}
+
+fn evaluate(args: Args) -> Result<Value, String> {
+    use tnsr::eval::{rolling_max, token_counts, Moments};
+    let width = args.number("window", 128usize)?;
+    if width == 0 {
+        return Err("window must be positive".into());
+    }
+    let mut policy = Policy::open(&args, false)?;
+    use std::io::BufRead;
+    let path = args.require("data")?;
+    let file = std::fs::File::open(path).map_err(|e| format!("{path}: {e}"))?;
+    let mut lines = std::io::BufReader::new(file).lines().enumerate().peekable();
+    let mut rows = 0usize;
+    let mut nll = Moments::default();
+    let mut peaks = Moments::default();
+    let mut freq = BTreeMap::new();
+    loop {
+        let mut ids = Vec::new();
+        for (index, line) in lines.by_ref().take(64) {
+            let line = line.map_err(|e| format!("{path}: {e}"))?;
+            if line.trim().is_empty() {
+                continue;
+            }
+            let row =
+                tokens(&line, policy.vocab).map_err(|e| format!("{path}:{}: {e}", index + 1))?;
+            rows += 1;
+            if row.len() < 2 {
+                return Err("need at least two tokens".into());
+            }
+            let mut values = policy.score(&row, 0)?;
+            for x in &mut values {
+                *x = -*x;
+                nll.push(*x as f64);
+            }
+            for x in rolling_max(&values, width) {
+                peaks.push(x as f64);
+            }
+            ids.extend_from_slice(&row[1..]);
+        }
+        let workers = std::thread::available_parallelism()
+            .map_or(1, usize::from)
+            .min(8)
+            .min(ids.len() / 32768)
+            .max(1);
+        for (id, n) in token_counts(&ids, workers) {
+            *freq.entry(id).or_insert(0usize) += n;
+        }
+        if lines.peek().is_none() {
+            break;
+        }
+    }
+    if rows == 0 {
+        return Err("empty evaluation dataset".into());
+    }
+    Ok(
+        json!({"command":"eval","device":policy.device(),"rows":rows,"tokens":nll.count,"mean_nll":nll.mean,"m2":nll.m2,"mean_rolling_max_nll":peaks.mean,"window":width,"target_counts":freq}),
+    )
 }

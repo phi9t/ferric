@@ -64,11 +64,11 @@ pub fn scatter_add_rows(
         }
     }
     boundaries.push(rows);
-    let mut buckets = vec![Vec::new(); boundaries.len() - 1];
-    for (i, &id) in ids.iter().enumerate() {
-        let owner = boundaries.partition_point(|&end| end <= id) - 1;
-        buckets[owner].push(i);
-    }
+    let buckets = compact_buckets(
+        ids.iter()
+            .map(|&id| Some(boundaries.partition_point(|&end| end <= id) - 1)),
+        boundaries.len() - 1,
+    );
     std::thread::scope(|scope| {
         let mut remaining = out.as_mut_slice();
         for (bounds, indices) in boundaries.windows(2).zip(&buckets) {
@@ -133,4 +133,26 @@ mod tests {
             );
         }
     }
+}
+
+/// Stable counting partition. Each bucket stores source positions in input
+/// order. None discards padding or inactive assignments.
+pub fn compact_buckets(
+    keys: impl IntoIterator<Item = Option<usize>>,
+    groups: usize,
+) -> Vec<Vec<usize>> {
+    let mut buckets = vec![Vec::new(); groups];
+    for (i, key) in keys.into_iter().enumerate() {
+        if let Some(group) = key {
+            buckets[group].push(i)
+        }
+    }
+    buckets
+}
+#[test]
+fn compact_keeps_source_order() {
+    assert_eq!(
+        compact_buckets([Some(2), None, Some(0), Some(2)], 3),
+        [vec![2], vec![], vec![0, 3]]
+    );
 }

@@ -26,6 +26,7 @@ pub mod cuda_ffi;
 pub mod debug;
 pub mod deepseek_v41;
 pub mod dtensor;
+pub mod eval;
 mod gemm;
 pub mod grad_mode;
 pub mod inference;

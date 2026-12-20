@@ -158,6 +158,104 @@ fn run(dir: &Path, op: &str, workers: usize, repeats: usize) {
     let offsets: Vec<usize> = serde_json::from_value(meta["offsets"].clone()).unwrap();
     let lengths: Vec<_> = offsets.windows(2).map(|w| w[1] - w[0]).collect();
     match op {
+        "loss" | "softmax" => {
+            let data = read_floats(&dir.join("logits.f32"));
+            let x = repeat(&data, 64 * vocab);
+            let targets = &ids[1..65];
+            let offsets: Vec<_> = (0..=64).map(|i| i * vocab).collect();
+            let mut logs = Vec::new();
+            let mut probs = Vec::new();
+            let mut selected = Vec::new();
+            for (row, &id) in x.chunks_exact(vocab).zip(targets) {
+                let max = row.iter().copied().fold(f32::NEG_INFINITY, f32::max) as f64;
+                let z = row.iter().map(|&v| (v as f64 - max).exp()).sum::<f64>();
+                logs.push(max + z.ln());
+                selected.push(row[id] as f64 - max - z.ln());
+                if op == "softmax" {
+                    probs.extend(row.iter().map(|&v| ((v as f64 - max).exp() / z) as f32));
+                }
+            }
+            if op == "loss" {
+                let run = || loss::row_log_probs(black_box(&x), vocab, targets, workers);
+                let checked = run();
+                assert!(checked
+                    .iter()
+                    .zip(selected)
+                    .all(|(&a, b)| (a - b).abs() < 1e-10));
+                measure(op, x.len(), workers, repeats, checked, run);
+            } else {
+                let run = || loss::segmented_softmax(black_box(&x), &offsets, workers);
+                let checked = run();
+                assert!(checked
+                    .0
+                    .iter()
+                    .zip(probs)
+                    .all(|(&a, b)| (a - b).abs() < 1e-7));
+                assert!(checked
+                    .1
+                    .iter()
+                    .zip(logs)
+                    .all(|(&a, b)| (a - b).abs() < 1e-10));
+                measure(op, x.len(), workers, repeats, checked, run);
+            }
+        }
+        "histogram" => {
+            let data = repeat(&ids, 2097152);
+            let mut counts = std::collections::HashMap::new();
+            for &id in &data {
+                *counts.entry(id).or_insert(0usize) += 1;
+            }
+            measure(op, data.len(), workers, repeats, counts, || {
+                tnsr::eval::token_counts(&data, workers)
+            });
+        }
+        "rolling" | "moments" | "compact" => {
+            let scores = read_floats(&dir.join("scores.f32"));
+            let x = repeat(&scores, 1048576);
+            if op == "rolling" {
+                let expected = x
+                    .iter()
+                    .enumerate()
+                    .map(|(i, _)| {
+                        x[(i + 1).saturating_sub(128)..=i]
+                            .iter()
+                            .copied()
+                            .fold(f32::NEG_INFINITY, f32::max)
+                    })
+                    .collect::<Vec<_>>();
+                measure(op, x.len(), 1, repeats, expected, || {
+                    tnsr::eval::rolling_max(black_box(&x), 128)
+                });
+            } else if op == "moments" {
+                let mean = x.iter().map(|&v| v as f64).sum::<f64>() / x.len() as f64;
+                let m2 = x.iter().map(|&v| (v as f64 - mean).powi(2)).sum::<f64>();
+                let run = || {
+                    let mut m = tnsr::eval::Moments::default();
+                    for &v in black_box(&x) {
+                        m.push(v as f64)
+                    }
+                    (m.mean, m.m2)
+                };
+                let checked = run();
+                assert!((mean - checked.0).abs() < 1e-9 && (m2 - checked.1).abs() < 1e-9 * m2);
+                measure(op, x.len(), 1, repeats, checked, run);
+            } else {
+                let mut expected = vec![vec![]; 8];
+                for (i, &id) in ids.iter().enumerate() {
+                    if id != ids[0] {
+                        expected[id % 8].push(i)
+                    }
+                }
+                measure(op, ids.len(), 1, repeats, expected, || {
+                    indexing::compact_buckets(
+                        black_box(&ids)
+                            .iter()
+                            .map(|&id| (id != ids[0]).then_some(id % 8)),
+                        8,
+                    )
+                });
+            }
+        }
         "scan" => {
             let lens = repeat(&lengths, 2_097_152);
             let mut sum = 0;
@@ -221,7 +319,7 @@ fn run(dir: &Path, op: &str, workers: usize, repeats: usize) {
                 });
             }
         }
-        "topk" | "topk_sort" => {
+        "radix" | "topk" | "topk_sort" => {
             let actual = read_floats(&dir.join("logits.f32"));
             let scores = repeat(&actual, 128 * vocab);
             let k = 32;
@@ -235,7 +333,11 @@ fn run(dir: &Path, op: &str, workers: usize, repeats: usize) {
                 out
             };
             let oracle = full_sort();
-            if op == "topk" {
+            if op == "radix" {
+                measure(op, scores.len(), workers, repeats, oracle, || {
+                    selection::radix_top_k_rows(black_box(&scores), vocab, k, workers)
+                });
+            } else if op == "topk" {
                 measure(op, scores.len(), workers, repeats, oracle, || {
                     selection::top_k_rows(black_box(&scores), vocab, k, workers)
                 });

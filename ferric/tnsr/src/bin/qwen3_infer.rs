@@ -50,9 +50,13 @@ fn argmax(row: &[f32]) -> usize {
 
 /// Top-`k` (id, logit) pairs of `row`, highest first — a numeric sanity anchor.
 fn top_k(row: &[f32], k: usize) -> Vec<(usize, f32)> {
-    let mut idx: Vec<usize> = (0..row.len()).collect();
-    idx.sort_by(|&a, &b| row[b].partial_cmp(&row[a]).unwrap());
-    idx.into_iter().take(k).map(|i| (i, row[i])).collect()
+    if row.is_empty() {
+        return vec![];
+    }
+    tnsr::ops::selection::radix_top_k_rows(row, row.len(), k.min(row.len()), 1)
+        .into_iter()
+        .map(|i| (i, row[i]))
+        .collect()
 }
 
 struct Args {

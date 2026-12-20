@@ -641,7 +641,7 @@ fn sparse_attention(
                 // real candidates compete by softmax, and only real KV rows
                 // contribute values.
                 let mut scores_by_source = Vec::with_capacity(candidates.len() + 1);
-                scores_by_source.push((usize::MAX, attn_sink[head]));
+                scores_by_source.push(attn_sink[head]);
                 for &source_position in candidates {
                     if source_position == usize::MAX {
                         continue;
@@ -658,21 +658,15 @@ fn sparse_attention(
                                 [layout.kv_offset(batch_index, source_position, head_feature)]
                             * scale;
                     }
-                    scores_by_source.push((source_position, score));
+                    scores_by_source.push(score);
                 }
-                let max_score = scores_by_source
+                crate::ops::loss::normalize_segment(&mut scores_by_source);
+                for (source_position, weight) in candidates
                     .iter()
-                    .map(|(_, score)| *score)
-                    .fold(f32::NEG_INFINITY, f32::max);
-                let denom: f32 = scores_by_source
-                    .iter()
-                    .map(|(_, score)| (*score - max_score).exp())
-                    .sum();
-                for &(source_position, score) in &scores_by_source {
-                    if source_position == usize::MAX {
-                        continue;
-                    }
-                    let weight = (score - max_score).exp() / denom;
+                    .copied()
+                    .filter(|&i| i != usize::MAX)
+                    .zip(scores_by_source.into_iter().skip(1))
+                {
                     for head_feature in 0..layout.head_dim {
                         out[layout.query_offset(
                             batch_index,

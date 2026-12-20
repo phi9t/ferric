@@ -108,15 +108,44 @@ fn score(logits: &Tensor, targets: &[usize], name: &str, reduction: Reduction) -
     );
 
     let track = crate::grad_mode::is_enabled_and_any_requires_grad(&[logits]);
-    let mut probabilities = track.then(|| Vec::with_capacity(value.data.len()));
-    let mut scores = Vec::with_capacity(targets.len());
-    for (row, &token) in value.data.chunks_exact(vocab).zip(targets) {
-        let normalizer = RowNormalizer::new(row);
-        scores.push(normalizer.log_prob(row[token]));
-        if let Some(cache) = &mut probabilities {
-            cache.extend(row.iter().map(|&x| normalizer.log_prob(x).exp() as f32));
-        }
-    }
+    let data: &[f32] = value.data.as_ref();
+    let workers = super::parallel::workers(data.len(), 262144);
+    let mut probabilities = track.then(|| vec![0.; data.len()]);
+    let scores = if let Some(cache) = &mut probabilities {
+        let mut scores = vec![0.; targets.len()];
+        let block = targets.len().div_ceil(workers).max(1);
+        std::thread::scope(|scope| {
+            for (i, (out, probs)) in scores
+                .chunks_mut(block)
+                .zip(cache.chunks_mut(block * vocab))
+                .enumerate()
+            {
+                let mut work = move || {
+                    for (j, (score, dst)) in out
+                        .iter_mut()
+                        .zip(probs.chunks_exact_mut(vocab))
+                        .enumerate()
+                    {
+                        let r = i * block + j;
+                        let row = &data[r * vocab..(r + 1) * vocab];
+                        let normalizer = RowNormalizer::new(row);
+                        *score = normalizer.log_prob(row[targets[r]]);
+                        for (p, &x) in dst.iter_mut().zip(row) {
+                            *p = normalizer.log_prob(x).exp() as f32;
+                        }
+                    }
+                };
+                if workers == 1 {
+                    work()
+                } else {
+                    scope.spawn(work);
+                }
+            }
+        });
+        scores
+    } else {
+        row_log_probs(data, vocab, targets, workers)
+    };
 
     let (kind, output) = match reduction {
         Reduction::MeanNegative => {
@@ -217,5 +246,109 @@ mod tests {
         let row = [1e20, f32::NEG_INFINITY, 1e20];
         assert_eq!(selected_log_prob(&row, 2), -std::f32::consts::LN_2);
         assert_eq!(selected_log_prob(&row, 1), f32::NEG_INFINITY);
+    }
+}
+
+/// Normalize one sparse attention segment without allocating extra buffers.
+pub(crate) fn normalize_segment(row: &mut [f32]) -> f64 {
+    if row.iter().all(|&x| x == f32::NEG_INFINITY) {
+        row.fill(0.);
+        return f64::NEG_INFINITY;
+    }
+    let norm = RowNormalizer::new(row);
+    for x in row {
+        *x = norm.log_prob(*x).exp() as f32;
+    }
+    norm.max + norm.log_sum
+}
+
+/// Independent ragged softmax rows and log partitions. Empty or entirely
+/// masked rows contribute zero probability and log partition -infinity.
+pub fn segmented_softmax(x: &[f32], offsets: &[usize], workers: usize) -> (Vec<f32>, Vec<f64>) {
+    assert_eq!(offsets.first(), Some(&0));
+    assert_eq!(offsets.last(), Some(&x.len()));
+    assert!(offsets.windows(2).all(|p| p[0] <= p[1]));
+    let mut logs = vec![f64::NEG_INFINITY; offsets.len() - 1];
+    let mut probs = vec![0.; x.len()];
+    assert!(workers > 0);
+    if logs.is_empty() {
+        return (probs, logs);
+    }
+    let block = logs.len().div_ceil(workers);
+    std::thread::scope(|scope| {
+        let mut rest = probs.as_mut_slice();
+        for (b, chunk) in logs.chunks_mut(block).enumerate() {
+            let start = b * block;
+            let base = offsets[start];
+            let (out, tail) = rest.split_at_mut(offsets[start + chunk.len()] - base);
+            rest = tail;
+            let mut work = move || {
+                for (i, log) in chunk.iter_mut().enumerate() {
+                    let lo = offsets[start + i];
+                    let hi = offsets[start + i + 1];
+                    let row = &mut out[lo - base..hi - base];
+                    row.copy_from_slice(&x[lo..hi]);
+                    *log = normalize_segment(row);
+                }
+            };
+            if workers == 1 {
+                work()
+            } else {
+                scope.spawn(work);
+            }
+        }
+    });
+    (probs, logs)
+}
+
+/// Fused normalization and target scoring. The autograd path additionally
+/// stores probabilities. Evaluation allocates only one score per row.
+pub fn row_log_probs(x: &[f32], width: usize, targets: &[usize], workers: usize) -> Vec<f64> {
+    assert!(width > 0);
+    assert_eq!(x.len(), targets.len().checked_mul(width).unwrap());
+    let mut scores = vec![0.; targets.len()];
+    super::parallel::chunks_mut(&mut scores, 1, workers, |start, out| {
+        for (i, dst) in out.iter_mut().enumerate() {
+            let r = start + i;
+            let row = &x[r * width..(r + 1) * width];
+            *dst = RowNormalizer::new(row).log_prob(row[targets[r]]);
+        }
+    });
+    scores
+}
+
+#[test]
+fn ragged_normalization_oracle() {
+    let x = [1000., 1001., f32::NEG_INFINITY, f32::NEG_INFINITY, -7.];
+    for n in [1, 3, 8] {
+        let (p, l) = segmented_softmax(&x, &[0, 0, 3, 4, 5], n);
+        assert_eq!(p, [0.26894143, 0.7310586, 0., 0., 1.]);
+        assert_eq!(l[0], f64::NEG_INFINITY);
+        assert_eq!(l[2], l[0]);
+        assert!((l[1] - 1001. - (-1f64).exp().ln_1p()).abs() < 1e-12);
+        assert_eq!(l[3], -7.);
+        let v = row_log_probs(&[1000., 1001., -1., -1.], 2, &[0, 1], n);
+        assert!((v[0] + 1. + (-1f64).exp().ln_1p()).abs() < 1e-12);
+        assert_eq!(v[1], -2f64.ln());
+    }
+}
+
+#[test]
+fn wide_training_matches_uniform_softmax_gradient() {
+    let width = 131072;
+    let logits = Tensor::from_value(
+        TensorValue::from_vec(Shape(vec![4, width]), vec![0.; 4 * width]),
+        true,
+    );
+    let targets = [0, 1, width - 1, 73];
+    let loss = cross_entropy(&logits, &targets, "wide");
+    assert_eq!(loss.value().data[0], (width as f64).ln() as f32);
+    crate::autograd::Engine::new().backward(&loss);
+    let g = logits.grad().unwrap();
+    for (r, &target) in targets.iter().enumerate() {
+        for j in 0..width {
+            let expected = (1. / width as f32 - if j == target { 1. } else { 0. }) / 4.;
+            assert_eq!(g.data[r * width + j], expected);
+        }
     }
 }

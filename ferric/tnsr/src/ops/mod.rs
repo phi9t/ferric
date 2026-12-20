@@ -8,7 +8,7 @@ pub mod indexing;
 pub mod linear;
 pub mod loss;
 pub mod norm;
-mod parallel;
+pub(crate) mod parallel;
 pub mod rope;
 pub mod scan;
 pub mod segmented;

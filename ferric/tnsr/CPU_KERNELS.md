@@ -136,3 +136,89 @@ suite passed 382 tests. Native tiny-Qwen3 CLI pretrain (5 steps): NLL
 returned the expected repeated target. These are correctness smoke tests,
 not a pretrained-model quality claim. Bazel manifests were updated, but
 Bazel was not installed on the verification controller.
+
+## Loss, ranking and corpus evaluation
+
+The CPU loss implementation normalizes independent vocabulary rows in scoped
+workers. Training retains probabilities for backward. Selected-token scoring
+emits one f64 value per row before the existing f32 conversion. The ragged
+softmax API returns probabilities and f64 log partitions. Empty and fully
+masked segments return zero mass and negative infinity. Wider sparse attention
+uses the same in-place segment normalization, with f64 intermediates. This can
+change rounding relative to the earlier f32 path. The one-candidate sigmoid
+path is unchanged.
+
+Radix selection uses most-significant-byte histograms to narrow the cutoff
+and orders the surviving items by descending total float order and increasing
+index. Qwen3 inference uses it for the diagnostic top-five logits. This preserves
+greedy decoding. Embedding scatter uses stable bucket partition with optional
+discarded assignments and frequency-balanced destination ownership.
+
+Run a checkpoint or local HF directory against whitespace-separated token IDs,
+one sequence per line. Each row contributes all next-token targets.
+
+```sh
+target/release/ferric eval --model "$MODEL" --data "$ROWS" --window 128 --device cpu
+python3 ferric/tnsr/tools/numa_eval.py --ferric target/release/ferric \
+  --model "$MODEL" --data "$ROWS" --window 128 --nodes 0 1
+```
+
+The evaluator reads 64 lines at a time. It reports a parallel target-ID
+histogram on large batches, Welford mean and sum of squared deviations (m2),
+and the mean of trailing maximum token NLLs. A monotonic deque resets per
+sequence and includes short prefixes. The Linux NUMA launcher assigns complete
+rows by estimated quadratic attention work and binds a CPU process with its
+own model copy to each requested node. Budget one model per active node and
+temporary disk space for one copy of the token corpus. The merge accounts for
+between-shard variance. This scheduler applies to independent evaluation rows.
+
+### Native measurements
+
+Same host and replay as above. Five-call medians in milliseconds. Each
+implementation was checked against an oracle. Additional replay names are
+loss, softmax, histogram, radix, rolling, moments and compact. Loss times
+measure selected-token log probability scoring, excluding backward. The
+softmax replay uses equal-length vocabulary segments, with ragged shapes
+covered by tests.
+
+| Work | One core | Eight local cores |
+|---|---:|---:|
+| Selected log probability, 64 × 151936 | 72.20 | 9.19 |
+| Softmax and log partitions, 64 × 151936 | 185.77 | 23.92 |
+| Hash counts, 2,097,152 token IDs | 27.21 | 6.36 |
+| Radix top-32, 128 × 151936 | 46.28 | 6.30 |
+| Partial selection top-32, same sweep | 60.12 | 7.97 |
+
+At eight workers, radix retired 3.47 billion instructions versus 4.66 billion
+for partial selection over five calls. Single-core trailing maximum and
+streaming moments took 4.71 and 6.98 ms respectively for 1,048,576 replayed
+scores. Stable partition took 0.77 ms on 263,442 IDs with a synthetic
+eight-bucket key and a dropped ID. The rolling, moments and compact cases are
+serial. The top-k workload repeats 32 real logit rows. These timings describe
+individual operators.
+
+The one-process and two-node evaluator agreed on token counts and on mean NLL
+to within 1e-11 on 800 tiny model rows (2,600 targets) and four Qwen3-0.6B
+GSM8K prefixes (32 targets, NLL 6.60433063). These small runs qualify the
+merge, without establishing end-to-end scaling or task accuracy.
+
+### Matched compiler cross-check
+
+A separate native C++17 harness used Clang 22.1.8, -O3, Sapphire Rapids,
+FP contraction disabled and one set of std::threads per parallel phase.
+Rust used LLVM 22.1.8. Full outputs matched on this replay, including a
+maximum absolute difference of zero for selected log probabilities.
+The C++ harness used calloc for dense gather/scatter outputs, after eager
+vector initialization measured 119.0/267.9 ms at eight workers. Timings
+include allocation. Differences reflect implementation and library choices,
+especially Rust partial selection versus C++ std::nth_element on finite logits.
+The experimental C++ harness stays on the benchmark host.
+
+| Eight local workers, ms | Rust | C++ |
+|---|---:|---:|
+| Scan | 2.35 | 2.37 |
+| Segmented sum and count | 1.21 | 1.17 |
+| Gather | 15.99 | 15.82 |
+| Scatter-add | 16.11 | 15.94 |
+| Partial selection | 7.91 | 19.42 |
+| Selected log probability | 9.19 | 10.82 |

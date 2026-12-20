@@ -71,6 +71,7 @@ _TNSR_SRCS = [
     "src/deepseek_v41/vision.rs",
     "src/deepseek_v41/vision_grid.rs",
     "src/bpe.rs",
+    "src/eval.rs",
     "src/ops/mod.rs",
     "src/ops/activations.rs",
     "src/ops/attention.rs",
