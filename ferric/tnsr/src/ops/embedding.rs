@@ -26,17 +26,10 @@ fn raw_embedding_forward(ids: &[usize], weight: &TensorValue, b: usize, t: usize
     let (vocab, d) = (wd[0], wd[1]);
     let wr = weight.data.as_ref();
 
-    let mut out = vec![0.0f32; b * t * d];
-    for bi in 0..b {
-        for ti in 0..t {
-            let id = ids[bi * t + ti];
-            assert!(id < vocab, "embedding: id {} >= vocab {}", id, vocab);
-            for di in 0..d {
-                out[bi * t * d + ti * d + di] = wr[id * d + di];
-            }
-        }
-    }
-
+    assert_eq!(ids.len(), b * t);
+    assert_eq!(wr.len(), vocab * d);
+    let threads = super::parallel::workers(ids.len().saturating_mul(d), 262_144);
+    let out = super::indexing::gather_rows(wr, ids, d, threads);
     TensorValue::from_vec(Shape(vec![b, t, d]), out)
 }
 
@@ -50,17 +43,9 @@ fn raw_embedding_backward(
     d: usize,
 ) -> TensorValue {
     let doutr = dout.data.as_ref();
-    let mut dw = vec![0.0f32; vocab * d];
-
-    for bi in 0..b {
-        for ti in 0..t {
-            let id = ids[bi * t + ti];
-            for di in 0..d {
-                dw[id * d + di] += doutr[bi * t * d + ti * d + di];
-            }
-        }
-    }
-
+    assert_eq!(ids.len(), b * t);
+    let threads = super::parallel::workers(ids.len().saturating_mul(d), 524_288);
+    let dw = super::indexing::scatter_add_rows(doutr, ids, vocab, d, threads);
     TensorValue::from_vec(Shape(vec![vocab, d]), dw)
 }
 

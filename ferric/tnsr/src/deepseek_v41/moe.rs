@@ -91,7 +91,7 @@ pub fn select_experts_masked(
         let mut candidates = (0..experts)
             .map(|e| (e, scores[base + e] + bias[e]))
             .collect::<Vec<_>>();
-        candidates.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        crate::ops::selection::retain_top_k(&mut candidates, topk);
         for (slot, (idx, _)) in candidates.into_iter().take(topk).enumerate() {
             out[t * topk + slot] = idx;
         }

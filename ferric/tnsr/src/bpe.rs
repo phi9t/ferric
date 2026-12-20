@@ -216,6 +216,39 @@ impl Tokenizer {
         ids
     }
 
+    /// Encode independent texts in parallel and pack their token IDs with
+    /// exclusive row offsets. Order is identical to calling encode for each text.
+    pub fn encode_batch_packed(&self, texts: &[&str], threads: usize) -> (Vec<usize>, Vec<usize>) {
+        assert!(threads > 0);
+        let mut rows = vec![Vec::new(); texts.len()];
+        if !texts.is_empty() {
+            let block = texts.len().div_ceil(threads);
+            if threads == 1 {
+                for (row, text) in rows.iter_mut().zip(texts) {
+                    *row = self.encode(text);
+                }
+            } else {
+                std::thread::scope(|scope| {
+                    for (i, chunk) in rows.chunks_mut(block).enumerate() {
+                        scope.spawn(move || {
+                            for (row, text) in chunk.iter_mut().zip(&texts[i * block..]) {
+                                *row = self.encode(text);
+                            }
+                        });
+                    }
+                });
+            }
+        }
+        let lengths: Vec<_> = rows.iter().map(Vec::len).collect();
+        // Packing a short batch is cheaper than launching two scan phases.
+        let offsets = crate::ops::scan::packed_offsets(&lengths, 1);
+        let mut tokens = Vec::with_capacity(*offsets.last().unwrap());
+        for row in rows {
+            tokens.extend(row);
+        }
+        (tokens, offsets)
+    }
+
     /// Decode token ids back into a UTF-8 string.
     pub fn decode(&self, ids: &[usize]) -> String {
         let mut bytes: Vec<u8> = Vec::new();

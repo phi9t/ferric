@@ -1005,7 +1005,7 @@ fn select_index_topk(
                 }
                 ranked.push((pos, scores[row * shape.compressed_positions + pos]));
             }
-            ranked.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+            crate::ops::selection::retain_top_k(&mut ranked, width);
             let mut row_indices = ranked
                 .into_iter()
                 .take(width)

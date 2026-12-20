@@ -97,12 +97,30 @@ fn causal_loss(model: &Qwen3Model, row: &[usize]) -> Result<Tensor, String> {
 fn corpus_loss(policy: &mut Policy, rows: &[Vec<usize>]) -> Result<f64, String> {
     let mut total = 0.0;
     let mut count = 0;
-    for row in rows {
-        let scores = policy.score(row, 0)?;
-        count += scores.len();
-        total -= scores.into_iter().map(f64::from).sum::<f64>();
+    for batch in rows.chunks(64) {
+        let mut lengths = Vec::with_capacity(batch.len());
+        let mut scores = Vec::new();
+        for row in batch {
+            let segment = policy.score(row, 0)?;
+            lengths.push(segment.len());
+            scores.extend(segment);
+        }
+        for summary in score_segments(&scores, &lengths) {
+            count += summary.count;
+            total -= summary.sum;
+        }
     }
     Ok(total / count as f64)
+}
+
+fn score_segments(scores: &[f32], lengths: &[usize]) -> Vec<tnsr::ops::segmented::SumCount> {
+    let workers = std::thread::available_parallelism()
+        .map_or(1, |n| n.get())
+        .min(8)
+        .min(scores.len() / 65_536)
+        .max(1);
+    let offsets = tnsr::ops::scan::packed_offsets(lengths, 1);
+    tnsr::ops::segmented::segmented_sum_count(scores, &offsets, None, workers)
 }
 
 fn train_settings(args: &Args) -> Result<(u64, f32), String> {
@@ -171,14 +189,18 @@ fn reward_data(path: &str, vocab: usize) -> Result<Vec<RewardCase>, String> {
 
 fn expected_reward(policy: &mut Policy, cases: &[RewardCase]) -> Result<f64, String> {
     let mut sum = 0.0;
-    for case in cases {
-        let tokens: Vec<_> = case.prompt.iter().chain(&case.answer).copied().collect();
-        let logp: f64 = policy
-            .score(&tokens, case.prompt.len() - 1)?
-            .into_iter()
-            .map(f64::from)
-            .sum();
-        sum += logp.exp();
+    for batch in cases.chunks(64) {
+        let mut lengths = Vec::with_capacity(batch.len());
+        let mut scores = Vec::new();
+        for case in batch {
+            let tokens: Vec<_> = case.prompt.iter().chain(&case.answer).copied().collect();
+            let segment = policy.score(&tokens, case.prompt.len() - 1)?;
+            lengths.push(segment.len());
+            scores.extend(segment);
+        }
+        for summary in score_segments(&scores, &lengths) {
+            sum += summary.sum.exp();
+        }
     }
     Ok(sum / cases.len() as f64)
 }

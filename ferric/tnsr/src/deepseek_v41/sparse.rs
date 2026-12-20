@@ -146,7 +146,7 @@ pub fn select_candidate_blocks(
                 scores.push((block, best));
             }
 
-            scores.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+            crate::ops::selection::retain_top_k(&mut scores, keep_count);
 
             for &(block, score) in scores.iter().take(keep_count) {
                 if score > f32::NEG_INFINITY {

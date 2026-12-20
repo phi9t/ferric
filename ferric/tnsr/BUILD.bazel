@@ -80,6 +80,11 @@ _TNSR_SRCS = [
     "src/ops/gqa.rs",
     "src/ops/linear.rs",
     "src/ops/loss.rs",
+    "src/ops/indexing.rs",
+    "src/ops/parallel.rs",
+    "src/ops/scan.rs",
+    "src/ops/segmented.rs",
+    "src/ops/selection.rs",
     "src/ops/norm.rs",
     "src/ops/rope.rs",
     "src/ops/shape.rs",
@@ -562,4 +567,12 @@ rust_test(
 rust_doc(
     name = "tnsr_doc",
     crate = ":tnsr",
+)
+
+rust_binary(
+    name = "cpu_kernel_bench",
+    srcs = ["src/bin/cpu_kernel_bench.rs"],
+    crate_name = "cpu_kernel_bench",
+    edition = "2021",
+    deps = [":tnsr", "@crates//:serde_json"],
 )
