@@ -1,0 +1,15 @@
+# Portable host-native reference; benchmark intentionally uses host compiler flags.
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "artifact",
+    srcs = [
+        "README.md",
+        "bench.cc",
+        "kernel.cc",
+        "kernel.h",
+        "kernel.rs",
+        "run.sh",
+        "summary.csv",
+    ],
+)
