@@ -17,13 +17,13 @@ LIBDIR="/usr/lib/x86_64-linux-gnu"
 have_symbol() {
   local so="$1"
   [ -e "$so" ] || return 1
-  readelf -a "$so" 2>/dev/null | grep -q 'NCURSES_TINFO_5.0.19991023'
+  readelf -a "$so" 2>/dev/null | grep -F 'NCURSES_TINFO_5.0.19991023' >/dev/null
 }
 
 if ! have_symbol "${LIBDIR}/libtinfo.so.5"; then
-  deb="libtinfo5_6.3-2ubuntu0.3_amd64.deb"
-  sha256="4df4288404108f1a156d014e8764a064e977e34e6d44931ab60451694c03c90d"
-  url="http://security.ubuntu.com/ubuntu/pool/universe/n/ncurses/${deb}"
+  deb="libtinfo5_6.3-2ubuntu0.4_amd64.deb"
+  sha256="ced0914b02b9ea9b1a221c1d273eb454dbb2630a9a2976043044a99be5495a28"
+  url="https://security.ubuntu.com/ubuntu/pool/universe/n/ncurses/${deb}"
   tmp="$(mktemp -d)"
   echo "Fetching ${deb} ..." >&2
   curl -fsSL --retry 3 -o "${tmp}/${deb}" "${url}"
