@@ -32,6 +32,7 @@
 pub mod collectives;
 pub mod data_parallel;
 pub mod fsdp;
+pub mod lane;
 pub mod mesh;
 pub mod pipeline;
 pub mod report;

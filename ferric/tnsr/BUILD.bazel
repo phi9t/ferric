@@ -99,6 +99,7 @@ _TNSR_SRCS = [
     "src/scaling/sharding.rs",
     "src/scaling/inference.rs",
     "src/scaling/distributed/mod.rs",
+    "src/scaling/distributed/lane.rs",
     "src/scaling/distributed/collectives.rs",
     "src/scaling/distributed/mesh.rs",
     "src/scaling/distributed/data_parallel.rs",
@@ -576,4 +577,16 @@ rust_binary(
     crate_name = "cpu_kernel_bench",
     edition = "2021",
     deps = [":tnsr", "@crates//:serde_json"],
+)
+
+rust_binary(
+    name = "collective_replay",
+    srcs = ["src/bin/collective_replay.rs"],
+    crate_name = "collective_replay",
+    edition = "2021",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":tnsr",
+        "@crates//:serde_json",
+    ],
 )

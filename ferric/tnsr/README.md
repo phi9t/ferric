@@ -197,3 +197,7 @@ logits output changes.
 For the semantic-axis tensor layer, explicit ordinary/context-parallel Qwen3
 attention paths, and the Wave B/C design constraints, read
 [`lessons/0003-typed-transformer-math.md`](../../lessons/0003-typed-transformer-math.md).
+
+## Collective timing simulation
+
+[Replay one ordered collective queue](src/scaling/distributed/README.md) from a native mesh fixture or normalized Torch observations.

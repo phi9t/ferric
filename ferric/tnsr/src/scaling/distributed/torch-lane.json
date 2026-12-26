@@ -1,0 +1,1 @@
+{"schema":"tnsr.collective_lane.v1","source":"torch","evidence":"synthetic","generation":1,"step":7,"group":"dp","members":[0,1],"clock_error_ns":0,"buckets":[{"seq":4,"op":"all_reduce","bytes":4096,"service_ns":20,"arrivals":[{"rank":0,"producer_ns":100,"issue_ns":95},{"rank":1,"producer_ns":180,"issue_ns":95}]}]}
