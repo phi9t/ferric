@@ -1,0 +1,6 @@
+# Keep CUDA opt-in on hosts without a CUDA toolchain.
+filegroup(
+    name = "sources",
+    srcs = ["train.cu"],
+    visibility = ["//visibility:public"],
+)
