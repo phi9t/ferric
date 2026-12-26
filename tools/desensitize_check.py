@@ -213,6 +213,15 @@ def scan_text(path: str, text: str, allow: Allowlist) -> List[Finding]:
         # routable IPv4
         for m in IPV4_RE.finditer(line):
             ip = m.group(1)
+            # uv locks contain four-component versions both as package
+            # metadata and inside wheel names. Still inspect URL hosts.
+            if Path(path).name == "uv.lock":
+                left, right = line[:m.start(1)], line[m.end(1):]
+                if left.strip() == 'version = "' and right.strip() == '"':
+                    continue
+                if (re.search(r'https://files\.pythonhosted\.org/packages/[\da-f/]+/[\w.]+-$', left)
+                        and re.match(r'-[\w.]+-[\w.]+-[\w.]+\.whl"', right)):
+                    continue
             if _is_version_like(m, line):
                 continue
             if not _ipv4_is_routable(ip):
@@ -326,6 +335,14 @@ def run_self_test() -> int:
         if cat in cats:
             print(f"SELFTEST FAIL: {desc}: {cat} should not fire on {text!r}", file=sys.stderr)
             ok = False
+    # Distinguish dependency versions from a URL host in the same lockfile.
+    version = ".".join(["8"] * 4)
+    wheel = f"https://files.pythonhosted.org/packages/ab/cd/pkg-{version}-py3-none-any.whl"
+    lock = f'version = "{version}"\nurl = "{wheel}"\nother = "https://{version}:443/"'
+    matches = [f for f in scan_text("uv.lock", lock, allow) if f.category == "ipv4"]
+    if len(matches) != 1 or matches[0].line != 3:
+        print("SELFTEST FAIL: uv wheel versions and URL hosts", file=sys.stderr)
+        ok = False
     # --fix must clear a compound bad line and be idempotent.
     src = "run /mnt/home/local.user/.local/bin/bazel-9.2.0 in /home/local.user/x"
     fixed, changed = fix_text(src, allow)
