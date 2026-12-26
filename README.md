@@ -210,3 +210,7 @@ This project is licensed under the MIT License - see the `LICENSE` file for deta
 ---
 
 **Ferric** — *Forging performance through parallelism and precision.*
+
+## Recurrent training
+
+[Executable design](design/README.md) and [two-rank CUDA training](ferric/recurrent/README.md) cover the tied Transformer experiment.
