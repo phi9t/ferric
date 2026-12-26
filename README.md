@@ -214,3 +214,7 @@ This project is licensed under the MIT License - see the `LICENSE` file for deta
 ## Recurrent training
 
 [Executable design](design/README.md) and [two-rank CUDA training](ferric/recurrent/README.md) cover the tied Transformer experiment.
+
+## CUDA training operators
+
+The [SwiGLU primitive](ferric/swiglu/README.md) implements three BF16 gates, their backward passes and a paired CUDA event benchmark with an FP64 reference. It is opt-in.
