@@ -50,3 +50,19 @@ bazel test  --config=cuda //ferric/cuda_kernels/...
 
 Each test compares the kernel against a CPU reference at the fp32 tolerance
 `rtol 1e-4 / atol 1e-5`.
+
+## Resident gated delta recurrence
+
+`ferric/cuda/gdn.h` exposes separate asynchronous forward and reverse calls
+for a grouped, normalized FP32 Q/K recurrent state. The caller supplies a CUDA
+stream and allocates typed workspace using `ferric_gdn_layout`; the forward
+tape contains both the initial and final state. Reverse accepts the final-state
+adjoint and returns the initial-state adjoint plus complete Q/K/V, beta and
+log-decay gradients. No optimizer, hidden allocations, host copies, or
+implicit gradient accumulation occurs in this ABI. Q/K grouping, projection,
+normalization and the whole decoder are separate boundaries.
+
+Run `bazel test --config=cuda //ferric/cuda_kernels:gdn_test` to check the
+device ABI against independent double-precision recurrence and reversal on three
+changing-input shapes, including non-default-stream exact replay. This is a
+primitive-level test, not a full model training result.
