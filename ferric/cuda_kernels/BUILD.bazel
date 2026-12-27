@@ -11,7 +11,7 @@
 #     bazel build --config=cuda //ferric/cuda_kernels/...
 #     bazel test  --config=cuda //ferric/cuda_kernels/...   # needs a GPU
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 load("@rules_cuda//cuda:defs.bzl", "cuda_library", "cuda_test")
 
 package(default_visibility = ["//visibility:public"])
@@ -126,4 +126,32 @@ cuda_test(
         ":headers",
         "@googletest//:gtest_main",
     ],
+)
+
+# Resident GDN core. Caller allocates all tape/gradient workspace and controls stream.
+cuda_library(
+    name = "gdn",
+    srcs = ["gdn/gdn.cu"],
+    hdrs = ["gdn/layout.hh"],
+    tags = ["cuda"],
+    deps = [":headers"],
+)
+
+cuda_test(
+    name = "gdn_test",
+    srcs = ["gdn/gdn_test.cu", "gdn/reference.hh"],
+    tags = ["cuda", "requires-gpu"],
+    deps = [":gdn", ":headers"],
+)
+
+
+cc_test(
+    name = "gdn_layout_test",
+    srcs = [
+        "gdn/layout.hh",
+        "gdn/layout_test.cc",
+        "include/ferric/cuda/gdn.h",
+        "include/ferric/cuda/status.h",
+    ],
+    includes = ["include"],
 )
