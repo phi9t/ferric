@@ -38,9 +38,9 @@ def layer_function(config, index):
         batch, length, _ = normed.shape
         position = jnp.arange(length)
         attn = "self_attn."
-        query = (normed@w[attn+"q_proj.weight"].T).reshape(batch,length,q,d).transpose(0,2,1,3)
-        key = (normed@w[attn+"k_proj.weight"].T).reshape(batch,length,k,d).transpose(0,2,1,3)
-        projected = (normed@w[attn+"v_proj.weight"].T).reshape(batch,length,k,d).transpose(0,2,1,3)
+        query = (normed @ w[attn+"q_proj.weight"].T).reshape(batch,length,q,d).transpose(0,2,1,3)
+        key = (normed @ w[attn+"k_proj.weight"].T).reshape(batch,length,k,d).transpose(0,2,1,3)
+        projected = (normed @ w[attn+"v_proj.weight"].T).reshape(batch,length,k,d).transpose(0,2,1,3)
         query = rotate(rms(query,epsilon)*config["qk_scale_factor"],position)
         key = jnp.repeat(rotate(rms(key,epsilon),position),q//k,axis=1)
         projected = jnp.repeat(projected,q//k,axis=1)
@@ -48,16 +48,16 @@ def layer_function(config, index):
         mask = offset>=0
         if local:
             mask &= offset<config["sliding_window"]
-        logits = (query@jnp.swapaxes(key,-1,-2))*math.sqrt(1/d)
+        logits = (query @ jnp.swapaxes(key,-1,-2))*math.sqrt(1/d)
         logits = jnp.where(mask,logits.astype(jnp.float32),-jnp.inf)
-        attended = (jax.nn.softmax(logits,axis=-1).astype(value.dtype)@projected)
+        attended = (jax.nn.softmax(logits,axis=-1).astype(value.dtype) @ projected)
         attended = attended.transpose(0,2,1,3).reshape(batch,length,q*d)
-        attended *= jax.nn.sigmoid(normed@w[attn+"gate_proj.weight"].T)
-        attended = attended@w[attn+"o_proj.weight"].T
+        attended *= jax.nn.sigmoid(normed @ w[attn+"gate_proj.weight"].T)
+        attended = attended @ w[attn+"o_proj.weight"].T
         value += rms(attended,post_epsilon,w["post_attention_layernorm.weight"],centered=True)
         normed = rms(value,epsilon,w["pre_feedforward_layernorm.weight"],centered=True)
-        ff = jax.nn.silu(normed@w["mlp.gate_proj.weight"].T)*(normed@w["mlp.up_proj.weight"].T)
-        ff = ff@w["mlp.down_proj.weight"].T
+        ff = jax.nn.silu(normed @ w["mlp.gate_proj.weight"].T)*(normed @ w["mlp.up_proj.weight"].T)
+        ff = ff @ w["mlp.down_proj.weight"].T
         return value+rms(ff,post_epsilon,w["post_feedforward_layernorm.weight"],centered=True)
     return layer
 
@@ -73,7 +73,7 @@ def decoder(config, weights, tokens):
         value = layer_function(config,index)(layer,value)
     value = rms(value,config["rms_norm_eps"],weights["decoder.norm.weight"])
     cap = config["final_logit_softcapping"]
-    logits = (value@weights["head.weight"].T)*config["output_multiplier"]
+    logits = (value @ weights["head.weight"].T)*config["output_multiplier"]
     return (cap*jnp.tanh(logits/cap)).astype(jnp.float32)
 
 
@@ -120,7 +120,7 @@ def compile_update(config, static_reverse=False, audit=False):
     def finish(tail, x, labels):
         def objective(head, value):
             value = rms(value,epsilon,head["decoder.norm.weight"])
-            logits = (value@head["head.weight"].T)*multiplier
+            logits = (value @ head["head.weight"].T)*multiplier
             logits = cap*jnp.tanh(logits/cap)
             log_probs = jax.nn.log_softmax(logits.astype(jnp.float32),axis=-1)
             return -jnp.mean(jnp.take_along_axis(log_probs,labels[...,None],axis=-1))
